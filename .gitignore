@@ -1,0 +1,42 @@
+# ---------------------------------------------------------------------------
+# Python / Flask
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local database & secrets (generated / environment specific)
+backend/instance/*.db
+backend/.env
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# Node / Vite
+# ---------------------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+.vite/
+
+# Local portable tools (not part of the submission archive)
+tools/
+
+# ---------------------------------------------------------------------------
+# Editors / OS / temporary files
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+deliverables/
+StudentID*_T-*.zip

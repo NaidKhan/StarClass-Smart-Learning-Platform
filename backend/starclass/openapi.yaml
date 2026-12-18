@@ -1,0 +1,2299 @@
+openapi: 3.0.3
+info:
+  title: StarClass Learning Platform API
+  version: 1.0.0
+  description: 'RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with courses, question bank, timed
+    exams, manual grading and live sessions. All protected endpoints require `Authorization: Bearer <JWT>`. Every response
+    uses the unified envelope `{code, message, data}` where `code = 0` means success.'
+servers:
+- url: http://127.0.0.1:5050
+  description: Local development server
+tags:
+- name: Public
+  description: Health, landing overview, metadata and dashboard feeds
+- name: Auth
+  description: Registration, login, profile and password
+- name: Courses
+  description: Courses, enrollment, chapters, announcements and discussions
+- name: Questions
+  description: Reusable question bank
+- name: Exams
+  description: Exam authoring, delivery, submission, results and grading
+- name: Live Sessions
+  description: Scheduling, hosting and real-time chat / Q&A
+- name: Admin
+  description: User management, audit logs and reports
+- name: Dashboard
+  description: Role-aware dashboard and notifications
+paths:
+  /api/health:
+    get:
+      tags:
+      - Public
+      summary: Health check
+      description: Health check
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/public/overview:
+    get:
+      tags:
+      - Public
+      summary: Landing page overview (stats + featured published courses)
+      description: Landing page overview (stats + featured published courses)
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/meta:
+    get:
+      tags:
+      - Public
+      summary: Form metadata and (for admins) the teacher directory
+      description: Form metadata and (for admins) the teacher directory
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': &id001
+          description: Unauthorized — missing, invalid or expired JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403': &id002
+          description: Forbidden — role or ownership check failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Role-aware dashboard data (student / teacher / admin)
+      description: Role-aware dashboard data (student / teacher / admin)
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/notifications:
+    get:
+      tags:
+      - Dashboard
+      summary: Role-aware notification feed
+      description: Role-aware notification feed
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Register a student or teacher account
+      description: Register a student or teacher account
+      security: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Account created + JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Log in and receive a JWT
+      description: Log in and receive a JWT
+      security: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Log out (stateless JWT — client discards token)
+      description: Log out (stateless JWT — client discards token)
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Current authenticated user
+      description: Current authenticated user
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/auth/profile:
+    put:
+      tags:
+      - Auth
+      summary: Update own profile
+      description: Update own profile
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/auth/password:
+    put:
+      tags:
+      - Auth
+      summary: Change own password
+      description: Change own password
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses:
+    get:
+      tags:
+      - Courses
+      summary: List courses (role-aware, searchable, paginated)
+      description: List courses (role-aware, searchable, paginated)
+      security:
+      - bearerAuth: []
+      parameters:
+      - &id005
+        name: page
+        in: query
+        required: false
+        description: Page number (1-based)
+        schema:
+          type: integer
+          default: 1
+      - &id006
+        name: per_page
+        in: query
+        required: false
+        description: Items per page (max 100)
+        schema:
+          type: integer
+          default: 12
+      - name: search
+        in: query
+        required: false
+        description: Search title / code / description
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        description: Filter by category
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        description: Filter by status
+        schema:
+          type: string
+          enum:
+          - draft
+          - published
+          - archived
+      - name: enrolled
+        in: query
+        required: false
+        description: 'Student only: list my enrolled courses (1/true)'
+        schema:
+          type: boolean
+      - name: mine
+        in: query
+        required: false
+        description: 'Teacher only: list only my courses'
+        schema:
+          type: boolean
+      - name: all
+        in: query
+        required: false
+        description: 'Teacher only: include other published courses'
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Courses
+      summary: Create a course
+      description: 'Create a course Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}:
+    get:
+      tags:
+      - Courses
+      summary: Get course detail with chapters, announcements, exams, live sessions and discussions
+      description: Get course detail with chapters, announcements, exams, live sessions and discussions
+      security:
+      - bearerAuth: []
+      parameters: &id003
+      - &id004
+        name: course_id
+        in: path
+        required: true
+        description: Course identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    put:
+      tags:
+      - Courses
+      summary: Update a course (owner teacher or admin)
+      description: 'Update a course (owner teacher or admin) Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Courses
+      summary: Delete a course and its related content
+      description: 'Delete a course and its related content Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/enroll:
+    post:
+      tags:
+      - Courses
+      summary: Enroll in a published course
+      description: 'Enroll in a published course Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Courses
+      summary: Leave an enrolled course
+      description: 'Leave an enrolled course Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/students:
+    get:
+      tags:
+      - Courses
+      summary: List enrolled students with progress and averages
+      description: 'List enrolled students with progress and averages Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/students/{student_id}:
+    delete:
+      tags:
+      - Courses
+      summary: Remove a student from the course
+      description: 'Remove a student from the course Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id004
+      - name: student_id
+        in: path
+        required: true
+        description: Student user identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/chapters:
+    get:
+      tags:
+      - Courses
+      summary: List course chapters
+      description: List course chapters
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Courses
+      summary: Create a chapter
+      description: 'Create a chapter Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChapterRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Chapter created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/chapters/{chapter_id}:
+    put:
+      tags:
+      - Courses
+      summary: Update a chapter
+      description: 'Update a chapter Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: chapter_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChapterRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Courses
+      summary: Delete a chapter
+      description: 'Delete a chapter Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: chapter_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/announcements:
+    get:
+      tags:
+      - Courses
+      summary: List course announcements
+      description: List course announcements
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Courses
+      summary: Post an announcement
+      description: 'Post an announcement Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Announcement created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/announcements/{announcement_id}:
+    put:
+      tags:
+      - Courses
+      summary: Update an announcement
+      description: 'Update an announcement Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: announcement_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Courses
+      summary: Delete an announcement
+      description: 'Delete an announcement Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: announcement_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/courses/{course_id}/discussions:
+    get:
+      tags:
+      - Courses
+      summary: List course discussions with replies (course participants)
+      description: List course discussions with replies (course participants)
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Courses
+      summary: Start a discussion (course participants)
+      description: Start a discussion (course participants)
+      security:
+      - bearerAuth: []
+      parameters: *id003
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscussionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Discussion created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/discussions/{discussion_id}:
+    delete:
+      tags:
+      - Courses
+      summary: Delete a discussion (author, course teacher or admin)
+      description: Delete a discussion (author, course teacher or admin)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: discussion_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/discussions/{discussion_id}/replies:
+    post:
+      tags:
+      - Courses
+      summary: Reply to a discussion (course participants)
+      description: Reply to a discussion (course participants)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: discussion_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplyRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/discussion-replies/{reply_id}:
+    delete:
+      tags:
+      - Courses
+      summary: Delete a reply (author, course teacher or admin)
+      description: Delete a reply (author, course teacher or admin)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: reply_id
+        in: path
+        required: true
+        description: Resource identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/questions:
+    get:
+      tags:
+      - Questions
+      summary: List question bank (teachers see their own, admins see all)
+      description: 'List question bank (teachers see their own, admins see all) Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id005
+      - *id006
+      - name: search
+        in: query
+        required: false
+        description: Search stem / explanation
+        schema:
+          type: string
+      - name: course_id
+        in: query
+        required: false
+        description: Filter by course
+        schema:
+          type: integer
+      - name: type
+        in: query
+        required: false
+        description: Question type
+        schema:
+          type: string
+          enum:
+          - single_choice
+          - multiple_choice
+          - true_false
+          - short_answer
+      - name: difficulty
+        in: query
+        required: false
+        description: Difficulty
+        schema:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Questions
+      summary: Create a question
+      description: 'Create a question Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Question created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/questions/{question_id}:
+    get:
+      tags:
+      - Questions
+      summary: Get a question with answer key
+      description: 'Get a question with answer key Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: &id007
+      - name: question_id
+        in: path
+        required: true
+        description: Question identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    put:
+      tags:
+      - Questions
+      summary: Update a question
+      description: 'Update a question Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id007
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Questions
+      summary: Delete an unused question
+      description: 'Delete an unused question Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id007
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams:
+    get:
+      tags:
+      - Exams
+      summary: 'List exams (role-aware: students see enrolled published/closed exams)'
+      description: 'List exams (role-aware: students see enrolled published/closed exams)'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id005
+      - *id006
+      - name: search
+        in: query
+        required: false
+        description: Search exam title / description
+        schema:
+          type: string
+      - name: course_id
+        in: query
+        required: false
+        description: Filter by course
+        schema:
+          type: integer
+      - name: status
+        in: query
+        required: false
+        description: Filter by status
+        schema:
+          type: string
+          enum:
+          - draft
+          - published
+          - closed
+      - name: phase
+        in: query
+        required: false
+        description: 'Student only: comma-separated phases (upcoming,active,ended)'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Exams
+      summary: Create a draft exam
+      description: 'Create a draft exam Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Exam created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}:
+    get:
+      tags:
+      - Exams
+      summary: 'Get exam detail (staff: answer key + analytics; students: summary + own attempt)'
+      description: 'Get exam detail (staff: answer key + analytics; students: summary + own attempt)'
+      security:
+      - bearerAuth: []
+      parameters: &id008
+      - &id009
+        name: exam_id
+        in: path
+        required: true
+        description: Exam identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    put:
+      tags:
+      - Exams
+      summary: Update an exam without attempts
+      description: 'Update an exam without attempts Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Exams
+      summary: Delete an exam without attempts
+      description: 'Delete an exam without attempts Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/questions:
+    post:
+      tags:
+      - Exams
+      summary: Add a question from the bank to the exam
+      description: 'Add a question from the bank to the exam Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamQuestionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Question added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/questions/{exam_question_id}:
+    put:
+      tags:
+      - Exams
+      summary: Update points or order of an exam question
+      description: 'Update points or order of an exam question Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id009
+      - name: exam_question_id
+        in: path
+        required: true
+        description: ExamQuestion row identifier
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamQuestionUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/questions/{question_id}:
+    delete:
+      tags:
+      - Exams
+      summary: Remove a question from the exam
+      description: 'Remove a question from the exam Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id009
+      - name: question_id
+        in: path
+        required: true
+        description: Question identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/publish:
+    post:
+      tags:
+      - Exams
+      summary: Publish (or reopen) an exam
+      description: 'Publish (or reopen) an exam Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/close:
+    post:
+      tags:
+      - Exams
+      summary: Close an exam
+      description: 'Close an exam Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/start:
+    post:
+      tags:
+      - Exams
+      summary: Start or resume an exam attempt (idempotent while in progress)
+      description: 'Start or resume an exam attempt (idempotent while in progress) Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/submit:
+    post:
+      tags:
+      - Exams
+      summary: Submit answers; objective questions auto-grade, short answers await manual grading
+      description: 'Submit answers; objective questions auto-grade, short answers await manual grading Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamSubmitRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/attempts:
+    get:
+      tags:
+      - Exams
+      summary: List exam attempts with analytics and grading queue
+      description: 'List exam attempts with analytics and grading queue Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/attempts/my:
+    get:
+      tags:
+      - Exams
+      summary: List the current student's attempts (results)
+      description: 'List the current student''s attempts (results) Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/attempts/{attempt_id}:
+    get:
+      tags:
+      - Exams
+      summary: Get attempt detail with answers, feedback and (when allowed) answer key
+      description: Get attempt detail with answers, feedback and (when allowed) answer key
+      security:
+      - bearerAuth: []
+      parameters: &id010
+      - name: attempt_id
+        in: path
+        required: true
+        description: Exam attempt identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/attempts/{attempt_id}/grade:
+    put:
+      tags:
+      - Exams
+      summary: Grade short-answer responses and finalize the attempt
+      description: 'Grade short-answer responses and finalize the attempt Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id010
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GradeAttemptRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions:
+    get:
+      tags:
+      - Live Sessions
+      summary: List live sessions (role-aware, accessible courses only)
+      description: List live sessions (role-aware, accessible courses only)
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id005
+      - *id006
+      - name: search
+        in: query
+        required: false
+        description: Search title / description
+        schema:
+          type: string
+      - name: course_id
+        in: query
+        required: false
+        description: Filter by course
+        schema:
+          type: integer
+      - name: status
+        in: query
+        required: false
+        description: Filter by status
+        schema:
+          type: string
+          enum:
+          - scheduled
+          - live
+          - ended
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Live Sessions
+      summary: Schedule a live session
+      description: 'Schedule a live session Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveSessionRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Session scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}:
+    get:
+      tags:
+      - Live Sessions
+      summary: Get live session detail with participants
+      description: Get live session detail with participants
+      security:
+      - bearerAuth: []
+      parameters: &id011
+      - &id012
+        name: session_id
+        in: path
+        required: true
+        description: Live session identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    put:
+      tags:
+      - Live Sessions
+      summary: Update a live session
+      description: 'Update a live session Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveSessionUpdateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Live Sessions
+      summary: Delete a live session (must not be live)
+      description: 'Delete a live session (must not be live) Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/start:
+    post:
+      tags:
+      - Live Sessions
+      summary: Start the live session (host or admin)
+      description: 'Start the live session (host or admin) Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/end:
+    post:
+      tags:
+      - Live Sessions
+      summary: End the live session (host or admin)
+      description: 'End the live session (host or admin) Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/messages:
+    get:
+      tags:
+      - Live Sessions
+      summary: Poll live chat / Q&A messages (after_id)
+      description: Poll live chat / Q&A messages (after_id)
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id012
+      - name: after_id
+        in: query
+        required: false
+        description: Return messages with id greater than this value
+        schema:
+          type: integer
+          default: 0
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Live Sessions
+      summary: Send a chat message, student question or host answer
+      description: Send a chat message, student question or host answer
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveMessageRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: Message created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/admin/users:
+    get:
+      tags:
+      - Admin
+      summary: List users
+      description: 'List users Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id005
+      - *id006
+      - name: search
+        in: query
+        required: false
+        description: Search name / email / student number
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        description: Filter by role
+        schema:
+          type: string
+          enum:
+          - student
+          - teacher
+          - admin
+      - name: status
+        in: query
+        required: false
+        description: Filter by status
+        schema:
+          type: string
+          enum:
+          - active
+          - blocked
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    post:
+      tags:
+      - Admin
+      summary: Create a user (any role)
+      description: 'Create a user (any role) Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/admin/users/{user_id}:
+    get:
+      tags:
+      - Admin
+      summary: Get a user
+      description: 'Get a user Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      parameters: &id013
+      - name: user_id
+        in: path
+        required: true
+        description: User identifier
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    put:
+      tags:
+      - Admin
+      summary: Update a user, block/unblock or reset password
+      description: 'Update a user, block/unblock or reset password Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id013
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUpdateUserRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+    delete:
+      tags:
+      - Admin
+      summary: Delete a user (not self; teachers with courses and the last admin are protected)
+      description: 'Delete a user (not self; teachers with courses and the last admin are protected) Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id013
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/admin/audit-logs:
+    get:
+      tags:
+      - Admin
+      summary: Paginated audit log
+      description: 'Paginated audit log Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/admin/reports:
+    get:
+      tags:
+      - Admin
+      summary: 'Platform report: summary, course performance, top students and recent audit logs'
+      description: 'Platform report: summary, course performance, top students and recent audit logs Allowed roles: admin.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        data:
+          nullable: true
+          description: Payload (object, array or null depending on the endpoint)
+      required:
+      - code
+      - message
+      - data
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 40301
+        message:
+          type: string
+          example: You do not have permission to perform this action.
+        data:
+          nullable: true
+          example: null
+      required:
+      - code
+      - message
+      - data
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - blocked
+        student_no:
+          type: string
+          nullable: true
+        avatar_color:
+          type: string
+        bio:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    RegisterRequest:
+      type: object
+      required:
+      - full_name
+      - email
+      - password
+      - role
+      properties:
+        full_name:
+          type: string
+          example: Elena Petrova
+        email:
+          type: string
+          format: email
+          example: elena@student.starclass.edu
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: Student@123
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+        student_no:
+          type: string
+          example: SC2026001
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: student@starclass.edu
+        password:
+          type: string
+          format: password
+          example: Student@123
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+        student_no:
+          type: string
+        bio:
+          type: string
+        avatar_color:
+          type: string
+    PasswordChangeRequest:
+      type: object
+      required:
+      - current_password
+      - new_password
+      properties:
+        current_password:
+          type: string
+          format: password
+        new_password:
+          type: string
+          format: password
+          minLength: 8
+    CourseRequest:
+      type: object
+      required:
+      - title
+      - code
+      - description
+      - category
+      - cover_color
+      - status
+      properties:
+        title:
+          type: string
+          example: Cloud Security Essentials
+        code:
+          type: string
+          example: CS410
+        description:
+          type: string
+          minLength: 10
+        category:
+          type: string
+          example: Computer Science
+        cover_color:
+          type: string
+          enum:
+          - indigo
+          - violet
+          - teal
+          - amber
+          - rose
+          - blue
+          - emerald
+          - slate
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+          - archived
+        teacher_id:
+          type: integer
+          description: Admin only
+    CourseUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        cover_color:
+          type: string
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+          - archived
+        teacher_id:
+          type: integer
+    ChapterRequest:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        resource_url:
+          type: string
+          format: uri
+        order_index:
+          type: integer
+    AnnouncementRequest:
+      type: object
+      required:
+      - title
+      - content
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+    DiscussionRequest:
+      type: object
+      required:
+      - title
+      - content
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+    ReplyRequest:
+      type: object
+      required:
+      - content
+      properties:
+        content:
+          type: string
+    QuestionOption:
+      type: object
+      required:
+      - text
+      properties:
+        key:
+          type: string
+          example: A
+        text:
+          type: string
+        is_correct:
+          type: boolean
+    QuestionRequest:
+      type: object
+      required:
+      - course_id
+      - type
+      - difficulty
+      - stem
+      properties:
+        course_id:
+          type: integer
+          example: 1
+        type:
+          type: string
+          enum:
+          - single_choice
+          - multiple_choice
+          - true_false
+          - short_answer
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+        stem:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionOption'
+        correct_answer:
+          type: string
+          description: Required for true_false; reference answer for short_answer; derived from options for choice questions
+        explanation:
+          type: string
+    ExamRequest:
+      type: object
+      required:
+      - course_id
+      - title
+      - start_at
+      - end_at
+      - duration_minutes
+      properties:
+        course_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          minimum: 1
+          maximum: 600
+        pass_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        shuffle_questions:
+          type: boolean
+        show_answers:
+          type: boolean
+    ExamUpdateRequest:
+      type: object
+      properties:
+        course_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        pass_score:
+          type: integer
+        shuffle_questions:
+          type: boolean
+        show_answers:
+          type: boolean
+    ExamQuestionRequest:
+      type: object
+      required:
+      - question_id
+      properties:
+        question_id:
+          type: integer
+        points:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 5
+        order_index:
+          type: integer
+    ExamQuestionUpdateRequest:
+      type: object
+      properties:
+        points:
+          type: integer
+          minimum: 1
+          maximum: 100
+        order_index:
+          type: integer
+    ExamAnswer:
+      type: object
+      required:
+      - question_id
+      properties:
+        question_id:
+          type: integer
+        answer:
+          description: Option key ('A'), comma-separated keys ('A,B,C'), 'true'/'false', or free text for short answers
+          nullable: true
+    ExamSubmitRequest:
+      type: object
+      required:
+      - answers
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAnswer'
+        tab_switch_count:
+          type: integer
+          minimum: 0
+          default: 0
+    GradeItem:
+      type: object
+      required:
+      - answer_id
+      - points_awarded
+      properties:
+        answer_id:
+          type: integer
+        points_awarded:
+          type: number
+          minimum: 0
+        teacher_feedback:
+          type: string
+    GradeAttemptRequest:
+      type: object
+      required:
+      - grades
+      properties:
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/GradeItem'
+    LiveSessionRequest:
+      type: object
+      required:
+      - course_id
+      - title
+      - start_at
+      - end_at
+      properties:
+        course_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+    LiveSessionUpdateRequest:
+      type: object
+      properties:
+        course_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+    LiveMessageRequest:
+      type: object
+      required:
+      - content
+      properties:
+        content:
+          type: string
+          maxLength: 500
+        message_type:
+          type: string
+          enum:
+          - chat
+          - question
+          - answer
+          default: chat
+    AdminCreateUserRequest:
+      type: object
+      required:
+      - full_name
+      - email
+      - password
+      - role
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - blocked
+        student_no:
+          type: string
+    AdminUpdateUserRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - student
+          - teacher
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - blocked
+        student_no:
+          type: string
+        bio:
+          type: string
+        password:
+          type: string
+          minLength: 8

@@ -1,0 +1,38 @@
+StarClass End-to-End UI Evidence — 2026-12-23T13:03:27
+Environment: http://127.0.0.1:5173 (frontend) · http://127.0.0.1:5050/api (backend) · Google Chrome 159 (Playwright headless)
+Result: 17/17 passed (100.0%)
+
+[PASS] E2E-01 — Register a new student account (2.16s)
+    Actual: New student registered (HTTP 201), JWT issued, empty dashboard shown.
+[PASS] E2E-02 — Login and restore session after reload (3.59s)
+    Actual: Logged in as Elena Petrova; session restored after full page reload using stored JWT.
+[PASS] E2E-03 — Enroll in a course and leave it (9.77s)
+    Actual: Elena enrolled in AI220 (201), saw it in My Courses, then left the course (200) with confirmation.
+[PASS] E2E-04 — Course detail tabs load chapters, announcements, exams, live, discussions (6.29s)
+    Actual: Course detail tabs rendered: 6 chapters, 3 announcements, 2 exams, 2 live sessions, 4+ discussions.
+[PASS] E2E-05 — Create discussion, reply and delete discussion (7.99s)
+    Actual: Created discussion (201), posted reply (201, visible), deleted discussion (200, removed from list).
+[PASS] E2E-06 — Take a timed exam and submit all answers (6.47s)
+    Actual: Started/resumed timed exam, answered 7/7 (GUI timer visible), submitted -> HTTP 200, objective 35/45 (77.8%), pending review page /app/results/50.
+[PASS] E2E-07 — Teacher creates and deletes a question in the bank (8.22s)
+    Actual: Teacher created a single-choice question (201, answer key A), saw it in the bank, then deleted it (200).
+[PASS] E2E-08 — Teacher creates a course, adds a chapter and deletes the course (11.31s)
+    Actual: Created course (201), opened Manage, added chapter (201, visible), deleted course (200, removed from table).
+[PASS] E2E-09 — Teacher creates an exam, adds a question, publishes, closes and deletes it (13.73s)
+    Actual: Created draft exam (201), builder added a question (201), published (200), closed (200), deleted closed exam (200).
+[PASS] E2E-10 — Teacher grades a pending attempt in the grading drawer (5.9s)
+    Actual: Graded first pending attempt (Elena) via drawer: PUT /grade 200, status Graded, total 45/45 (100%), pass.
+[PASS] E2E-11 — Real-time live chat and Q&A across student and host browsers (11.04s)
+    Actual: Cross-browser real-time chat verified: student message reached host via polling; host Q&A answer reached student via polling.
+[PASS] E2E-12 — Host starts and ends a scheduled live session (6.99s)
+    Actual: Host started scheduled session (waiting room -> live stage) and ended it (ended summary, read-only chat).
+[PASS] E2E-13 — Admin creates, blocks and deletes a user (9.9s)
+    Actual: Admin created user (201), searched, blocked (200, row shows Blocked), deleted (200, table empty state).
+[PASS] E2E-14 — Admin exports the course performance CSV report (4.36s)
+    Actual: Downloaded 'starclass-course-report-2026-12-23.csv' (9 rows); CSV contains course headers, CS201 and average/pass-rate columns.
+[PASS] E2E-15 — Notifications filter and profile update persists (8.0s)
+    Actual: Notification feed rendered and filtered by Live classes; profile bio saved (PUT 200) and persisted after reload.
+[PASS] E2E-16 — Role guard redirects student to 403 page (3.44s)
+    Actual: Student navigating to /app/admin/users redirected to the 403 Forbidden page.
+[PASS] E2E-17 — Swagger UI renders all 70 API operations (3.36s)
+    Actual: Swagger UI loaded locally with 70 documented operations from the OpenAPI 3.0.3 contract.

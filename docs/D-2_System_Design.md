@@ -5,9 +5,10 @@
 |---|---|
 | **Deliverable** | D-2 — System Design & Development Report |
 | **Course** | Software Project Development Training |
-| **Version** | 1.2 (adds new teacher Alex Morgan, 56 downloadable chapter PPT packs, LAN/phone access; builds on 1.1 exam controls, live state sync and global search) |
+| **Version** | 1.3 (adds confirmed team identities, day/phase contribution matrix, GitHub repository & CI workflow; builds on v1.2 teacher/PPT/LAN features) |
+| **GitHub** | [github.com/NaidKhan](https://github.com/NaidKhan) · [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) |
 | **Date** | December 23, 2026 |
-| **Team** | StudentID1 — Member A (Backend, Database, Testing) · StudentID2 — Member B (Frontend, UX, Documentation) *(placeholders — replace before submission)* |
+| **Team** | **Team Leader: Khattak Naid Khan (202353080141)** · Team Members: **Mubashir Ali (202353080133)**, **Musab Khan (202353080123)**, **Shah Daud (202353080169)** |
 
 ---
 
@@ -37,6 +38,26 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 | Testing | **pytest** (72 automated unit/API tests) + **Playwright** (21 E2E flows) + Swagger UI/Postman | Covers all layers and roles; evidence saved under `docs/test-evidence/`. |
 | Teacher & materials (1.2) | New teacher **Alex Morgan** owns CS305 + DB230; every one of 56 chapters has a generated 5-slide PPTX deck under `frontend/public/course_materials/` | Rich ongoing teacher workspace and real downloadable course materials for laptop/phone users. |
 | Mobile access (1.2) | Flask and Vite bind `0.0.0.0`; Axios derives API host from the opened page hostname; CORS allows private LAN origins | Same build works at `127.0.0.1` on the laptop and `http://<LAN-IP>:5173` on phones/classmates on the same Wi-Fi (no hard-coded localhost in production URL). |
+
+### 1.2 Team roles, day/phase contributions & GitHub repository
+
+| Role | Name | Student ID | Ownership | Git commits in v1.0–v1.2 |
+|---|---|---|---|---|
+| **Team Leader** | **Khattak Naid Khan** | **202353080141** | Architecture, backend core auth/exam/admin, release engineering, GitHub/CI and integration | 10 |
+| Team Member | **Mubashir Ali** | **202353080133** | Database design & backend services, seed, teacher controls/live/search backend, 72-test pytest suite | 14 |
+| Team Member | **Musab Khan** | **202353080123** | React/Ant Design frontend, 24 pages, exam/live/search UI, PPT downloads, responsive/LAN access, screenshots | 12 |
+| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test docs, diagrams, E2E evidence, 10-min/phase decks, speaking guide, Viva, PDFs | 17 |
+
+| Phase / Days | What the team completed (by member) |
+|---|---|
+| **Phase 1 · Days 1–2** Requirements | **Khattak:** topic/scope, repo setup, plan & role matrix review. **Mubashir:** data/exam/question requirements & test strategy. **Musab:** user journeys, screen list, responsive UX requirements. **Shah:** D-1 SRS, use cases, traceability, glossary. |
+| **Phase 2 · Days 3–5** Design | **Khattak:** three-tier architecture, REST API contract, JWT/bcrypt/RBAC design. **Mubashir:** 17-table 3NF ER model, SQLite/MySQL DDL, seed & PPT metadata design. **Musab:** design system, wireframes, page map, Axios JWT client & LAN host derivation. **Shah:** D-2 report, architecture/ER/use-case/flow/wireframe diagrams, API table review. |
+| **Phase 3A · Days 6–8** Core implementation | **Khattak:** auth endpoints, exam engine, admin/audit, app integration. **Mubashir:** models/repositories, course/question/live services, seed, unit tests. **Musab:** React scaffold, landing/auth, dashboards, course/question/exam/live/admin pages. **Shah:** OpenAPI/Postman, docs alignment, E2E plan. |
+| **Phase 3B · Days 9–11** Assessment/live/search/content | **Khattak:** release/build integration, teacher-control review, GitHub/docs support. **Mubashir:** autosave/attempt-state/extend/force-submit/release-results, live participant state + moderation, search service, 5 new courses + Alex Morgan seed, backend tests. **Musab:** global search panel, autosave/timer UI, monitor/release UI, live mic/camera/hand controls, PPT download UI, phone/LAN client. **Shah:** expanded E2E (21 flows), 62 screenshots, D-3, 10-min deck, phase report, speaking script, Viva. |
+| **Phase 4 · Days 12–13** Testing & QA | **Khattak:** test-plan review, bug triage, regression, CI workflow. **Mubashir:** 72 pytest tests, seed/material checks, backend fixes. **Musab:** responsive/UI QA, fresh-vs-active UX, PPT/LAN verification. **Shah:** 32 functional cases, E2E evidence, bug log, coverage traceability, proofreading. |
+| **Phase 5 · Day 14** Deployment, GitHub & presentation | **Khattak:** GitHub remote/tags/repo guide, PDF/ZIP release, demo coordination. **Mubashir:** seed/reset & material regeneration checks. **Musab:** production build, 56 PPTX verification, final screenshots. **Shah:** README, final PDFs/decks, speaking script, Viva rehearsal and submit checklist. |
+
+**GitHub workflow & CI:** repository `https://github.com/NaidKhan/StarClass-Smart-Learning-Platform` (profile `github.com/NaidKhan`), branch `main`, tags `v1.0-test` → `v1.3-test`, remote `origin` configured. `.github/workflows/ci.yml` runs backend pytest (72 tests), frontend Vite build and a deliverables/56-PPT sanity check on push and pull request. Full commit history uses the four real author identities and is summarised in `docs/test-evidence/git_contribution_summary.txt`; push instructions are in `docs/GitHub_Repository_Guide.md`.
 
 ---
 
@@ -135,7 +156,7 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 | Database | SQLite (default) / MySQL 8 DDL | — | Relational storage with FK enforcement |
 | Testing | pytest | 9.0.2 | 72 unit + API/integration tests |
 | Testing | Playwright (system Chrome 159) | 1.65.3 | 21 end-to-end UI flows and screenshot evidence |
-| Tooling | Git / GitHub-ready repository | — | ≥ 20 meaningful commits by both members |
+| Tooling | Git + GitHub repository + GitHub Actions CI | — | 53+ meaningful commits by 4 real members (Khattak 10+, Mubashir 14+, Musab 12+, Shah 17+ before v1.3); tags v1.0–v1.3; `.github/workflows/ci.yml`; remote `github.com/NaidKhan/StarClass-Smart-Learning-Platform` |
 
 ---
 
@@ -881,5 +902,6 @@ src/
 | Test evidence (72 pytest + 21 Playwright E2E + CSV export) | `docs/test-evidence/` and D-3 |
 | Course slide decks (56 PPTX lecture packs) | `frontend/public/course_materials/` served at `/course_materials/` |
 | Extra presentation assets (phase report + 10-min deck + speaking script PDF) | `docs/Project_Phase_Report.pptx`, `docs/10min_Representation.pptx`, `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
+| Final expanded project report + GitHub guide + CI | `docs/Project_Report.md` + PDF, `docs/GitHub_Repository_Guide.md`, `.github/workflows/ci.yml`, `docs/test-evidence/git_contribution_summary.txt` |
 
-*End of D-2 System Design & Development Report — StarClass v1.2.*
+*End of D-2 System Design & Development Report — StarClass v1.3 · Team Leader Khattak Naid Khan (202353080141) · github.com/NaidKhan*

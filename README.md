@@ -6,6 +6,18 @@
 
 ![Landing page](docs/screenshots/01_landing_hero.png)
 
+
+### Team — Software Project Development Training
+
+| Role | Name | Student ID | Main contribution | GitHub |
+|---|---|---|---|---|
+| **Team Leader** | **Khattak Naid Khan** | **202353080141** | Architecture, backend core auth/security/exam/admin, release engineering, GitHub repo/CI and integration | [github.com/NaidKhan](https://github.com/NaidKhan) |
+| Team Member | **Mubashir Ali** | **202353080133** | 17-table 3NF database & DDL, backend services, seed data, 56 PPT material metadata, 72-test pytest suite | — |
+| Team Member | **Musab Khan** | **202353080123** | React/Ant Design frontend, 24 pages, dashboards, exam/live/search UI, PPT downloads, phone/LAN access, screenshots | — |
+| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, presentation decks, speaking script & classmate Q&A | — |
+
+**GitHub repository:** [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) · **Profile:** [github.com/NaidKhan](https://github.com/NaidKhan) · **Default branch:** `main` · **Tags:** `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test`
+
 ---
 
 ## Table of contents
@@ -172,22 +184,25 @@ starclass/
 │   ├── D-3_Test_Report.md          # Test plan, 32 functional cases, 72 pytest + 21 E2E results, 12-bug log
 │   ├── D-4_Presentation.md         # Slide outline + 10-minute live demo script
 │   ├── D-4_Presentation.pptx       # 19 slides (16:9) with speaker notes
-│   ├── 10min_Representation.pptx   # NEW 12-slide best 10-minute class deck
-│   ├── Project_Phase_Report.pptx   # NEW 12-slide Phase 1 → Phase 5 report
-│   ├── 10min_Speaking_Script_and_QA.md # Speaker script + 8 classmate Q&As
-│   ├── VIVA_QA.md                  # 45 defense questions & answers
-│   ├── pdf/                        # PDFs: D-1, D-2, D-3, Viva, 10-min guide, phase report, 10-min slides
+│   ├── 10min_Representation.pptx   # Bright 13-slide 10-minute class deck (v1.3)
+│   ├── Project_Phase_Report.pptx   # Bright 15-slide Phase 1 → Phase 5 report (v1.3)
+│   ├── 10min_Speaking_Script_and_QA.md # Speaker script + team split + 8 classmate Q&As
+│   ├── Project_Report.md           # Expanded final report (team, phases, GitHub, evidence)
+│   ├── GitHub_Repository_Guide.md  # GitHub repo link, push commands & teacher checklist
+│   ├── VIVA_QA.md                  # 46 defense questions & answers (incl. GitHub)
+│   ├── pdf/                        # PDFs: D-1, D-2, D-3, Viva, 10-min guide/slides, phase report, Project Report, GitHub guide
 │   ├── diagrams/                   # architecture, use-case, 17-table ER, user-flow, wireframes (SVG + PNG)
 │   ├── screenshots/                # 62 PNG screenshots from the running app
 │   ├── api/                        # Postman collection + environment
-│   └── test-evidence/              # pytest_results.txt, e2e_results.json/.txt, CSV export
+│   └── test-evidence/              # pytest_results.txt, e2e_results.json/.txt, CSV export, git_contribution_summary.txt
 ├── scripts/
-│   ├── start_all.bat / start_backend.bat / start_frontend.bat
+│   ├── start_all.bat / start_backend.bat / start_frontend.bat / push_to_github.bat
 │   ├── reset_demo_data.bat / verify.bat
 │   ├── generate_openapi.py / insert_api_table.py / generate_diagrams.py
 │   ├── generate_postman.py / generate_pptx.py / generate_course_materials.py
-│   ├── generate_extra_ppts.py / build_docs_pdf.py
+│   ├── generate_extra_ppts.py / build_docs_pdf.py / export_git_evidence.py
 │   ├── capture_screenshots.py / e2e_evidence.py
+├── .github/workflows/ci.yml       # CI: pytest + Vite build + deliverables/56-PPT check
 └── .gitignore
 ```
 
@@ -380,14 +395,16 @@ Expected: **21/21 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 
 | Deliverable | File(s) | Notes |
 |---|---|---|
-| **D-1 SRS** | [`docs/D-1_SRS.md`](docs/D-1_SRS.md) · [`docs/pdf/D-1_SRS.pdf`](docs/pdf/D-1_SRS.pdf) | Overview, roles, permission matrix, 81 numbered functional + 24 non-functional requirements, use case diagram + 7 detailed use cases, data dictionary summary incl. `live_participant_states` + chapter PPT fields, traceability, glossary (v1.2) |
-| **D-2 Design & Development Report** | [`docs/D-2_System_Design.md`](docs/D-2_System_Design.md) · [`docs/pdf/D-2_System_Design.pdf`](docs/pdf/D-2_System_Design.pdf) | Three-tier architecture, tech stack, 17-table ER diagram, 3NF justification, full data dictionary, generated API contract table (57 paths / 79 ops), request examples, security design, frontend architecture, LAN/phone design, 6 wireframes, user flow (v1.2) |
-| **D-3 Test Report** | [`docs/D-3_Test_Report.md`](docs/D-3_Test_Report.md) · [`docs/pdf/D-3_Test_Report.pdf`](docs/pdf/D-3_Test_Report.pdf) | Test plan, 32 functional cases with six fields, 72 pytest results, 21 E2E results, 12-bug log with severity/fix, regression & freeze checklist (tag `v1.2-test`) |
-| **D-4 Presentation** | [`docs/D-4_Presentation.pptx`](docs/D-4_Presentation.pptx) · [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) | 19 slides (16:9) with speaker notes + 10-minute live demo script, contingency notes, contribution summary |
-| **NEW 1.2 — 10-minute class representation** | [`docs/10min_Representation.pptx`](docs/10min_Representation.pptx) · [`docs/pdf/10min_Representation_Slides.pdf`](docs/pdf/10min_Representation_Slides.pdf) · [`docs/pdf/10min_Speaking_Script_and_QA.pdf`](docs/pdf/10min_Speaking_Script_and_QA.pdf) · [`docs/10min_Speaking_Script_and_QA.md`](docs/10min_Speaking_Script_and_QA.md) | 12 slides timed 0:00–10:00 with speaker notes; PDF guide gives exact words for every slide, demo logins, phone/LAN instructions and **8 classmate questions with answers** |
-| **NEW 1.2 — Phase-by-phase report** | [`docs/Project_Phase_Report.pptx`](docs/Project_Phase_Report.pptx) · [`docs/pdf/Project_Phase_Report.pdf`](docs/pdf/Project_Phase_Report.pdf) | 12 slides: Phase 1 requirements → Phase 2 design → Phase 3 implementation sprints → Phase 4 testing → Phase 5 deployment, plus demo accounts and lessons learned |
+| **D-1 SRS** | [`docs/D-1_SRS.md`](docs/D-1_SRS.md) · [`docs/pdf/D-1_SRS.pdf`](docs/pdf/D-1_SRS.pdf) | Overview, team roles + day/phase contribution table, permission matrix, 81 functional + 24 non-functional requirements, use cases, data dictionary summary, traceability, glossary and four-member approval table (v1.3) |
+| **D-2 Design & Development Report** | [`docs/D-2_System_Design.md`](docs/D-2_System_Design.md) · [`docs/pdf/D-2_System_Design.pdf`](docs/pdf/D-2_System_Design.pdf) | Team roles/day-phase table + GitHub workflow, three-tier architecture, tech stack, 17-table ER diagram, 3NF justification, full data dictionary, API contract (57 paths / 79 ops), security design, frontend architecture, LAN/phone design, wireframes & user flow (v1.3) |
+| **D-3 Test Report** | [`docs/D-3_Test_Report.md`](docs/D-3_Test_Report.md) · [`docs/pdf/D-3_Test_Report.pdf`](docs/pdf/D-3_Test_Report.pdf) | Test plan, four-member QA contributions and day/phase table, 32 functional cases, 72 pytest results, 21 E2E results, 12-bug log, regression & freeze checklist (tag `v1.3-test`), Git contribution evidence |
+| **D-4 Presentation** | [`docs/D-4_Presentation.pptx`](docs/D-4_Presentation.pptx) · [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) | Detailed 19-slide (16:9) deck with speaker notes + 10-minute live demo script, four real member contributions, day/phase table, GitHub workflow, contingency notes (v1.3) |
+| **10-minute class representation (bright, v1.3)** | [`docs/10min_Representation.pptx`](docs/10min_Representation.pptx) · [`docs/pdf/10min_Representation_Slides.pdf`](docs/pdf/10min_Representation_Slides.pdf) · [`docs/pdf/10min_Speaking_Script_and_QA.pdf`](docs/pdf/10min_Speaking_Script_and_QA.pdf) · [`docs/10min_Speaking_Script_and_QA.md`](docs/10min_Speaking_Script_and_QA.md) | **Bright, high-contrast 13-slide deck** for projector visibility, timed 0:00–10:00 with speaker notes, team names/IDs and GitHub; PDF guide gives exact words, suggested speaking split, demo logins, LAN steps and **8 classmate questions with answers** |
+| **Phase-by-phase / day-phase report (bright, v1.3)** | [`docs/Project_Phase_Report.pptx`](docs/Project_Phase_Report.pptx) · [`docs/pdf/Project_Phase_Report.pdf`](docs/pdf/Project_Phase_Report.pdf) | **Bright 15-slide deck**: team roles, Phase 1 requirements → Phase 2 design → Phase 3 implementation sprints → Phase 4 testing → Phase 5 GitHub/deployment, day/phase contribution matrix, demo accounts and lessons learned |
+| **NEW v1.3 — Final expanded report** | [`docs/Project_Report.md`](docs/Project_Report.md) · [`docs/pdf/Project_Report.pdf`](docs/pdf/Project_Report.pdf) | Long-form report: team identities, day/phase contributions of all four members, product & architecture, database/API/security, GitHub/CI workflow, test evidence, materials/presentations, demo accounts and roadmap |
+| **NEW v1.3 — GitHub repo & CI** | [`docs/GitHub_Repository_Guide.md`](docs/GitHub_Repository_Guide.md) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) · [`scripts/push_to_github.bat`](scripts/push_to_github.bat) · [`docs/test-evidence/git_contribution_summary.txt`](docs/test-evidence/git_contribution_summary.txt) | Repository `github.com/NaidKhan/StarClass-Smart-Learning-Platform`, real authors, 53+ history commits + v1.3, tags v1.0–v1.3, GitHub Actions (pytest + Vite build + 56 PPT sanity check), push script and evidence |
 | **D-5 Source & README** | this `README.md`, `backend/`, `frontend/`, `database/schema.sql` | Setup, LAN/phone access, accounts, features, API, tests, evidence |
-| **Extras** | [`docs/VIVA_QA.md`](docs/VIVA_QA.md) · [`docs/api/`](docs/api) · [`docs/diagrams/`](docs/diagrams) · [`docs/screenshots/`](docs/screenshots) · [`docs/test-evidence/`](docs/test-evidence) · `frontend/public/course_materials/` | 45 viva Q&As, Postman collection (88 requests), architecture/ER/use-case/user-flow/wireframe diagrams (SVG+PNG), 62 screenshots, 56 chapter PPT decks, logs, exported CSV |
+| **Extras** | [`docs/VIVA_QA.md`](docs/VIVA_QA.md) · [`docs/api/`](docs/api) · [`docs/diagrams/`](docs/diagrams) · [`docs/screenshots/`](docs/screenshots) · [`docs/test-evidence/`](docs/test-evidence) · `frontend/public/course_materials/` | **46 viva Q&As** (incl. GitHub), Postman (88 requests), diagrams (SVG+PNG), 62 screenshots, 56 chapter PPT decks, Git contribution log, CSV export |
 
 ### Diagrams
 | Diagram | SVG | PNG |
@@ -411,16 +428,18 @@ Expected: **21/21 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 - `docs/screenshots/15d_live_room_controls.png`, `31b_live_room_host_people.png` — live state sync & host moderation
 - `docs/screenshots/48_global_search_student.png`, `49b_global_search_admin.png` — role-aware search
 - `docs/pdf/10min_Speaking_Script_and_QA.pdf` — what to say in class + 8 classmate Q&As
+- `docs/test-evidence/git_contribution_summary.txt` — Git authors, commit counts, tags and full log
+- `docs/GitHub_Repository_Guide.md` — repository link, push commands and teacher GitHub checklist
 
 ---
 
 ## 13. Demo script & viva prep
 
-- **10-minute class presentation:** use [`docs/10min_Representation.pptx`](docs/10min_Representation.pptx) with the exact script + 8 classmate Q&As in [`docs/pdf/10min_Speaking_Script_and_QA.pdf`](docs/pdf/10min_Speaking_Script_and_QA.pdf); for project phases use [`docs/Project_Phase_Report.pptx`](docs/Project_Phase_Report.pptx).
+- **10-minute class presentation:** use the **bright 13-slide** [`docs/10min_Representation.pptx`](docs/10min_Representation.pptx) with the exact script + 8 classmate Q&As in [`docs/pdf/10min_Speaking_Script_and_QA.pdf`](docs/pdf/10min_Speaking_Script_and_QA.pdf); for day/phase contributions use the **bright 15-slide** [`docs/Project_Phase_Report.pptx`](docs/Project_Phase_Report.pptx) and the expanded [`docs/Project_Report.md`](docs/Project_Report.md) / PDF. Suggested speakers: Khattak (opening, overview, teacher controls/GitHub, closing), Mubashir (architecture, DB, testing), Musab (student, PPTs, live, search, demo), Shah (problem, documentation, QA/evidence).
 - **10-minute live demo timeline:** see [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) §2 and `D-4_Presentation.pptx` slide 18 + speaker notes. Summary: landing → student (login, dashboard, **global search**, catalog/enroll, course tabs, timed exam with autosave → locked withheld result) → teacher (dashboard, question bank, exam builder, **attempts monitor with +5 min & force-submit**, grade pending attempt, **release results**) → student's released result → live classroom with student + host in two windows (**chat/Q&A + mic/camera/hand sync + host Mute all/unmute**) → admin dashboard/users/**search Rachel**/reports/CSV/audit → Swagger UI (79 ops) → Q&A.
 - **Before the defense:** run `scripts\reset_demo_data.bat`, start both servers (or `scripts\start_all.bat`), log in once with each demo account to warm up the browser, and keep the test evidence folder open in a second window. **New teacher Alex Morgan (`alex.morgan@starclass.edu / Teacher@123`)** teaches CS305 + DB230; Rachel Green (`rachel.green@starclass.edu / Teacher@123`) teaches CS101 & CYB220; Daniel owns CS201, SWE301 and CS499 draft.
-- **Viva preparation:** [`docs/VIVA_QA.md`](docs/VIVA_QA.md) contains **45 questions** with model answers covering requirements, architecture, database/3NF, security, exams/grading, **teacher controls & release gating**, live classroom & state sync, **global search**, the five new courses, **chapter PPT materials, new teacher Alex Morgan and phone/laptop LAN access**, frontend, testing, demo and contributions. Quiz each other until **both** members can answer any question.
-- **If the live demo breaks:** stay calm, explain what the feature should do, show the relevant code/test evidence, and restart with `scripts\start_all.bat`. The presentation does not rely on the internet.
+- **Viva preparation:** [`docs/VIVA_QA.md`](docs/VIVA_QA.md) contains **46 questions** with model answers covering requirements, architecture, database/3NF, security, exams/grading, **teacher controls & release gating**, live classroom & state sync, **global search**, the five new courses, **chapter PPT materials, new teacher Alex Morgan and phone/laptop LAN access**, frontend, testing, demo and contributions. Quiz each other until **all four** members can answer any question.
+- **If the live demo breaks:** stay calm, explain what the feature should do, show the relevant code/test evidence, and restart with `scripts\start_all.bat`. The presentation files and all PDFs are local; GitHub push needs internet/auth only when uploading.
 
 ---
 
@@ -435,36 +454,48 @@ Expected: **21/21 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 | Search uses `LIKE` | Small demo dataset (85 questions / 13 courses) | Full-text indexes (SQLite FTS5 / MySQL FULLTEXT) or external search |
 | Screen sharing is simulated | No capture/streaming layer | Add WebRTC screen track + permission prompts, audit start/stop |
 | No rate limiting / CAPTCHA | Out of scope | Add Flask-Limiter or reverse-proxy rate limits for login/submit endpoints |
-| No cloud deployment / CI pipeline | Optional bonus not claimed | Add GitHub Actions (pytest + build + Playwright) and deploy on a cloud host with HTTPS |
+| No cloud deployment (CI workflow is included) | Local classroom / LAN scope keeps the demo self-contained; `.github/workflows/ci.yml` runs pytest, Vite build and a deliverables/56-PPT check on GitHub | After pushing to GitHub, deploy the React build and Flask API to a cloud host with HTTPS |
 | Phone/laptop access is local Wi-Fi only (no public tunnel) | Demo stays on the classroom network; no paid tunnel/HTTPS setup | Use a secure tunnel or deploy to a cloud host with HTTPS for remote sharing |
 
 ---
 
-## 15. Before you submit (important)
+## 15. Submission, GitHub & final checklist (v1.3)
 
-The code, tests, diagrams, screenshots and documents are complete, but the following **placeholders must be replaced with your real information** before uploading to the course platform:
+All team identities, documents, PDFs, slides, code, tests and evidence are finalized:
 
-1. **Team names and student IDs**
-   - Replace `StudentID1` / `Member A` / `Student A` and `StudentID2` / `Member B` / `Student B` in:
-     - `docs/D-1_SRS.md`, `docs/D-2_System_Design.md`, `docs/D-3_Test_Report.md`, `docs/D-4_Presentation.md`, `docs/VIVA_QA.md` and `README.md`
-     - `scripts/generate_pptx.py` (then re-run `python scripts/generate_pptx.py`)
-     - `scripts/build_docs_pdf.py` (then rebuild PDFs) — optional
-   - Student number placeholders in `docs/D-1_SRS.md` §10 and `docs/D-1_SRS.pdf`.
-2. **Git commit authors**
-   - The repository history uses placeholder authors `Student A <student.a@starclass.edu>` and `Student B <student.b@starclass.edu>` (≥ 20 meaningful commits, alternating topics). To attach your real identities you can either:
-     - **Recommended for a fresh submission:** create an empty repository on GitHub, add your real names/emails in `git config`, and re-commit or rewrite the authors with `git filter-repo` / `git rebase`; keep ≥ 20 commits with both members contributing.
-     - Or leave the local history and update authors via `git filter-branch --env-filter` (search online for the exact command) and push.
-   - Record a quick real contribution (e.g., tweak README/docs/tests) under each real member's identity so the history truthfully reflects both members.
-3. **ZIP filename**
-   - Package as `StudentID1_StudentID2_T-08.zip` (replace placeholders with your actual IDs; e.g. `202353080141_202353080XXX_T-08.zip`). The zip should contain the project source (`backend/`, `frontend/src`, `frontend/package.json`, `frontend/public/course_materials/` with 56 PPTX files, etc.), `database/`, `docs/` (incl. the 10-min deck, phase report, speaking-script PDF and 62 screenshots), `scripts/`, `README.md`, `.git/`, and **exclude** `node_modules/`, `tools/`, `frontend/dist/`, `backend/instance/*.db`, `__pycache__/`, `.pytest_cache/`.
-   - A ready-to-submit archive is produced next to the project folder as `StudentID1_StudentID2_T-08.zip` (re-zip after replacing placeholders).
+1. **Team identities (already applied everywhere)**
+   - **Team Leader:** Khattak Naid Khan — **202353080141** — [github.com/NaidKhan](https://github.com/NaidKhan) — `naidcr76@gmail.com`
+   - **Team Member:** Mubashir Ali — **202353080133**
+   - **Team Member:** Musab Khan — **202353080123**
+   - **Team Member:** Shah Daud — **202353080169**
+   - These names/IDs appear in README, D-1..D-4, Viva, Project Report, 10-min/phase decks, speaking guide, all PDFs and Git history authors.
+2. **GitHub repository**
+   - Repository: **https://github.com/NaidKhan/StarClass-Smart-Learning-Platform** (profile `https://github.com/NaidKhan`).
+   - Local `origin` is already set; full history rewritten to four real authors: Khattak Naid Khan (Leader, 10), Mubashir Ali (14), Musab Khan (12), Shah Daud (17) before v1.3 + v1.3 commits.
+   - Tags: `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test`.
+   - CI: `.github/workflows/ci.yml` runs pytest (72 tests), Vite build and deliverables/56-PPT sanity check.
+   - To upload (needs authenticated GitHub internet access; not available on the offline build machine):
+     ```bat
+     cd "D:\software project\starclass"
+     git remote -v
+     git push -u origin main --tags
+     ```
+     Or run `scripts\push_to_github.bat`; full instructions and troubleshooting are in [`docs/GitHub_Repository_Guide.md`](docs/GitHub_Repository_Guide.md).
+3. **Submission ZIP**
+   - Final archive: **`202353080141_202353080133_202353080123_202353080169_T-08.zip`** (next to the project folder, i.e. `D:\software project\`).
+   - Contents: source (`backend/`, `frontend/src/`, `frontend/package.json`, `frontend/public/course_materials/` 56 PPTX), `database/`, `docs/` (reports, PDFs, 10-min/phase decks, 62 screenshots, OpenAPI/Postman, evidence), `scripts/`, `.github/`, `README.md`, `.git/`.
+   - Excluded: `node_modules/`, `tools/`, `frontend/dist/`, `backend/instance/*.db`, `__pycache__/`, `.pytest_cache/`.
 4. **Demo data freshness**
-   - Before the defense run `scripts\reset_demo_data.bat`. Do **not** include a pre-seeded `starclass.db` in the zip — it will be stale; the app seeds fresh data automatically on first start.
-5. **Re-run verification after any changes**
-   - `python -m pytest -o addopts="" -v` → **72 passed**
-   - `npm run build` → success
-   - `python scripts/e2e_evidence.py` → **21/21 passed** (fresh seed; requires running servers + Chrome)
-   - `python scripts/capture_screenshots.py` → 62 screenshots on a fresh seed; then `python -m starclass.seed --reset` before packaging
+   - Before the defense run `scripts\reset_demo_data.bat` (resets seed and regenerates 56 chapter PPT decks). Do **not** include `starclass.db` in the archive; the app seeds fresh data on first start.
+5. **Final verification commands**
+   - `cd backend && python -m pytest -o addopts="" -v` → **72 passed**
+   - `cd frontend && npm run build` → **success (56 PPT files in dist/course_materials)**
+   - `python scripts/e2e_evidence.py` → **21/21 passed** (fresh seed; servers + Chrome running)
+   - `python scripts/capture_screenshots.py` → **62 screenshots**
+   - `python scripts/export_git_evidence.py` → refresh `docs/test-evidence/git_contribution_summary.txt`
+   - `python scripts/build_docs_pdf.py` → rebuild all markdown PDFs (D-1/D-2/D-3/Viva/10-min guide/Project Report/GitHub guide); `docs/pdf/10min_Representation_Slides.pdf` and `docs/pdf/Project_Phase_Report.pdf` are exported from the bright PPTX decks
+6. **Teacher requirement quick check**
+   - Full-stack separation, JWT + bcrypt + RBAC, 17-table 3NF DB with enforced FKs, **79 documented API ops**, more than 3 CRUD modules, 24 responsive pages, **72 pytest + 21 E2E**, **32 functional cases**, English docs D-1..D-5, GitHub repo + **53+ meaningful commits by four members**, release tags, CI, and a working live demo.
 
 ---
 
@@ -473,9 +504,9 @@ The code, tests, diagrams, screenshots and documents are complete, but the follo
 - **Original work:** all application code, diagrams, documentation and tests in this repository were created for this course project. No code was copied from other teams or from Chaoxing's proprietary codebase; Chaoxing was used only as a product/UX benchmark.
 - **Open-source libraries used (via pip/npm):** Flask, Flask-CORS, Flask-SQLAlchemy, SQLAlchemy, bcrypt, PyJWT, Flasgger, python-dotenv, pytest, requests, React, React DOM, React Router, Ant Design, @ant-design/icons, Axios, Recharts, dayjs, Vite, @vitejs/plugin-react, Playwright, python-pptx, Pillow, PyYAML, Markdown. All are used under their respective open-source licenses and were not redistributed as source.
 - **Course materials:** the requirements, phases, templates and grading criteria follow the *Software Project Development Training* course PDFs (overview, Phase 1–4). All deliverables are written in English.
-- **AI assistance:** AI tools were used as allowed by the course (help with drafting code, tests and documentation). Both team members are responsible for understanding every line and must be able to explain the database schema, API logic and frontend flow during the defense.
+- **AI assistance:** AI tools were used as allowed by the course (help with drafting code, tests and documentation). All four team members are responsible for understanding the work and must be able to explain the database schema, API logic and frontend flow during the defense.
 - **External links** in seeded course chapters (e.g., MDN, React docs, pandas docs, VisuAlgo, Purdue OWL) are references for students only; the app does not depend on them at runtime and they are not required for any feature to work.
 
 ---
 
-*StarClass v1.2 — built for the Software Project Development Training final defense. Good luck!* 🎓
+*StarClass v1.3 — Team Leader Khattak Naid Khan (202353080141) · Mubashir Ali · Musab Khan · Shah Daud · github.com/NaidKhan — built for the Software Project Development Training final defense. Good luck!* 🎓

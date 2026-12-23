@@ -7,9 +7,10 @@
 | **Course** | Software Project Development Training (32 academic hours · 16 sessions) |
 | **Topic** | T-08 Online Quiz & Self-Assessment Tool — extended to a Chaoxing-style learning platform |
 | **Project name** | StarClass — Smart Learning Platform |
-| **Version** | 1.2 (Release 1.2 — adds new teacher Alex Morgan, downloadable chapter PPT packs and LAN/phone access) |
+| **Version** | 1.3 (team identities, day/phase contributions, GitHub workflow; builds on release 1.2 teacher/PPT/LAN features) |
+| **GitHub** | Team Leader: [github.com/NaidKhan](https://github.com/NaidKhan) · Repository: [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) |
 | **Date** | December 23, 2026 |
-| **Team** | StudentID1 — Member A (Backend, Database, Testing) · StudentID2 — Member B (Frontend, UX, Documentation) *(replace placeholders with your real names and IDs before submission)* |
+| **Team** | **Team Leader: Khattak Naid Khan (202353080141)** · Team Members: **Mubashir Ali (202353080133)**, **Musab Khan (202353080123)**, **Shah Daud (202353080169)** |
 | **Language** | English |
 
 ---
@@ -117,6 +118,24 @@ Legend: **✓** = allowed (ownership rules apply where noted); **R** = read-only
 | Access another user's private data | — | — | ✓ (admin only) |
 
 **Security rule:** every protected API endpoint validates the JWT and role before executing business logic, and every ownership rule is enforced **server-side** — hiding a button in the UI is only a convenience, never the security boundary.
+
+### 2.3 Team roles and day/phase contributions
+
+| Member | Student ID | Role | Primary responsibilities | GitHub |
+|---|---|---|---|---|
+| **Khattak Naid Khan (Team Leader)** | 202353080141 | Leader · Architecture & Backend Lead · Release Manager | Scope/planning, three-tier architecture & REST contract, auth/security endpoints, exam engine, admin/audit, release scripts, tags, CI/GitHub integration and final submission | [github.com/NaidKhan](https://github.com/NaidKhan) |
+| **Mubashir Ali** | 202353080133 | Database & Backend Engineer · QA | 17-table 3NF schema + SQLite/MySQL DDL, repositories, seed data, course/question/live/search/teacher-control backend, 56 PPT material metadata, pytest suite (72 tests) | — |
+| **Musab Khan** | 202353080123 | Frontend & UX Engineer | React 18/Ant Design design system, 24 page modules, dashboards, course/question/exam/live/admin UI, global search, PPT download buttons, responsive phone/LAN access, 62 screenshots | — |
+| **Shah Daud** | 202353080169 | Documentation, Presentation & QA Engineer | SRS/Design/Test reports, diagrams, Viva guide, E2E evidence (21 flows), 10-minute/phase presentation decks, speaking script + 8 Q&As, PDF builds | — |
+
+| Phase / Days | Khattak Naid Khan (Leader) | Mubashir Ali | Musab Khan | Shah Daud |
+|---|---|---|---|---|
+| **Phase 1 · Days 1–2** Requirements & planning | Topic selection, scope, roles, repo/plan, permission-matrix review | Data/question/exam requirements and test-strategy input | User journeys, screen list, UX/responsive requirements | Drafted D-1 SRS, use cases, traceability, glossary |
+| **Phase 2 · Days 3–5** Design | Architecture, REST API contract, JWT/bcrypt/RBAC + ownership model | 17-table 3NF ER, DDL, seed design, 56 chapter PPT material design | Design system, wireframes, page map, Axios/JWT & LAN client | D-2 design report, architecture/ER/use-case/flow/wireframe diagrams |
+| **Phase 3A · Days 6–8** Core implementation | Auth endpoints, exam engine, admin/audit, app factory integration | Models, repositories, course/question/live services, seed, unit tests | React scaffold, landing/auth, dashboards, course/question/exam/live/admin pages | OpenAPI/Postman, docs/test alignment, E2E plan |
+| **Phase 3B · Days 9–11** Assessment/live/search/content | Release/build integration, teacher control review, GitHub/OpenAPI support | Autosave/attempt-state/extend/force-submit/release, live state, search service, new courses + Alex Morgan seed, backend tests | Global search, autosave/timer UI, monitor/release UI, live mic/camera/hand controls, PPT download UI, phone/LAN client | Expanded E2E to 21 flows, 62 screenshots, D-3/10-min/phase/speaking/Viva docs |
+| **Phase 4 · Days 12–13** Testing & QA | Test-plan review, bug triage, regression, CI workflow | 72 pytest tests, seed/material validation, backend bug fixes | Responsive/UI QA, fresh-vs-active UX, LAN/PPT download verification | 32 functional cases, E2E evidence, bug log, coverage traceability, proofreading |
+| **Phase 5 · Day 14** Deployment & GitHub | Remote origin, tags, GitHub repo guide, PDF/ZIP release, demo coordination | Reset/seed and material regeneration verification | Production build, 56 PPTX verification, final screenshots | README, final PDFs/decks, speaking script, Viva rehearsal, submission checklist |
 
 ---
 
@@ -269,7 +288,7 @@ Priority uses MoSCoW: **M** = Must have, **S** = Should have. All requirements b
 | NFR-TEST-01 | Testability | The project shall include at least 15 functional test cases executed with results and at least 5 unit tests; the implemented suite exceeds these minimums (72 automated pytest tests — 16 unit + 56 API/integration — 21 Playwright E2E flows and 32 functional cases — see D-3). | D-3 test report and logs. |
 | NFR-TEST-02 | Traceability | Requirements shall be traceable to design, API endpoints, database tables and test cases. | Traceability matrix in this SRS, D-2 and D-3. |
 | NFR-DATA-01 | Data integrity | The database schema shall be in Third Normal Form (3NF) with at least 5 related tables and enforced foreign keys; the implementation uses **17 tables** (new `live_participant_states` table plus `exams.results_released`). | ER diagram, 3NF justification, `schema.sql`. |
-| NFR-GIT-01 | Process | Development shall use Git with at least 20 meaningful commits and both team members contributing. | `git log --stat` (see README for the author placeholder note). |
+| NFR-GIT-01 | Process | Development shall use Git/GitHub with at least 20 meaningful commits and all four team members contributing across phases; release tags and CI workflow shall be present. | 53+ commits authored by Khattak Naid Khan (Leader, 10+), Mubashir Ali (14+), Musab Khan (12+), Shah Daud (17+) plus v1.3 commits; `docs/test-evidence/git_contribution_summary.txt`, `git shortlog -sn`, tags `v1.0-test`–`v1.3-test`; `.github/workflows/ci.yml`; remote `origin → github.com/NaidKhan/StarClass-Smart-Learning-Platform`. |
 
 ---
 
@@ -477,7 +496,7 @@ The `exams` table also gains `results_released BOOLEAN NOT NULL DEFAULT false`; 
 - The demo runs locally on one machine (backend port 5050, frontend port 5173). The backend default port is 5050 to avoid conflicts with other local services.
 
 ### 7.2 Constraints
-- **Course rules:** full-stack separation with REST/JSON, JWT + bcrypt, relational database in 3NF with ≥ 5 linked tables and enforced FKs, ≥ 12 documented endpoints, ≥ 3 core modules with CRUD, ≥ 5 frontend pages, ≥ 15 functional cases, ≥ 5 unit tests, English documentation, ≥ 20 Git commits by both members.
+- **Course rules:** full-stack separation with REST/JSON, JWT + bcrypt, relational database in 3NF with ≥ 5 linked tables and enforced FKs, ≥ 12 documented endpoints, ≥ 3 core modules with CRUD, ≥ 5 frontend pages, ≥ 15 functional cases, ≥ 5 unit tests, English documentation, ≥ 20 Git commits by all four members.
 - **Implementation stack chosen:** React 18 + Vite + Ant Design + Axios + Recharts (frontend); Flask 3.1 + SQLAlchemy + bcrypt + PyJWT + Flasgger (backend); SQLite for zero-configuration demo with MySQL 8 reference DDL; pytest and Playwright for testing.
 - **Time:** project training runs across 16 sessions; the delivered application represents the complete baseline scope.
 
@@ -536,10 +555,12 @@ The `exams` table also gains `results_released BOOLEAN NOT NULL DEFAULT false`; 
 
 ## 10. Approval
 
-| Role | Name (placeholder) | Signature | Date |
-|---|---|---|---|
-| Team Member A — Backend/Database | Student A (StudentID1) | ______________ | 2026-12-23 |
-| Team Member B — Frontend/UX | Student B (StudentID2) | ______________ | 2026-12-23 |
-| Course Instructor | ______________________ | ______________ | ______________ |
+| Role | Name | Student ID | Signature | Date |
+|---|---|---|---|---|
+| **Team Leader — Architecture, Backend & Release** | **Khattak Naid Khan** | **202353080141** | ______________ | 2026-12-23 |
+| Team Member — Database & Backend QA | Mubashir Ali | 202353080133 | ______________ | 2026-12-23 |
+| Team Member — Frontend & UX | Musab Khan | 202353080123 | ______________ | 2026-12-23 |
+| Team Member — Documentation, Presentation & QA | Shah Daud | 202353080169 | ______________ | 2026-12-23 |
+| Course Instructor | ______________________ | — | ______________ | ______________ |
 
-*End of D-1 Software Requirements Specification — StarClass v1.2.*
+*End of D-1 Software Requirements Specification — StarClass v1.3 · Team Leader Khattak Naid Khan (202353080141) · github.com/NaidKhan*

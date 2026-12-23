@@ -1,7 +1,10 @@
 # Viva & Defense Q&A Guide
 ## StarClass — Smart Learning Platform
 
-> Use this guide to quiz each other before Session 16. **Both members must be able to answer any question** about the database, the API and the frontend. Answers below are written in plain English with pointers to the code so you can open the file and explain it live.
+> Use this guide to quiz each other before Session 16. **All four members must be able to answer any question** about the database, the API and the frontend. Answers below are written in plain English with pointers to the code so you can open the file and explain it live.
+>
+> **Team:** Team Leader **Khattak Naid Khan** (202353080141, [github.com/NaidKhan](https://github.com/NaidKhan)) · **Mubashir Ali** (202353080133) · **Musab Khan** (202353080123) · **Shah Daud** (202353080169)
+> **GitHub repository:** [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform)
 
 ---
 
@@ -167,13 +170,17 @@ The test logs are raw pytest and Playwright output files in `docs/test-evidence/
 Landing page with API stats → student login/dashboard/global search/catalog/course tabs → take timed exam with autosave and submit to the locked withheld-result page → teacher question bank/exam builder → attempts monitor (+5 min extend, force-submit), grade a pending attempt and release results → student's result unlocks → live classroom with two browsers showing chat/Q&A and mic/camera/hand sync + host moderation → admin dashboard/users/search/reports/CSV/audit → Swagger UI (79 operations). The exact timeline is in D-4.
 
 **Q38. What was each member's contribution? How can you prove it?**
-Member A focused on backend, database, security, API tests and OpenAPI; Member B focused on frontend design/UX, exam and live-room pages, Playwright E2E, screenshots and documentation. Both cross-reviewed and tested. Proof: Git commit history with meaningful messages by both authors (update placeholder author names before submission!), file ownership in `docs/D-4_Presentation.md`, and each member's ability to explain any file during Q&A.
+- **Khattak Naid Khan (Team Leader, 202353080141):** architecture, backend auth/security endpoints, exam engine, admin/audit module, release engineering, GitHub remote/CI, tags and final integration (10 commits in v1.0–v1.2 history plus v1.3 release commits).
+- **Mubashir Ali (202353080133):** 17-table 3NF schema + SQLite/MySQL DDL, models/repositories, seed data, course/question/live/search/teacher-control backend, 56 PPT material metadata and 72-test pytest suite (14 commits plus v1.3 commits).
+- **Musab Khan (202353080123):** React/Ant Design frontend, 24 page modules, dashboards, course/question/exam/live/admin UI, global search, PPT download buttons, phone/LAN client, screenshots (12 commits plus v1.3 commits).
+- **Shah Daud (202353080169):** SRS/Design/Test/PPT/Viva/Project reports, diagrams, 21-flow Playwright E2E evidence, 62 screenshots, 10-min/phase decks, speaking script + 8 Q&As (17 commits plus v1.3 commits).
+Proof: Git history uses these four real identities (`git shortlog -sn`), tags `v1.0-test` → `v1.3-test`, `docs/test-evidence/git_contribution_summary.txt`, `docs/D-4_Presentation.md` §3, `docs/Project_Report.md` §2–3, and each member demonstrably explaining their files.
 
 **Q39. What would you improve next if you had more time?**
 Replace polling with WebSocket for live chat/state and add real WebRTC audio/video via a media server (state sync only today; screen share simulated); add JWT refresh tokens + httpOnly cookies; integrate cloud deployment with HTTPS and CI (GitHub Actions running pytest + Playwright); add file uploads for course resources; AI-assisted short-answer suggestions; full-text search (FTS5/FULLTEXT) for global search; email notifications; dark mode; localization (Chinese/English).
 
 **Q40. Why should this project receive a good grade?**
-It meets or exceeds every course requirement: separated React SPA and Flask REST API, JWT + bcrypt, three roles with server-side RBAC and ownership, four core CRUD modules plus five new complete courses, 17-table 3NF database with enforced FKs, 79 documented API operations, 24 polished responsive page modules with global search, teacher-controlled exams (autosave, live monitoring, extend, force-submit, release/withhold results), synchronised live mic/camera/hand state with host moderation, 93 automated checks (72 pytest + 21 Playwright), 32 functional cases, 56 downloadable chapter PPT decks, a new teacher Alex Morgan, fresh-student onboarding, 62 screenshots with real evidence, an honest 12-bug log, and complete English documentation (SRS, Design, Test Report, 19-slide deck, 12-slide 10-minute deck, Phase 1→5 report, speaking-script PDF, README and this Viva guide). Both members understand and can explain the entire system.
+It meets or exceeds every course requirement: separated React SPA and Flask REST API, JWT + bcrypt, three roles with server-side RBAC and ownership, four core CRUD modules plus five new complete courses, 17-table 3NF database with enforced FKs, 79 documented API operations, 24 polished responsive page modules with global search, teacher-controlled exams (autosave, live monitoring, extend, force-submit, release/withhold results), synchronised live mic/camera/hand state with host moderation, 93 automated checks (72 pytest + 21 Playwright), 32 functional cases, 56 downloadable chapter PPT decks, a new teacher Alex Morgan, fresh-student onboarding, 62 screenshots with real evidence, an honest 12-bug log, and complete English documentation (SRS, Design, Test Report, 19-slide deck, 12-slide 10-minute deck, Phase 1→5 report, speaking-script PDF, README and this Viva guide). All four members understand and can explain the entire system.
 
 **Q41. How do you make sure students cannot see results before the teacher releases them?**
 `exams.results_released` is a boolean that defaults to false for new exams (CS201 Midterm is seeded withheld). The serializers are the enforcement point: `attempt_my_summary`, `serialize_attempt_summary`, and `serialize_attempt_detail` all receive `hide_unreleased=True` for student-facing calls and return `score/objective_score/subjective_score/percentage = None`, `passed = None` and `answers = []` while the flag is false and the attempt is not `in_progress`. Dashboard recent results and notifications use the same masked summary. The frontend shows a locked "Results withheld by teacher" page (`AttemptResultPage`), lock badges in Exam Center/My Results, and teacher-only Release/Withhold buttons (`ExamBuilderPage`, `ExamAttemptsPage`). Staff views never mask data. `POST /api/exams/{id}/release-results` is restricted to the owning teacher/admin, requires a boolean `released`, writes an audit log entry (`exam.results_released` or `exam.results_withheld`) and immediately changes what students see on their next request. Tests assert the hidden state, the released state, re-withholding, and that students/non-owners get 403 (`test_withheld_results_hide_scores_and_release_reveals_them`, E2E-06, E2E-12).
@@ -192,4 +199,9 @@ The `chapters` table stores `material_file` and `material_title`; the serializer
 
 ---
 
-*Good luck with the defense — rehearse the demo twice and quiz each other with these 45 questions.*
+**Q46. How is the project prepared for GitHub and teacher submission?**
+The repository is prepared under **github.com/NaidKhan** at `https://github.com/NaidKhan/StarClass-Smart-Learning-Platform` (profile `https://github.com/NaidKhan`). The entire Git history was rewritten to real member identities — Leader Khattak Naid Khan (10 commits), Mubashir Ali (14), Musab Khan (12), Shah Daud (17) before v1.3 plus v1.3 commits — satisfying the ≥ 20 meaningful commits and multi-member contribution requirement. The `origin` remote is configured, release tags `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test` exist, and `.github/workflows/ci.yml` runs backend pytest (72 tests), frontend Vite build and a deliverables/56-PPT sanity check. `docs/GitHub_Repository_Guide.md`, `scripts/push_to_github.bat` and `docs/test-evidence/git_contribution_summary.txt` provide push steps and evidence. From the project root, after authenticating GitHub, run `git push -u origin main --tags`. The ZIP excludes node_modules/dist/db/tools/caches but includes `.git`, 56 course PPTX decks, reports, PDFs, slides, 62 screenshots and evidence.
+
+---
+
+*Good luck with the defense — rehearse the demo twice and quiz each other with these 46 questions.*

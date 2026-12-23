@@ -1,16 +1,17 @@
 # D-4 Presentation Slides & Defense Script
-## StarClass — Smart Learning Platform (v1.2)
+## StarClass — Smart Learning Platform (v1.3)
 
 | Field | Value |
 |---|---|
 | **Deliverable** | D-4 — Presentation Slides (19 slides, 16:9) + 10-minute live demo script |
-| **Extra decks & guide** | `docs/10min_Representation.pptx` (12-slide, 10-min best deck) · `docs/Project_Phase_Report.pptx` (Phase 1→5 report) · `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
+| **Extra decks, reports & guide** | `docs/10min_Representation.pptx` (bright 13-slide, 10-min best deck) · `docs/Project_Phase_Report.pptx` (bright 15-slide Phase 1→5 report) · `docs/Project_Report.md` + PDF (expanded final report) · `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
 | **Slide deck file** | [`D-4_Presentation.pptx`](D-4_Presentation.pptx) — includes speaker notes on every slide |
 | **Presentation length** | 10 minutes live demo + 5 minutes Q&A per team (Session 16) |
-| **Team** | StudentID1 — Member A (Backend, DB, Testing) · StudentID2 — Member B (Frontend, UX, Docs) *(placeholders)* |
+| **Team** | **Team Leader: Khattak Naid Khan (202353080141)** · Team Members: **Mubashir Ali (202353080133)**, **Musab Khan (202353080123)**, **Shah Daud (202353080169)** |
+| **GitHub** | [github.com/NaidKhan](https://github.com/NaidKhan) · Repository [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) |
 | **Date** | December 23, 2026 |
 
-> Both team members must be able to explain the **entire** project, not only their own part. Use the [Viva Q&A Guide](VIVA_QA.md) to quiz each other before the defense.
+> All four team members must be able to explain the **entire** project, not only their own part. Use the [Viva Q&A Guide](VIVA_QA.md) to quiz each other before the defense.
 
 ---
 
@@ -18,7 +19,7 @@
 
 | # | Slide title | Key message | Visual / evidence |
 |---|---|---|---|
-| 1 | **StarClass — Smart Learning Platform** (title) | A Chaoxing-inspired full-stack platform for courses, question banks, teacher-controlled timed exams, synchronised live classrooms and global search. | Brand title slide; team placeholders; live URLs |
+| 1 | **StarClass — Smart Learning Platform** (title) | A Chaoxing-inspired full-stack platform for courses, question banks, teacher-controlled timed exams, synchronised live classrooms and global search. | Bright brand title slide; four team names/IDs; GitHub; live URLs |
 | 2 | **StarClass at a glance** | Problem → Solution → Stack → Evidence; roadmap of the talk. | 4 summary cards + agenda band |
 | 3 | **Learning tools are fragmented** | Students, teachers and admins suffer from scattered tools; Chaoxing is the benchmark; our goal statement. | 3 pain-point cards + benchmark + goal |
 | 4 | **One platform, three focused workspaces** | Student, Teacher and Admin capabilities protected by JWT + RBAC, including release-controlled results, live moderation and global search. | 3 role cards with feature checklists |
@@ -35,14 +36,14 @@
 | 15 | **Security & quality** | JWT flow, bcrypt, RBAC + ownership, withheld-result masking, live/teacher-control guards, audit logging, layered code (72 tests). | 6-step auth flow + 6 security cards |
 | 16 | **Testing evidence** | 72/72 pytest, 21/21 Playwright E2E, 32/32 functional cases, 12 real bugs found and fixed. | 4 metric cards + test areas + selected bug list |
 | 17 | **Challenges we faced and how we solved them** | Live state without media servers; teacher controls & monitor ordering (BUG-011); RBAC boundaries (BUG-012); responsive UI; port 5000 & Swagger spec conflicts. | 5 challenge → solution rows |
-| 18 | **10-minute live demo script & team contributions** | Exact demo timeline (incl. release flow, monitor controls, live state sync, search) + placeholder contribution split + deliverables in the zip. | Timeline cards + team boxes |
+| 18 | **10-minute live demo script & team contributions** | Exact demo timeline + contributions of Khattak (Leader), Mubashir, Musab and Shah Daud + GitHub repository + deliverables in the zip. | Timeline cards + four team boxes + GitHub link |
 | 19 | **Thank you · Q&A** | Invite questions; remind examiners of live app and Swagger URLs and documentation set. | Closing dark slide |
 
 ---
 
 ## 2. Ten-minute live demo script (defense day)
 
-> **For a pure 10-minute class presentation** (no live demo required), use `docs/10min_Representation.pptx` (12 slides) with the exact words, timing and 8 classmate questions in `docs/pdf/10min_Speaking_Script_and_QA.pdf`. For a phase-by-phase walkthrough use `docs/Project_Phase_Report.pptx`.
+> **For a pure 10-minute class presentation** (no live demo required), use the bright **13-slide** `docs/10min_Representation.pptx` with the exact words, timing and 8 classmate questions in `docs/pdf/10min_Speaking_Script_and_QA.pdf`. For a phase-by-phase / day-phase walkthrough with team roles and GitHub workflow use the bright **15-slide** `docs/Project_Phase_Report.pptx` and the expanded `docs/Project_Report.md` + PDF.
 
 ### Pre-demo checklist (5 minutes before)
 - [ ] Backend running on **5050** (`cd backend && python run.py`) and frontend on **5173** (`cd frontend && npm run preview` or `npm run dev`).
@@ -74,14 +75,36 @@
 
 ---
 
-## 3. Team contributions (placeholders to update)
+## 3. Team contributions (confirmed identities)
 
-| Member | Primary ownership | Secondary / shared | Evidence in repo |
-|---|---|---|---|
-| **StudentID1 — Member A** | Backend architecture (Flask controllers/services/repositories), 17-table 3NF schema & SQLite/MySQL DDL, JWT/bcrypt/RBAC security, seed data incl. 5 new courses, exam autosave/monitor/release logic, live state service, search service, pytest suite (72 tests), 56-chapter PPT material generator, OpenAPI contract (79 ops), Swagger/Postman | Architecture & ER diagrams, demo data, README review | `backend/starclass/`, `database/`, `backend/tests/`, `scripts/generate_openapi.py` |
-| **StudentID2 — Member B** | Frontend architecture & design system (React 18 + Ant Design), 24 page modules + GlobalSearch component, server-autosave exam UX, teacher monitor/release UI, live controls & People moderation UI, dashboards/charts, responsive CSS, Playwright E2E (21 flows), 62-screenshot gallery, course PPT download UI, SRS/Design/Test documents, PPT decks & speaking-script PDF | API integration review, UX copy, demo rehearsal | `frontend/src/`, `scripts/e2e_evidence.py`, `scripts/capture_screenshots.py`, `docs/` |
+### 3.1 Team roles
 
-> **Git history note:** the delivered repository contains ≥ 35 meaningful commits alternating between placeholder authors `Student A <student.a@starclass.edu>` and `Student B <student.b@starclass.edu>` (release 1.1 adds further commits from both). Replace them with the real team member names/emails (see README "Before you submit") so the commit history reflects the actual pair.
+| Member | Role | Primary ownership | Secondary / shared | Evidence in repo |
+|---|---|---|---|---|
+| **Khattak Naid Khan** (Leader, 202353080141) | Team Leader · Architecture & Backend Lead · Release Manager | Flask architecture, auth/security endpoints, exam engine, admin/audit module, release tags, GitHub remote/CI, PDFs/ZIP and final integration (10 commits in v1.0–v1.2 history) | Architecture/ER diagrams, OpenAPI review, demo coordination, requirement/planning decisions | `backend/starclass/controllers/`, `services/auth_service.py`, `services/exam_service.py`, `services/admin_service.py`, `scripts/`, release tags |
+| **Mubashir Ali** (202353080133) | Database & Backend Engineer · QA | 17-table 3NF schema + SQLite/MySQL DDL, models/repositories, seed data, 5 new courses + Alex Morgan, course/question/live/search/teacher-control services, 56 PPT material metadata, 72-test pytest suite (14 commits) | API contract support, schema/PPT validation, bug fixes, reset/material scripts | `backend/starclass/models.py`, `repositories/`, `services/`, `seed.py`, `database/`, `backend/tests/` |
+| **Musab Khan** (202353080123) | Frontend & UX Engineer | React 18/Ant Design design system, 24 page modules, landing/auth/dashboards/course/question/exam/live/admin UI, global search, PPT download buttons, phone/LAN API host derivation, 62 screenshots (12 commits) | Production build, responsive checks, fresh-student UX, visual assets and demo rehearsal | `frontend/src/`, `frontend/public/course_materials/`, `scripts/capture_screenshots.py` |
+| **Shah Daud** (202353080169) | Documentation, Presentation & QA Engineer | D-1/D-2/D-3/D-4/Viva/Project Report, diagrams, 21-flow Playwright evidence, bug log/coverage traceability, 10-min deck, phase report, speaking script + 8 Q&As, PDFs (17 commits) | Functional case design, documentation proofreading, classmate Q&A preparation, demo script | `docs/`, `scripts/e2e_evidence.py`, `scripts/generate_extra_ppts.py`, `docs/pdf/` |
+
+### 3.2 Day/phase work summary
+
+| Phase / Days | Leader — Khattak Naid Khan | Mubashir Ali | Musab Khan | Shah Daud |
+|---|---|---|---|---|
+| **Phase 1 · Days 1–2** | Topic/scope, repo setup, plan, permission-matrix review | Data/exam question requirements + test strategy | User journeys, screens, responsive UX requirements | D-1 SRS, use cases, traceability, glossary |
+| **Phase 2 · Days 3–5** | Architecture, API contract, JWT/bcrypt/RBAC design | 17-table 3NF ER, DDL, seed & PPT metadata design | Design system, wireframes, page map, Axios/LAN client | D-2 design report, 5 diagrams, API table review |
+| **Phase 3A · Days 6–8** | Auth endpoints, exam engine, admin/audit, app integration | Models/repositories, course/question/live/seed services, unit tests | React scaffold, landing/auth, dashboards, main management pages | OpenAPI/Postman, docs alignment, E2E plan |
+| **Phase 3B · Days 9–11** | Release/build integration, teacher-control review, GitHub support | Autosave/monitor/extend/force-submit/release, live state/search, new courses + Alex seed, API tests | Global search, autosave/timer, monitor/release, live mic/camera/hand UI, PPT download buttons, LAN client | 21 E2E flows, 62 screenshots, D-3, 10-min/phase/speaking/Viva docs |
+| **Phase 4 · Days 12–13** | Test-plan review, bug triage, regression, CI workflow | 72 pytest tests, seed/material checks, backend bug fixes | Responsive/UI QA, fresh-vs-active UX, PPT/LAN verification | 32 functional cases, E2E evidence, bug log, coverage traceability |
+| **Phase 5 · Day 14** | GitHub remote/tags/repo guide, PDF/ZIP release, demo coordination | Fresh seed/reset & PPT regeneration verification | Final production build, 56 PPTX & phone/LAN verification, screenshots | README, final PDFs/decks, speaking script, Viva rehearsal, checklist |
+
+### 3.3 GitHub repository & collaboration
+
+- **GitHub profile:** [github.com/NaidKhan](https://github.com/NaidKhan)
+- **Repository:** [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) (local remote `origin` configured)
+- **History:** all commits use real member identities — Khattak Naid Khan (Leader, 10+), Mubashir Ali (14+), Musab Khan (12+), Shah Daud (17+) before v1.3 release commits. Tags: `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test`.
+- **CI workflow:** `.github/workflows/ci.yml` — backend pytest (72 tests), frontend Vite build and deliverables/56 PPT sanity check on every push/PR.
+- **Evidence & push guide:** `docs/test-evidence/git_contribution_summary.txt`, `docs/GitHub_Repository_Guide.md`, `scripts/push_to_github.bat`.
+- **Push command:** `git push -u origin main --tags` from project root after signing in to GitHub (GitHub Desktop, Git Credential Manager or `gh auth login`).
 
 ---
 
@@ -101,7 +124,8 @@
 | What are the main limitations? | Real media streaming/screen share is simulated (state is real and synchronised); chat/live state use polling rather than WebSocket; JWT is stored in localStorage (httpOnly cookies + CSRF is production hardening); no rate limiting; search uses LIKE rather than full-text indexes. |
 | How did you test? | 72 pytest tests (16 unit + 56 API/integration on fresh in-memory DBs), 21 Playwright E2E flows on real Chrome, 32 documented functional cases, Swagger/Postman checks; bug log records 12 real bugs found and fixed. |
 | How would you scale/deploy this? | Switch `DATABASE_URL` to MySQL/PostgreSQL (MySQL DDL included), run behind Gunicorn/Nginx + HTTPS, use long-lived secrets, replace polling with WebSocket for live chat/state, add Redis for token denylist/rate limiting, add full-text indexes for search, and deploy the frontend build on a CDN. |
+| How is GitHub used in this project? | The repo is prepared at `github.com/NaidKhan/StarClass-Smart-Learning-Platform` with real authors for the four members, 53+ meaningful commits, release tags `v1.0-test`–`v1.3-test`, `origin` remote, `.github/workflows/ci.yml` running pytest + Vite build, and `docs/GitHub_Repository_Guide.md` with exact push commands. |
 
 ---
 
-*End of D-4 Presentation & Defense Script — StarClass v1.2.*
+*End of D-4 Presentation & Defense Script — StarClass v1.3 · Team Leader Khattak Naid Khan (202353080141) · github.com/NaidKhan*

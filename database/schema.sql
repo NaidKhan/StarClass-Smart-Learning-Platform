@@ -73,6 +73,8 @@ CREATE TABLE chapters (
 	title VARCHAR(160) NOT NULL, 
 	content TEXT NOT NULL, 
 	resource_url VARCHAR(500) NOT NULL, 
+	material_file VARCHAR(255) NOT NULL, 
+	material_title VARCHAR(160) NOT NULL, 
 	order_index INTEGER NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 

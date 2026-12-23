@@ -1,5 +1,6 @@
 """Course, enrollment, chapter, announcement and discussion business logic."""
 import re
+from pathlib import Path
 
 from ..errors import ApiError
 from ..extensions import db
@@ -36,6 +37,14 @@ from ..utils import (
 from .common import record_audit
 
 CODE_RE = re.compile(r"^[A-Z0-9][A-Z0-9\-]{1,23}$")
+MATERIAL_FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]{1,120}\.(pptx|pdf)$")
+MATERIALS_DIR = Path(__file__).resolve().parents[3] / "frontend" / "public" / "course_materials"
+
+
+def _is_safe_material_file(name):
+    if not MATERIAL_FILE_RE.match(name):
+        return False
+    return (MATERIALS_DIR / name).is_file()
 
 
 def _is_owner_or_admin(user, course):
@@ -380,10 +389,14 @@ class CourseService:
             title=required_text(data, "title", "Chapter title", 2, 160),
             content=optional_text(data, "content", "Chapter content", 12000),
             resource_url=optional_text(data, "resource_url", "Resource URL", 500),
+            material_file=optional_text(data, "material_file", "Material file", 255),
+            material_title=optional_text(data, "material_title", "Material title", 160),
             order_index=parse_int(data.get("order_index", next_order), "order_index", 0, 999),
         )
         if chapter.resource_url and not chapter.resource_url.startswith(("http://", "https://")):
             raise ApiError("Resource URL must start with http:// or https://.", 400)
+        if chapter.material_file and not _is_safe_material_file(chapter.material_file):
+            raise ApiError("Material file must be a PPTX or PDF filename from the course-materials library.", 400)
         CourseRepository.add_chapter(chapter)
         course.updated_at = utcnow()
         db.session.commit()
@@ -406,6 +419,13 @@ class CourseService:
             if resource_url and not resource_url.startswith(("http://", "https://")):
                 raise ApiError("Resource URL must start with http:// or https://.", 400)
             chapter.resource_url = resource_url
+        if "material_file" in data:
+            material_file = optional_text(data, "material_file", "Material file", 255)
+            if material_file and not _is_safe_material_file(material_file):
+                raise ApiError("Material file must be a PPTX or PDF filename from the course-materials library.", 400)
+            chapter.material_file = material_file
+        if "material_title" in data:
+            chapter.material_title = optional_text(data, "material_title", "Material title", 160)
         if "order_index" in data:
             chapter.order_index = parse_int(data["order_index"], "order_index", 0, 999)
         course.updated_at = utcnow()

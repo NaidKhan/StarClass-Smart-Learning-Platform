@@ -54,6 +54,8 @@ def _course(code, title, teacher, category, color, description, status="publishe
         db.session.add(Chapter(
             course_id=course.id, title=chapter_title, content=content,
             resource_url=resource_url, order_index=index,
+            material_file=f"{code}_Chapter_{index + 1:02d}_Slides.pptx",
+            material_title=f"Chapter {index + 1} lecture slides (PPTX)",
         ))
     return course
 
@@ -211,7 +213,11 @@ def seed_database():
     )
     rachel = _user(
         "rachel.green@starclass.edu", "Rachel Green", "teacher", "Teacher@123", avatar_color="emerald",
-        bio="Computer science educator specialising in introductory computing, networks and cybersecurity fundamentals.", 
+        bio="Computer science educator specialising in introductory computing, networks and cybersecurity fundamentals.",
+    )
+    alex = _user(
+        "alex.morgan@starclass.edu", "Alex Morgan", "teacher", "Teacher@123", avatar_color="blue",
+        bio="Full-stack engineering mentor with 10 years of industry experience. Teaches web architecture, REST APIs and production-ready React.",
     )
 
     student_specs = [
@@ -300,7 +306,7 @@ def seed_database():
         ],
     )
     cs305 = _course(
-        "CS305", "Full-Stack Web Development", daniel, "Computer Science", "violet",
+        "CS305", "Full-Stack Web Development", alex, "Computer Science", "violet",
         "Build modern web applications from database to browser. You will design REST APIs, secure authentication with JWT, and responsive React interfaces that talk to a real backend.",
         chapters=[
             ("Week 1 · How the Web Works", "HTTP methods and status codes, REST resource design, JSON contracts and cross-origin requests.", "https://developer.mozilla.org/en-US/docs/Web/HTTP"),
@@ -431,7 +437,7 @@ def seed_database():
         ],
     )
     db230 = _course(
-        "DB230", "Database Systems", daniel, "Computer Science", "amber",
+        "DB230", "Database Systems", alex, "Computer Science", "amber",
         "Design databases that stay correct as applications grow. Move from ER modelling to normalisation, SQL queries, indexes, transactions and concurrency control, and connect a real application through an ORM.",
         chapters=[
             ("Week 1 · Database Concepts & ER Modelling",
@@ -577,35 +583,35 @@ def seed_database():
       explanation="Breadth-First Search finds shortest paths in unweighted graphs. DFS may reach a vertex through a longer route first.")
 
     # CS305 (7)
-    q("cs305_q1", cs305, daniel, "single_choice", "easy",
+    q("cs305_q1", cs305, alex, "single_choice", "easy",
       "Which HTTP method is normally used to update an existing resource in a RESTful API?",
       [("PUT", True), ("GET", False), ("POST", False), ("DELETE", False)],
       explanation="PUT replaces or updates the target resource. POST creates a new subordinate resource, GET reads and DELETE removes.")
-    q("cs305_q2", cs305, daniel, "true_false", "easy",
+    q("cs305_q2", cs305, alex, "true_false", "easy",
       "In a REST API, a 401 status code means the request lacks valid authentication credentials.", correct="true",
       explanation="401 Unauthorized signals missing or invalid authentication. 403 Forbidden means the user is authenticated but not allowed.")
-    q("cs305_q3", cs305, daniel, "single_choice", "medium",
+    q("cs305_q3", cs305, alex, "single_choice", "medium",
       "Where should a JWT be sent on protected API requests?",
       [("In the Authorization header using the Bearer scheme", True),
        ("In the URL query string", False), ("Inside the request body as plain text", False),
        ("In a cookie named password", False)],
       explanation="The standard is `Authorization: Bearer <token>`. Query strings leak into logs and bodies are not conventional for credentials.")
-    q("cs305_q4", cs305, daniel, "multiple_choice", "medium",
+    q("cs305_q4", cs305, alex, "multiple_choice", "medium",
       "Which of the following are good practices for storing user passwords? (Select all that apply.)",
       [("Hash passwords with bcrypt before saving them.", True),
        ("Use a unique salt for every password.", True),
        ("Store passwords in plaintext so they can be emailed to users.", False),
        ("Never include passwords in a JWT payload.", True)],
       explanation="bcrypt salts and hashes each password. JWT payloads are only encoded, so secrets must never be placed inside them.")
-    q("cs305_q5", cs305, daniel, "single_choice", "medium",
+    q("cs305_q5", cs305, alex, "single_choice", "medium",
       "In React, which hook is used to perform side effects such as fetching data from an API?",
       [("useEffect", True), ("useState", False), ("useContext", False), ("useMemo", False)],
       explanation="useEffect runs after render and is the standard place for data fetching, subscriptions and timers.")
-    q("cs305_q6", cs305, daniel, "short_answer", "medium",
+    q("cs305_q6", cs305, alex, "short_answer", "medium",
       "What is the difference between authentication and authorization? Give one example of each.",
       correct="Authentication verifies who a user is, for example logging in with an email and password. Authorization decides what an authenticated user may do, for example only teachers can publish an exam.",
       explanation="Look for: identity verification vs permission decision, plus one concrete example of each.")
-    q("cs305_q7", cs305, daniel, "single_choice", "hard",
+    q("cs305_q7", cs305, alex, "single_choice", "hard",
       "A React list renders items with a stable key prop. Why is the key important?",
       [("It helps React identify which items changed, were added or were removed.", True),
        ("It sets the HTML id attribute of every item.", False),
@@ -867,30 +873,30 @@ def seed_database():
       explanation="Packet switching breaks messages into packets that may take different routes and are reassembled in order by the receiving device.")
 
     # DB230 Database Systems (7)
-    q("db_q1", db230, daniel, "single_choice", "easy",
+    q("db_q1", db230, alex, "single_choice", "easy",
       "Which key uniquely identifies each row in a relational table?",
       [("Primary key", True), ("Foreign key", False), ("Table alias", False), ("Data type", False)],
       explanation="A primary key is a column or set of columns whose values are unique and non-null for every row.")
-    q("db_q2", db230, daniel, "multiple_choice", "medium",
+    q("db_q2", db230, alex, "multiple_choice", "medium",
       "Which of the following are properties of a database transaction (ACID)? (Select all that apply.)",
       [("Atomicity", True), ("Consistency", True), ("Isolation", True), ("Duplication", False)],
       explanation="ACID stands for Atomicity, Consistency, Isolation and Durability; duplication is not a transaction property.")
-    q("db_q3", db230, daniel, "single_choice", "medium",
+    q("db_q3", db230, alex, "single_choice", "medium",
       "A table is in 2NF but contains a non-key column that depends on another non-key column. Which normal form does it violate?",
       [("Third Normal Form (3NF)", True), ("First Normal Form (1NF)", False), ("Second Normal Form (2NF)", False), ("None — it is already 3NF", False)],
       explanation="A transitive dependency (non-key → non-key) violates 3NF. Such a column should move to a separate table referenced by a foreign key.")
-    q("db_q4", db230, daniel, "true_false", "easy",
+    q("db_q4", db230, alex, "true_false", "easy",
       "A foreign key in a child table references the primary key of a parent table to enforce referential integrity.", correct="true",
       explanation="Foreign keys ensure every child row points to an existing parent row and control what happens on parent update or delete.")
-    q("db_q5", db230, daniel, "single_choice", "medium",
+    q("db_q5", db230, alex, "single_choice", "medium",
       "Which SQL clause filters groups created by GROUP BY?",
       [("HAVING", True), ("WHERE", False), ("ORDER BY", False), ("FROM", False)],
       explanation="WHERE filters rows before grouping; HAVING filters aggregated groups after GROUP BY.")
-    q("db_q6", db230, daniel, "short_answer", "medium",
+    q("db_q6", db230, alex, "short_answer", "medium",
       "Explain what a foreign key is and why it is useful.",
       correct="A foreign key is a column or set of columns in one table that references the primary key of another table. It enforces referential integrity by ensuring child rows refer to existing parent rows and models relationships between tables.",
       explanation="Look for reference to a parent primary key, referential integrity and relationship modelling.")
-    q("db_q7", db230, daniel, "single_choice", "hard",
+    q("db_q7", db230, alex, "single_choice", "hard",
       "A database index is created on a frequently filtered column in a large table. What is the main trade-off?",
       [("Faster reads, but extra storage and slower writes.", True), ("Faster writes, but slower reads.", False),
        ("No effect on performance or storage.", False), ("It removes the need for a primary key.", False)],
@@ -1414,9 +1420,9 @@ def seed_database():
         "ended", "SC-2H5J8N", "Hands-on workshop building a searchable course list with useState, useEffect and custom hooks.",
     )
     for offset, user, content, kind in [
-        (5, daniel, "Welcome to the React workshop! We will build a searchable course list together.", "chat"),
+        (5, alex, "Welcome to the React workshop! We will build a searchable course list together.", "chat"),
         (18, liam, "Should the search filter run on every render or only when the query changes?", "question"),
-        (20, daniel, "Use useMemo when the filtering is expensive; otherwise filtering during render is perfectly fine for small lists.", "answer"),
+        (20, alex, "Use useMemo when the filtering is expensive; otherwise filtering during render is perfectly fine for small lists.", "answer"),
         (42, grace, "useEffect cleanup for the debounce timer makes sense now, thank you!", "chat"),
     ]:
         _msg(live_cs305_react, user, content, kind,
@@ -1476,10 +1482,10 @@ def seed_database():
     _ann(cs201, daniel, "Welcome to CS201 — how to succeed this semester",
          "Welcome everyone! Each week you will find lecture notes, a short quiz and a live workshop here. Start with the week 1 chapter, attempt Quiz 1 before Friday, and post questions in the discussion board.",
          now - timedelta(days=10))
-    _ann(cs305, daniel, "REST API checklist for your project",
+    _ann(cs305, alex, "REST API checklist for your project",
          "Before the next studio session, make sure your API returns consistent JSON envelopes and correct HTTP status codes (200, 201, 400, 401, 403, 404, 409). Bring a working curl request for at least two endpoints.",
          now - timedelta(days=2))
-    _ann(cs305, daniel, "React workshop recording and starter code",
+    _ann(cs305, alex, "React workshop recording and starter code",
          "The starter code from the React workshop is now available in Course Materials. Remember: components should stay small, and side effects belong in useEffect.",
          now - timedelta(hours=20))
     _ann(ds210, mei, "Data Science Midterm is live",
@@ -1524,10 +1530,10 @@ def seed_database():
     _ann(cs101, rachel, "Midterm is open — study guide posted",
          "The midterm is open for five days and covers hardware, binary representation, input devices, loops and algorithms. The week 1–3 chapters are your study guide.",
          now - timedelta(days=1))
-    _ann(db230, daniel, "Database Systems midterm is now open",
+    _ann(db230, alex, "Database Systems midterm is now open",
          "The midterm covers keys, ACID, normalisation, foreign keys and SQL grouping. Work through the MySQL tutorial linked in week 1 if you want extra practice.",
          now - timedelta(days=1))
-    _ann(db230, daniel, "Live clinic: bring your ER diagram",
+    _ann(db230, alex, "Live clinic: bring your ER diagram",
          "Our next live session is a schema clinic. Post your ER diagram in the discussion board beforehand and we will normalise one or two examples live.",
          now - timedelta(hours=8))
     _ann(cyb220, rachel, "Cybersecurity midterm is open",
@@ -1593,7 +1599,7 @@ def seed_database():
     _disc(cs305, grace, "JWT storage: localStorage vs httpOnly cookie?",
           "In our project we are storing the JWT in localStorage. What are the trade-offs compared with an httpOnly cookie?",
           now - timedelta(days=1), [
-              (daniel, "localStorage is simple for SPA demos but readable by JavaScript, so XSS can steal the token. httpOnly cookies reduce XSS risk but require CSRF protection. For this course project either is acceptable if you can explain the trade-offs.", now - timedelta(hours=20)),
+              (alex, "localStorage is simple for SPA demos but readable by JavaScript, so XSS can steal the token. httpOnly cookies reduce XSS risk but require CSRF protection. For this course project either is acceptable if you can explain the trade-offs.", now - timedelta(hours=20)),
               (arjun, "Also remember to never put sensitive data inside the JWT payload, since it is only base64url encoded.", now - timedelta(hours=18)),
           ])
     _disc(ma110, chloe, "Chain rule intuition?",
@@ -1648,7 +1654,7 @@ def seed_database():
     _disc(db230, aisha, "When is denormalisation acceptable?",
           "We normalised our project schema to 3NF. Our teacher mentioned denormalisation — when would we intentionally break 3NF?",
           now - timedelta(hours=9), [
-              (daniel, "When a measured read-performance need justifies the redundancy and you can keep copies consistent in one transaction. Typical examples are reporting snapshots or a cached aggregate column. Document the reason and add tests to prevent drift.", now - timedelta(hours=8)),
+              (alex, "When a measured read-performance need justifies the redundancy and you can keep copies consistent in one transaction. Typical examples are reporting snapshots or a cached aggregate column. Document the reason and add tests to prevent drift.", now - timedelta(hours=8)),
           ])
     _disc(cyb220, lucas, "Hashing vs encryption in one example",
           "If a website stores my password and also sends my payment details, which technique protects each one?",

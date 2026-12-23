@@ -10,7 +10,7 @@ public_bp = Blueprint("public", __name__, url_prefix="/api")
 
 @public_bp.get("/health")
 def health():
-    return success({"status": "ok", "service": "StarClass API", "version": "1.1.0"})
+    return success({"status": "ok", "service": "StarClass API", "version": "1.2.0"})
 
 
 @public_bp.get("/public/overview")

@@ -13,6 +13,12 @@ DEFAULT_DB_PATH = INSTANCE_DIR / "starclass.db"
 load_dotenv(BASE_DIR / ".env")
 
 
+LAN_ORIGIN_PATTERN = (
+    r"http://(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+"
+    r"|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+):(?:5173|4173)"
+)
+
+
 class Config:
     """Default runtime configuration (overridable through environment variables)."""
 
@@ -31,8 +37,11 @@ class Config:
     PROPAGATE_EXCEPTIONS = False
 
     # CORS origins allowed to call the REST API. Comma separated list or "*".
+    # Localhost + private LAN addresses so phones/laptops on the same Wi-Fi can connect.
     CORS_ORIGINS = os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173,"
+        + LAN_ORIGIN_PATTERN,
     )
 
     BCRYPT_ROUNDS = int(os.getenv("BCRYPT_ROUNDS", "10"))

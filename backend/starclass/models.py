@@ -88,6 +88,8 @@ class Chapter(db.Model):
     title = db.Column(db.String(160), nullable=False)
     content = db.Column(db.Text, nullable=False, default="")
     resource_url = db.Column(db.String(500), nullable=False, default="")
+    material_file = db.Column(db.String(255), nullable=False, default="")
+    material_title = db.Column(db.String(160), nullable=False, default="")
     order_index = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)

@@ -21,6 +21,8 @@ echo   Swagger UI .. http://127.0.0.1:5050/api/docs/
 echo.
 echo Demo logins: student@starclass.edu / Student@123
 echo              teacher@starclass.edu / Teacher@123
+echo              alex.morgan@starclass.edu / Teacher@123   (new teacher: CS305 + DB230)
 echo              admin@starclass.edu   / Admin@12345
+echo Phone/laptop on the same Wi-Fi: open http://^<this-laptop-IP^>:5173  (run ipconfig to find the IPv4)
 echo Tip: run "scripts\reset_demo_data.bat" before your defense to refresh exam/live dates.
 endlocal

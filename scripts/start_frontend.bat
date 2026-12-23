@@ -19,5 +19,6 @@ if not exist "node_modules" (
 )
 echo ============================================================
 echo  StarClass Web - starting on http://127.0.0.1:5173
+echo  Phone / other laptop on same Wi-Fi: http://^<this-laptop-IP^>:5173
 echo ============================================================
 call npm run dev

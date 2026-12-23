@@ -99,7 +99,7 @@ def test_live_session_access_for_unenrolled_student(client, teacher_headers, oth
 
 def test_admin_user_management_full_lifecycle(client, admin_headers):
     listing = client.get("/api/admin/users?role=teacher&per_page=20", headers=admin_headers).get_json()["data"]
-    assert listing["total"] == 5 and all(item["role"] == "teacher" for item in listing["items"])
+    assert listing["total"] == 6 and all(item["role"] == "teacher" for item in listing["items"])
     search = client.get("/api/admin/users?search=Elena&per_page=20", headers=admin_headers).get_json()["data"]
     assert search["total"] == 1 and search["items"][0]["full_name"] == "Elena Petrova"
     assert client.get("/api/admin/users?role=wizard", headers=admin_headers).status_code == 400
@@ -164,9 +164,9 @@ def test_admin_reports_and_audit_logs(client, admin_headers):
     reports = client.get("/api/admin/reports", headers=admin_headers)
     assert reports.status_code == 200
     data = reports.get_json()["data"]
-    assert data["summary"]["total_users"] == 46
+    assert data["summary"]["total_users"] == 47
     assert data["summary"]["students"] == 40
-    assert data["summary"]["teachers"] == 5
+    assert data["summary"]["teachers"] == 6
     assert data["summary"]["admins"] == 1
     assert data["summary"]["total_courses"] == 13
     assert len(data["courses"]) == 13

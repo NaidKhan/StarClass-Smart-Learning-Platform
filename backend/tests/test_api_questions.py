@@ -23,12 +23,16 @@ def single_payload(course_id, **overrides):
     return payload
 
 
-def test_question_list_search_and_filters(client, teacher_headers, other_teacher_headers):
+def test_question_list_search_and_filters(client, teacher_headers, other_teacher_headers, login):
     listing = client.get("/api/questions?per_page=50", headers=teacher_headers).get_json()["data"]
-    assert listing["total"] == 31  # 10 CS201 + 7 CS305 + 7 SWE301 + 7 DB230 questions belong to Daniel
+    assert listing["total"] == 17  # 10 CS201 + 7 SWE301 questions belong to Daniel
     assert all("correct_answer" in item for item in listing["items"])
 
-    filtered = client.get("/api/questions?course_id=2&type=multiple_choice&per_page=50", headers=teacher_headers).get_json()["data"]
+    # CS305 and DB230 are taught by new teacher Alex Morgan, who sees all 14 questions.
+    alex_headers = login("alex.morgan@starclass.edu", "Teacher@123")
+    alex_questions = client.get("/api/questions?per_page=50", headers=alex_headers).get_json()["data"]
+    assert alex_questions["total"] == 14
+    filtered = client.get("/api/questions?course_id=2&type=multiple_choice&per_page=50", headers=alex_headers).get_json()["data"]
     assert filtered["total"] >= 1
     assert all(item["type"] == "multiple_choice" and item["course"]["code"] == "CS305" for item in filtered["items"])
 

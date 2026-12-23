@@ -26,9 +26,10 @@ def exam_payload(course_id, title="New Exam", start_hours=24, end_hours=48, **ex
     return payload
 
 
-def test_exam_authoring_lifecycle(client, teacher_headers, admin_headers):
+def test_exam_authoring_lifecycle(client, teacher_headers, admin_headers, login):
     cs201 = find_course(client, teacher_headers, "CS201")
-    cs305 = find_course(client, teacher_headers, "CS305")
+    alex_headers = login("alex.morgan@starclass.edu", "Teacher@123")
+    cs305 = find_course(client, alex_headers, "CS305")
 
     created = client.post("/api/exams", headers=teacher_headers, json=exam_payload(cs201["id"], "Temporary Algorithms Exam"))
     assert created.status_code == 201
@@ -41,7 +42,7 @@ def test_exam_authoring_lifecycle(client, teacher_headers, admin_headers):
     assert no_questions.status_code == 400
 
     cs201_question = client.get(f"/api/questions?course_id={cs201['id']}&search=binary search", headers=teacher_headers).get_json()["data"]["items"][0]
-    cs305_question = client.get(f"/api/questions?course_id={cs305['id']}&per_page=5", headers=teacher_headers).get_json()["data"]["items"][0]
+    cs305_question = client.get(f"/api/questions?course_id={cs305['id']}&per_page=5", headers=alex_headers).get_json()["data"]["items"][0]
 
     wrong_course = client.post(f"/api/exams/{exam_id}/questions", headers=teacher_headers,
                                json={"question_id": cs305_question["id"], "points": 5})
@@ -213,8 +214,9 @@ def test_student_cannot_start_exam_outside_its_window_or_enrollment(client, teac
     response = client.post(f"/api/exams/{ended['id']}/start", headers=arjun_headers)
     assert response.status_code == 409 and "ended" in response.get_json()["message"].lower()
 
-    # Elena is not enrolled in CS305, so she cannot start its HTTP test.
-    cs305_exam = find_exam(client, teacher_headers, "HTTP", "HTTP & REST")
+    # Elena is not enrolled in CS305, so she cannot start its HTTP test (taught by new teacher Alex Morgan).
+    alex_headers = login("alex.morgan@starclass.edu", "Teacher@123")
+    cs305_exam = find_exam(client, alex_headers, "HTTP", "HTTP & REST")
     assert client.post(f"/api/exams/{cs305_exam['id']}/start", headers=student_headers).status_code == 403
     assert client.get(f"/api/exams/{cs305_exam['id']}", headers=student_headers).status_code == 403
 

@@ -70,8 +70,8 @@ def test_unenrolled_student_is_blocked_from_exams_live_and_discussions(client, a
     headers = {"Authorization": f"Bearer {created.get_json()['data']['token']}"}
     assert client.get("/api/courses", headers=headers).status_code == 200
 
-    # Not enrolled in CS305 -> cannot start or view its exam.
-    cs305_exam = client.get("/api/exams?search=HTTP", headers=teacher_headers).get_json()["data"]["items"][0]
+    # Not enrolled in CS305 -> cannot start or view its exam (admin sees all exams; CS305 is taught by Alex Morgan).
+    cs305_exam = client.get("/api/exams?search=HTTP", headers=admin_headers).get_json()["data"]["items"][0]
     assert client.post(f"/api/exams/{cs305_exam['id']}/start", headers=headers).status_code == 403
     assert client.get(f"/api/exams/{cs305_exam['id']}", headers=headers).status_code == 403
 

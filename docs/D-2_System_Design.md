@@ -5,7 +5,7 @@
 |---|---|
 | **Deliverable** | D-2 — System Design & Development Report |
 | **Course** | Software Project Development Training |
-| **Version** | 1.0 |
+| **Version** | 1.1 (adds teacher exam controls, synchronised live state, global search and the expanded course catalog) |
 | **Date** | December 23, 2026 |
 | **Team** | StudentID1 — Member A (Backend, Database, Testing) · StudentID2 — Member B (Frontend, UX, Documentation) *(placeholders — replace before submission)* |
 
@@ -16,9 +16,9 @@
 StarClass follows the software engineering lifecycle: the SRS (D-1) defines **what** the system must do; this report defines **how** it is built. Four design products were completed before and during coding:
 
 1. **Three-tier architecture** — separated presentation, business-logic and data-access layers.
-2. **Relational database** — 16 tables in Third Normal Form (3NF) with enforced foreign keys, documented by an ER diagram and `database/schema.sql` (+ MySQL reference DDL).
-3. **REST API contract** — 48 resource paths and 70 documented operations with a uniform JSON envelope, JWT security and OpenAPI 3.0 + Postman artefacts.
-4. **User experience design** — six wireframes, a cross-workspace user flow, a component library and a design system, implemented as a responsive React 18 SPA.
+2. **Relational database** — **17 tables** in Third Normal Form (3NF) with enforced foreign keys, documented by an ER diagram and `database/schema.sql` (+ MySQL reference DDL). Release 1.1 adds the `live_participant_states` table and `exams.results_released`.
+3. **REST API contract** — **57 resource paths and 79 documented operations** with a uniform JSON envelope, JWT security and OpenAPI 3.0 + Postman artefacts.
+4. **User experience design** — wireframes, a cross-workspace user flow, a component library (including the new header global search) and a design system, implemented as a responsive React 18 SPA.
 
 ### 1.1 Build order and key decisions
 
@@ -29,9 +29,12 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 | ORM / database | **SQLAlchemy 2.x + SQLite** (MySQL 8 DDL included) | Zero-configuration live demo, real foreign-key enforcement (`PRAGMA foreign_keys=ON`), portable to MySQL/PostgreSQL. |
 | Frontend | **React 18 + Vite 5 + Ant Design 5 + Axios + Recharts** | Course-recommended React 18 + Ant Design + Axios stack; local bundled assets, no CDN dependency. |
 | Auth | **JWT (HS256) + bcrypt** | Stateless REST authentication; salted password hashing; role and ownership checks in decorators/services. |
-| Live sessions | **Polling-based near real-time chat** (2.2 s messages, 5 s status) + simulated stage | Satisfies real-time classroom interaction without external WebRTC/media servers; robust on localhost. |
+| Live sessions | **Polling-based near real-time chat** (2.2 s messages) + **3 s state sync**; real microphone/camera/hand-raise state and host moderation; screen sharing remains simulated | Satisfies real-time classroom interaction without external WebRTC/media servers; robust on localhost. |
+| Exam integrity & controls | **Server autosave** into `attempt_answers` + **6 s teacher monitoring** + deadline extension + force-submit + per-exam **results release gate** | Lets a teacher observe progress and intervene during a live attempt; results stay withheld until the teacher is ready. |
+| Live participant state | Dedicated `live_participant_states` table (UNIQUE session+user) | Keeps boolean flags atomic, auditable and cascaded with the session/user; avoids JSON blobs in `live_sessions`. |
+| Global search | Single `GET /api/search` service composing role-scoped repository queries | Reuses existing pagination/search filters, enforces role/enrolment scope server-side, no extra index infrastructure needed for the demo dataset. |
 | Ports | Frontend **5173**, backend **5050** | 5050 avoids conflicts with a pre-existing local service found on port 5000 during development. |
-| Testing | **pytest** (57 automated unit/API tests) + **Playwright** E2E + **Swagger UI/Postman** | Covers all layers and both roles; evidence saved under `docs/test-evidence/`. |
+| Testing | **pytest** (69 automated unit/API tests) + **Playwright** (21 E2E flows) + Swagger UI/Postman | Covers all layers and roles; evidence saved under `docs/test-evidence/`. |
 
 ---
 
@@ -44,7 +47,8 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 ### 2.1 Presentation layer (React 18 SPA)
 
 - **Routing:** React Router 6 with nested routes, role-protected route wrappers (`ProtectedRoute`) and focused layouts for exam-taking and the live classroom.
-- **UI library:** Ant Design 5 (theme tokens configured in `src/main.jsx`), custom design-system CSS (5 stylesheets), `@ant-design/icons`, Recharts charts.
+- **UI library:** Ant Design 5 (theme tokens configured in `src/main.jsx`), custom design-system CSS (6 stylesheets: base, landing, shell, academics, exam, live), `@ant-design/icons`, Recharts charts.
+- **Global chrome:** `AppLayout` hosts the sidebar, notification bell, role pill and the **GlobalSearch** component (`components/GlobalSearch.jsx`), which debounces ~260 ms, calls `GET /api/search?q=…` and renders grouped, clickable results without leaving the current page until a result is chosen.
 - **HTTP:** a single Axios instance (`src/api/client.js`) with a base URL from `VITE_API_BASE_URL`, a request interceptor that attaches `Authorization: Bearer <token>`, and a response interceptor that unwraps the envelope, normalises errors and redirects to `/login?expired=1` on 401.
 - **State:** `AuthContext` stores the JWT and user, validates the session with `/auth/me` on load, and exposes `login`, `register`, `logout`, `refreshUser` and `updateUser`. Page data is fetched per view with explicit loading, error and empty states.
 - **No server-side rendering:** Flask never renders HTML templates for the app; it only serves JSON and the self-hosted Swagger UI.
@@ -60,7 +64,7 @@ HTTP request
             └─ Controller (blueprint)            # parse request, call service, wrap success envelope
                  └─ Service                      # validation, ownership, workflow rules, grading, audit
                       └─ Repository              # SQLAlchemy SELECT / pagination / aggregate queries
-                           └─ ORM models         # 16 tables, relationships, constraints
+                           └─ ORM models         # 17 tables, relationships, constraints
                                 └─ SQLite / MySQL
   └─ Global error handlers                       # ApiError / IntegrityError / 404 / 405 / 500 → unified envelope
 ```
@@ -72,16 +76,16 @@ Backend package structure (`backend/starclass/`):
 | `__init__.py` | Application factory, SQLite FK pragma listener, CORS, blueprint registration, error handlers, docs |
 | `config.py` | Environment-driven config (JWT secret/expiry, DB URI, CORS origins, bcrypt rounds); testing overrides |
 | `extensions.py` | `db = SQLAlchemy()` |
-| `models.py` | 16 SQLAlchemy models with check constraints, unique constraints and relationships |
+| `models.py` | 17 SQLAlchemy models with check constraints, unique constraints and relationships (incl. `Exam.results_released` and `LiveParticipantState`) |
 | `security.py` | bcrypt hash/verify, JWT create/decode, `login_required(*roles)`, ownership helper |
 | `grading.py` | Pure functions for answer normalisation, objective grading and safe question serialisation |
-| `serializers.py` | Role-aware JSON serialisers for users, courses, questions, exams, attempts, live sessions |
+| `serializers.py` | Role-aware JSON serialisers for users, courses, questions, exams, attempts, live sessions; masks scores/answers while results are withheld and emits participant audio/video/hand state |
 | `utils.py` | UTC helpers, ISO-8601 parsing/serialisation, validators, allowed enums |
 | `errors.py`, `responses.py` | `ApiError`, global error handlers, success/pagination helpers, JSON body parser |
-| `controllers/` | 7 blueprints: `auth`, `courses`, `questions`, `exams`, `live`, `admin`, `public` |
-| `services/` | 7 services: `auth`, `course`, `question`, `exam`, `live`, `dashboard`, `admin`, `public` |
+| `controllers/` | 7 blueprints: `auth`, `courses`, `questions`, `exams`, `live`, `admin`, `public` (includes `/api/search`) |
+| `services/` | 8 services: `auth`, `course`, `question`, `exam`, `live`, `dashboard`, `admin`, `public` + `search` |
 | `repositories/` | 6 repositories: `user`, `course`, `question`, `exam`, `live`, `admin` — all ORM queries live here |
-| `seed.py` | Idempotent demo data seeder (45 users, 8 courses, 50 questions, 10 exams, 9 live sessions, attempts, discussions, audit logs) |
+| `seed.py` | Idempotent demo seeder: 46 users (40 students, 5 teachers incl. Rachel Green, 1 admin), 13 courses (12 published incl. the five new courses + CS499 draft), 85 questions, 29 exams, 14 live sessions, 49 attempts, 219 enrollments, announcements, discussions and audit logs |
 | `docs.py`, `openapi.yaml` | Self-hosted Swagger UI at `/api/docs/`, spec at `/api/openapi.yaml` and `/api/openapi.json` |
 | `run.py` | Development entry point (ensures seed data, runs on port 5050) |
 
@@ -89,8 +93,8 @@ Backend package structure (`backend/starclass/`):
 
 - **SQLAlchemy ORM** maps Python models to relational tables; relationships use eager/lazy loading deliberately (`lazy="joined"` for frequently read parent rows).
 - **Referential integrity:** every SQLite connection executes `PRAGMA foreign_keys=ON` via an SQLAlchemy `connect` event listener; MySQL DDL declares `InnoDB` foreign keys.
-- **Transactions:** services mutate via `db.session` and call a single `db.session.commit()`; global handlers roll back on exceptions.
-- **Repository pagination:** `paginate_statement()` computes count and applies `OFFSET/LIMIT`, returning `{items, total, page, per_page, pages}`.
+- **Transactions:** services mutate via `db.session` and call a single `db.session.commit()`; global handlers roll back on exceptions. Grading (`_finalize_attempt`), autosave upserts and release toggles each commit atomically.
+- **Repository pagination:** `paginate_statement()` computes count and applies `OFFSET/LIMIT`, returning `{items, total, page, per_page, pages}`. `SearchService` reuses these role-scoped `paginate()` queries with `search=q, per_page=5`.
 
 ### 2.4 Deployment / runtime view
 
@@ -123,8 +127,8 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 | Backend | PyJWT | 2.15.1 | HS256 JWT issuing/validation |
 | Backend | Flasgger | 0.9.7.1 | Self-hosted Swagger UI |
 | Database | SQLite (default) / MySQL 8 DDL | — | Relational storage with FK enforcement |
-| Testing | pytest | 9.0.2 | 57 unit + API tests |
-| Testing | Playwright (system Chrome 159) | 1.65.3 | End-to-end UI flows and screenshot evidence |
+| Testing | pytest | 9.0.2 | 69 unit + API/integration tests |
+| Testing | Playwright (system Chrome 159) | 1.65.3 | 21 end-to-end UI flows and screenshot evidence |
 | Tooling | Git / GitHub-ready repository | — | ≥ 20 meaningful commits by both members |
 
 ---
@@ -133,9 +137,9 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 
 ### 4.1 Design process
 
-1. **Conceptual:** identified 16 entities from the SRS: users, courses, enrollments, chapters, questions, question options, exams, exam questions, exam attempts, attempt answers, live sessions, live messages, announcements, discussions, discussion replies and audit logs.
-2. **Logical:** defined primary keys, foreign keys and cardinalities; resolved many-to-many relationships with join tables (`enrollments`, `exam_questions`); represented choice options as rows (`question_options`) to satisfy 1NF.
-3. **Physical:** wrote `database/schema.sql` (exported from SQLAlchemy metadata, 16 tables + indexes) and equivalent `database/schema_mysql.sql` (InnoDB, `ENUM`, `AUTO_INCREMENT`, FK actions, indexes).
+1. **Conceptual:** identified **17 entities** from the SRS: users, courses, enrollments, chapters, questions, question options, exams, exam questions, exam attempts, attempt answers, live sessions, live participant states, live messages, announcements, discussions, discussion replies and audit logs.
+2. **Logical:** defined primary keys, foreign keys and cardinalities; resolved many-to-many relationships with join tables (`enrollments`, `exam_questions`); represented choice options as rows (`question_options`) to satisfy 1NF. Per-session microphone/camera/hand flags are modelled as `live_participant_states` rows (one per session+user) rather than repeating groups on `live_sessions`.
+3. **Physical:** wrote `database/schema.sql` (exported from SQLAlchemy metadata, **17 tables + indexes**) and equivalent `database/schema_mysql.sql` (InnoDB, `ENUM`, `AUTO_INCREMENT`, FK actions, indexes). Release 1.1 adds `exams.results_released BOOLEAN NOT NULL DEFAULT false`.
 
 ### 4.2 ER diagram
 
@@ -152,11 +156,12 @@ enrollments(id PK, course_id FK→courses, student_id FK→users, enrolled_at)  
 chapters(id PK, course_id FK→courses, title, content, resource_url, order_index, created_at, updated_at)
 questions(id PK, course_id FK→courses, teacher_id FK→users, type, difficulty, stem, correct_answer, explanation, timestamps)
 question_options(id PK, question_id FK→questions, option_key, option_text, is_correct)  UNIQUE(question_id, option_key)
-exams(id PK, course_id FK→courses, teacher_id FK→users, title, description, start_at, end_at, duration_minutes, pass_score, status, shuffle_questions, show_answers, timestamps)
+exams(id PK, course_id FK→courses, teacher_id FK→users, title, description, start_at, end_at, duration_minutes, pass_score, status, shuffle_questions, show_answers, results_released, timestamps)
 exam_questions(id PK, exam_id FK→exams, question_id FK→questions, points, order_index)  UNIQUE(exam_id, question_id)
 exam_attempts(id PK, exam_id FK→exams, student_id FK→users, started_at, expires_at, submitted_at, status, objective_score, subjective_score, score, tab_switch_count, graded_by FK→users, graded_at, created_at)  UNIQUE(exam_id, student_id)
 attempt_answers(id PK, attempt_id FK→exam_attempts, question_id FK→questions, answer_text, is_correct, points_awarded, graded, teacher_feedback, updated_at)  UNIQUE(attempt_id, question_id)
 live_sessions(id PK, course_id FK→courses, teacher_id FK→users, title, description, start_at, end_at, meeting_code UQ, status, timestamps)
+live_participant_states(id PK, session_id FK→live_sessions, user_id FK→users, is_muted, is_video_on, hand_raised, updated_at)  UNIQUE(session_id, user_id)
 live_messages(id PK, session_id FK→live_sessions, user_id FK→users, content, message_type, created_at)
 announcements(id PK, course_id FK→courses, author_id FK→users, title, content, timestamps)
 discussions(id PK, course_id FK→courses, author_id FK→users, title, content, created_at)
@@ -170,10 +175,10 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 |---|---|---|
 | **1NF** | Atomic values, no repeating groups | Choice options are **rows** in `question_options` (`option_key`, `option_text`, `is_correct`) instead of `option_a..option_d` columns. Attempt answers store one row per question (`attempt_answers`). Comma-separated option keys such as `A,B,C` are a single atomic answer value for one question. |
 | **2NF** | 1NF + no partial dependency on part of a composite key | Every table uses a single surrogate primary key `id`; natural uniqueness is enforced with separate unique constraints (`UNIQUE(exam_id, student_id)`, `UNIQUE(exam_id, question_id)`). No non-key attribute depends on only part of a candidate key. |
-| **3NF** | 2NF + no transitive dependency | Descriptive attributes are stored only in the table of the entity they describe: teacher name/email lives in `users` (not copied into `courses`); course title/code is in `courses`; question stem/answer is in `questions` and referenced by `exam_questions`; points for a question **in an exam** live in `exam_questions` because they depend on the exam-question pair, not on the question alone. |
+| **3NF** | 2NF + no transitive dependency | Descriptive attributes are stored only in the table of the entity they describe: teacher name/email lives in `users` (not copied into `courses`); course title/code is in `courses`; question stem/answer is in `questions` and referenced by `exam_questions`; points for a question **in an exam** live in `exam_questions` because they depend on the exam-question pair, not on the question alone. Live audio/video/hand flags depend on the **session+user** pair and live only in `live_participant_states`; `results_released` is a property of the exam alone and lives in `exams`. |
 | Derived values | Avoid storing derivable data | Exam `total_points`, attempt `percentage` and pass/fail are computed at read time (sum of `exam_questions.points` / attempt score ratio). `exam_attempts.score/objective_score/subjective_score` are denormalised **grading snapshots** (deliberate, transactional, used for analytics) and are always recomputed from `attempt_answers` inside the grading transaction. |
 
-### 4.5 Physical data dictionary (all 16 tables)
+### 4.5 Physical data dictionary (all 17 tables)
 
 > SQLite types are shown; the MySQL DDL uses equivalent types (`INT AUTO_INCREMENT`, `ENUM`, `TINYINT(1)`, `DATETIME`). All timestamps store UTC.
 
@@ -268,6 +273,7 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `status` | VARCHAR(20) | CHECK `draft/published/closed`, indexed |
 | `shuffle_questions` | BOOLEAN | NOT NULL, default false |
 | `show_answers` | BOOLEAN | NOT NULL, default true |
+| `results_released` | BOOLEAN | NOT NULL, default false; while false, student endpoints hide scores/answers for this exam |
 | `created_at` / `updated_at` | DATETIME | NOT NULL |
 
 **8. `exam_questions`**
@@ -338,7 +344,20 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `message_type` | VARCHAR(16) | CHECK `chat/question/answer`, default `chat` |
 | `created_at` | DATETIME | NOT NULL |
 
-**13. `announcements`**
+**13. `live_participant_states`** (new in 1.1)
+
+| Column | Type | Constraints / meaning |
+|---|---|---|
+| `id` | INTEGER | PK |
+| `session_id` | INTEGER | FK → `live_sessions.id` ON DELETE CASCADE, NOT NULL, indexed |
+| `user_id` | INTEGER | FK → `users.id` ON DELETE CASCADE, NOT NULL, indexed |
+| `is_muted` | BOOLEAN | NOT NULL, default false; microphone muted |
+| `is_video_on` | BOOLEAN | NOT NULL, default true; camera enabled |
+| `hand_raised` | BOOLEAN | NOT NULL, default false; raise-hand flag |
+| `updated_at` | DATETIME | NOT NULL; refreshed on each state change |
+| — | — | UNIQUE(`session_id`, `user_id`) — one state row per participant per session (host or enrolled student) |
+
+**14. `announcements`**
 
 | Column | Type | Constraints / meaning |
 |---|---|---|
@@ -349,7 +368,7 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `content` | TEXT | NOT NULL (1–5000 chars) |
 | `created_at` / `updated_at` | DATETIME | NOT NULL |
 
-**14. `discussions`**
+**15. `discussions`**
 
 | Column | Type | Constraints / meaning |
 |---|---|---|
@@ -360,7 +379,7 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `content` | TEXT | NOT NULL (1–5000 chars) |
 | `created_at` | DATETIME | NOT NULL |
 
-**15. `discussion_replies`**
+**16. `discussion_replies`**
 
 | Column | Type | Constraints / meaning |
 |---|---|---|
@@ -370,7 +389,7 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `content` | TEXT | NOT NULL (1–3000 chars) |
 | `created_at` | DATETIME | NOT NULL |
 
-**16. `audit_logs`**
+**17. `audit_logs`**
 
 | Column | Type | Constraints / meaning |
 |---|---|---|
@@ -390,15 +409,16 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `questions.teacher_id`, `exams.teacher_id`, `live_sessions.teacher_id → users.id` | RESTRICT | Preserve authorship/ownership of academic content. |
 | `enrollments`, `chapters`, `questions`, `exams`, `live_sessions`, `announcements`, `discussions` → `courses.id` | CASCADE | Course deletion removes its owned content atomically. |
 | `question_options`, `exam_questions`, `exam_attempts` → exams/questions | CASCADE | Owned child rows are removed with their parent; application-level guards block deleting questions/exams that are in use. |
-| `attempt_answers → exam_attempts.id`, `live_messages → live_sessions.id`, `discussion_replies → discussions.id` | CASCADE | Owned children. |
+| `attempt_answers → exam_attempts.id`, `live_messages → live_sessions.id`, `live_participant_states → live_sessions.id`, `discussion_replies → discussions.id` | CASCADE | Owned children. |
+| `live_participant_states.user_id → users.id` | CASCADE | Removing a user removes their per-session audio/video/hand state rows. |
 | `users` → enrollments, attempts, messages, replies, authored content | CASCADE | Deleting a student cleans up their participation. |
 | `attempt_answers`, `exam_attempts` | CASCADE (via exam) | Attempt data is part of exam lifecycle. |
 | `audit_logs.user_id`, `exam_attempts.graded_by → users.id` | SET NULL | Keep history even if the actor account is removed. |
 
 ### 4.7 Indexes
 
-- Unique: `users.email`, `users.student_no`, `courses.code`, `live_sessions.meeting_code`, and composite unique keys listed above.
-- Query indexes: `courses(status, category, teacher_id)`, `enrollments(student_id)`, `questions(course_id, teacher_id, type, difficulty)`, `exams(course_id, teacher_id, status)`, `exam_attempts(status, student_id)`, `live_sessions(status, course_id, teacher_id)`, `live_messages(session_id)`, `audit_logs(created_at, action)`.
+- Unique: `users.email`, `users.student_no`, `courses.code`, `live_sessions.meeting_code`, and composite unique keys listed above (including `live_participant_states(session_id, user_id)`).
+- Query indexes: `courses(status, category, teacher_id)`, `enrollments(student_id)`, `questions(course_id, teacher_id, type, difficulty)`, `exams(course_id, teacher_id, status)`, `exam_attempts(status, student_id)`, `live_sessions(status, course_id, teacher_id)`, `live_participant_states(session_id, user_id)`, `live_messages(session_id)`, `audit_logs(created_at, action)`.
 - Search uses SQL `LIKE` on title/stem/description; acceptable for the dataset size. For large-scale deployment, full-text indexes (SQLite FTS5 / MySQL FULLTEXT) are the recommended upgrade.
 
 ---
@@ -438,6 +458,7 @@ The table below is generated from `backend/starclass/openapi.yaml` (OpenAPI 3.0.
 | `GET` | `/api/health` | Public | Health check | — | 200 OK |
 | `GET` | `/api/public/overview` | Public | Landing page overview (stats + featured published courses) | — | 200 OK |
 | `GET` | `/api/meta` | Any authenticated | Form metadata and (for admins) the teacher directory | — | 200 OK |
+| `GET` | `/api/search` | Any authenticated | Global role-aware search (courses, exams, live sessions; question bank for staff; users for admin) | `q` (query) | 200 OK |
 
 #### Auth
 
@@ -504,9 +525,14 @@ The table below is generated from `backend/starclass/openapi.yaml` (OpenAPI 3.0.
 | `POST` | `/api/exams/{exam_id}/start` | Student | Start or resume an exam attempt (idempotent while in progress) | `exam_id` (path) | 200 OK |
 | `POST` | `/api/exams/{exam_id}/submit` | Student | Submit answers; objective questions auto-grade, short answers await manual grading | `exam_id` (path), body `ExamSubmitRequest` | 200 OK |
 | `GET` | `/api/exams/{exam_id}/attempts` | Teacher / Admin | List exam attempts with analytics and grading queue | `exam_id` (path) | 200 OK |
-| `GET` | `/api/attempts/my` | Student | List the current student's attempts (results) | — | 200 OK |
-| `GET` | `/api/attempts/{attempt_id}` | Any authenticated | Get attempt detail with answers, feedback and (when allowed) answer key | `attempt_id` (path) | 200 OK |
+| `PUT` | `/api/exams/{exam_id}/autosave` | Student | Autosave in-progress answers so teachers can monitor progress and force-submit | `exam_id` (path), body `ExamAutosaveRequest` | 200 OK |
+| `GET` | `/api/exams/{exam_id}/attempt-state` | Student | Poll own attempt state (status, deadline extensions, saved count) | `exam_id` (path) | 200 OK |
+| `POST` | `/api/exams/{exam_id}/release-results` | Teacher / Admin | Release or withhold exam results for students | `exam_id` (path), body `ReleaseResultsRequest` | 200 OK |
+| `GET` | `/api/attempts/my` | Student | List the current student's attempts (results withheld until released) | — | 200 OK |
+| `GET` | `/api/attempts/{attempt_id}` | Any authenticated | Get attempt detail with answers, feedback and (when allowed) answer key; students see a locked state while results are withheld | `attempt_id` (path) | 200 OK |
 | `PUT` | `/api/attempts/{attempt_id}/grade` | Teacher / Admin | Grade short-answer responses and finalize the attempt | `attempt_id` (path), body `GradeAttemptRequest` | 200 OK |
+| `POST` | `/api/attempts/{attempt_id}/extend` | Teacher / Admin | Extend an in-progress attempt deadline | `attempt_id` (path), body `ExtendAttemptRequest` | 200 OK |
+| `POST` | `/api/attempts/{attempt_id}/force-submit` | Teacher / Admin | Force-submit an in-progress attempt from its autosaved answers | `attempt_id` (path) | 200 OK |
 
 #### Live Sessions
 
@@ -521,6 +547,9 @@ The table below is generated from `backend/starclass/openapi.yaml` (OpenAPI 3.0.
 | `POST` | `/api/live-sessions/{session_id}/end` | Teacher / Admin | End the live session (host or admin) | `session_id` (path) | 200 OK |
 | `GET` | `/api/live-sessions/{session_id}/messages` | Any authenticated | Poll live chat / Q&A messages (after_id) | `session_id` (path), `after_id` (query) | 200 OK |
 | `POST` | `/api/live-sessions/{session_id}/messages` | Any authenticated | Send a chat message, student question or host answer | `session_id` (path), body `LiveMessageRequest` | 201 Message created |
+| `PUT` | `/api/live-sessions/{session_id}/me/state` | Any authenticated | Toggle own microphone, camera or raised-hand state while the session is live | `session_id` (path), body `ParticipantStateRequest` | 200 OK |
+| `PUT` | `/api/live-sessions/{session_id}/participants/{user_id}/state` | Teacher / Admin | Host moderation: mute/unmute or enable/disable the camera of a participant | `session_id` (path), `user_id` (path), body `ParticipantStateRequest` | 200 OK |
+| `POST` | `/api/live-sessions/{session_id}/mute-all` | Teacher / Admin | Host control: mute every enrolled student in the live session | `session_id` (path) | 200 OK |
 
 #### Admin
 
@@ -541,7 +570,7 @@ The table below is generated from `backend/starclass/openapi.yaml` (OpenAPI 3.0.
 | `GET` | `/api/dashboard` | Any authenticated | Role-aware dashboard data (student / teacher / admin) | — | 200 OK |
 | `GET` | `/api/notifications` | Any authenticated | Role-aware notification feed | — | 200 OK |
 
-*Total: 70 documented operations across 48 paths (generated from the OpenAPI contract).*
+*Total: 79 documented operations across 57 paths (generated from the OpenAPI contract).*
 <!-- END_API_CONTRACT -->
 
 ### 5.3 Representative request/response examples
@@ -598,13 +627,89 @@ HTTP/1.1 200 OK
 {
   "code": 0, "message": "Exam submitted successfully.",
   "data": {
-    "id": 50, "status": "submitted", "score": 35.0, "objective_score": 35.0,
-    "subjective_score": 0.0, "percentage": 77.8, "pass_score": 70,
-    "passed": null, "needs_manual_grading": true, "tab_switch_count": 1,
-    "answers": [ { "question_id": 1, "student_answer": "A", "is_correct": true, "points_awarded": 5.0 }, "..." ]
+    "id": 50, "status": "submitted", "results_released": false,
+    "score": null, "objective_score": null, "subjective_score": null,
+    "percentage": null, "pass_score": 70, "passed": null,
+    "needs_manual_grading": true, "tab_switch_count": 1, "answers": []
   }
 }
 ```
+
+> CS201 Midterm is seeded with `results_released=false`: the student response confirms the submission but masks scores and answer rows until the teacher releases results. The owning teacher sees `objective_score: 35` immediately in the monitoring/grading views.
+
+**Autosave in-progress answers and poll attempt state**
+
+```http
+PUT /api/exams/2/autosave HTTP/1.1
+Authorization: Bearer <student-jwt>
+Content-Type: application/json
+
+{
+  "answers": [
+    { "question_id": 1, "answer": "A" },
+    { "question_id": 8, "answer": "Draft: a circular queue reuses freed front slots." }
+  ],
+  "tab_switch_count": 1
+}
+```
+
+```json
+HTTP/1.1 200 OK
+{ "code": 0, "message": "Draft answers saved.", "data": { "saved_count": 2, "saved_at": "2026-12-23T08:15:02Z", "tab_switch_count": 1 } }
+```
+
+`GET /api/exams/2/attempt-state` returns `{ attempt: { id, status, expires_at, submitted_at, tab_switch_count }, server_now, saved_count }`. `POST /api/exams/2/start` while in progress also returns `saved_answers: { "<question_id>": "<answer>" }` so a resumed attempt (even on another device) restores autosaved work.
+
+**Teacher extends an attempt, force-submits, or releases results**
+
+```http
+POST /api/attempts/50/extend   { "minutes": 5 }            → 200 { attempt, added_minutes: 5, expires_at }
+POST /api/attempts/50/force-submit                           → 200 attempt detail (status submitted/graded)
+POST /api/exams/2/release-results { "released": true }       → 200 updated exam with results_released: true
+```
+
+All three require the owning teacher or an administrator (403 otherwise); extend/force-submit return 409 when the attempt is not `in_progress`; releasing with a non-boolean value returns 400 and each action writes an audit log entry.
+
+**Live participant state and host moderation**
+
+```http
+PUT /api/live-sessions/10/me/state HTTP/1.1
+Authorization: Bearer <student-jwt>
+Content-Type: application/json
+
+{ "is_muted": true, "is_video_on": false, "hand_raised": true }
+```
+
+```json
+HTTP/1.1 200 OK
+{ "code": 0, "message": "Audio/video state updated.",
+  "data": { "session_id": 10, "user_id": 7, "is_muted": true, "is_video_on": false, "hand_raised": true, "updated_at": "2026-12-23T08:20:11Z" } }
+```
+
+The session detail returned by `GET /api/live-sessions/{id}` includes each participant's `is_muted`, `is_video_on` and `hand_raised`, plus `muted_count`, `camera_off_count` and `hand_raised_count`. The host can call `PUT /api/live-sessions/{id}/participants/{user_id}/state` or `POST /api/live-sessions/{id}/mute-all`; state changes return 409 unless the session is `live`.
+
+**Global search (role-aware)**
+
+```http
+GET /api/search?q=Agile HTTP/1.1
+Authorization: Bearer <student-jwt>
+```
+
+```json
+{
+  "code": 0, "message": "OK",
+  "data": {
+    "query": "Agile", "total": 4,
+    "groups": [
+      { "type": "courses", "label": "Courses", "count": 1, "items": [ { "id": 9, "title": "Software Engineering", "subtitle": "SWE301 · Computer Science · Daniel Chen", "link": "/app/courses/9", "kind": "course" } ] },
+      { "type": "exams", "label": "Exams", "count": 2, "items": [ { "id": 19, "title": "Midterm Exam: Software Engineering", "link": "/app/exams", "kind": "exam" } ] },
+      { "type": "live_sessions", "label": "Live sessions", "count": 1, "items": [ { "id": 10, "title": "Live Workshop: Agile Requirements & User Stories", "link": "/app/live/10/room", "kind": "live" } ] }
+    ]
+  }
+}
+```
+
+Students only receive courses/exams/live sessions in scope (published courses, enrolled exams/live sessions); teachers additionally get their own `questions` group; administrators additionally get `users`. Queries shorter than 2 characters return empty groups with HTTP 200.
 
 **Grade short answers**
 
@@ -642,8 +747,11 @@ Content-Type: application/json
 | Course ownership | `ensure_can_view`, `_is_owner_or_admin`, `ensure_participant` in `course_service.py`. |
 | Question ownership | `_ensure_can_manage` + teacher course ownership in `question_service.py`. |
 | Exam ownership | `_ensure_exam_manager` + course ownership when creating, plus student enrollment check. |
-| Attempt privacy | `get_attempt` allows only the owning student, the exam's teacher or an admin; answer key revealed only if `show_answers` or staff. |
-| Live session access | `ensure_live_access` (host, admin, or enrolled student) and `_ensure_host` for host controls. |
+| Attempt privacy | `get_attempt` allows only the owning student, the exam's teacher or an admin; answer key revealed only if `show_answers` or staff. When `results_released` is false, non-staff serializers omit score, percentage, pass/fail and every answer row (`attempt_my_summary`, `serialize_attempt_summary`, `serialize_attempt_detail`, dashboard results). |
+| Teacher exam controls | `extend_attempt`, `force_submit_attempt`, `release_results` call `_ensure_exam_manager` (owning teacher or admin) and audit each action; students/non-owners get 403, non-in-progress attempts get 409. |
+| Live session access | `ensure_live_access` (host, admin, or enrolled student) and `_ensure_host` for host controls. `update_my_state` additionally requires the caller to be an enrolled student or the host (administrators are not implicitly participants). |
+| Live moderation | `update_participant_state` and `mute_all_participants` require `_ensure_host` and a `live` session; the target must be the host or an enrolled student (404 otherwise). |
+| Global search scoping | `SearchService` filters courses by publication/ownership, exams and live sessions by enrolled course ids for students, question bank by `teacher_id` for teachers, and only exposes the user directory to admins. Draft courses never appear for students. |
 | Admin self-protection | Cannot change own role/status or delete self; at least one active admin must remain; teachers with courses cannot be deleted. |
 | Draft content | Students cannot see draft courses or draft exams; non-owners cannot see unpublished courses. |
 
@@ -653,9 +761,10 @@ Content-Type: application/json
 - **Input validation:** central validators (`utils.py`) for email regex, password length/72-byte bcrypt limit, enum choices, ISO dates, integer ranges, URL scheme, max text lengths; unknown or malformed JSON returns 400.
 - **CORS:** Flask-CORS restricted to configured origins (default `http://localhost:5173`, `http://127.0.0.1:5173`, preview ports 4173); only `Authorization` and `Content-Type` headers allowed.
 - **XSS:** React escapes all rendered strings by default; no `dangerouslySetInnerHTML` is used. Resource URLs are validated to start with `http://` or `https://`.
-- **Integrity signals:** tab switches during an exam are counted client-side and stored with the attempt; beforeunload warning prevents accidental exit; in-progress answers auto-save locally.
-- **Audit trail:** admin/user/course/question/exam/live/grading actions write to `audit_logs`, visible on the Reports page.
-- **Known limitations (honest):** JWT is stored in `localStorage` (acceptable for this course project; httpOnly cookies + CSRF tokens are the production hardening path); stateless logout cannot revoke a token before expiry unless a denylist is added; live sessions use polling rather than WebSocket/WebRTC; no rate limiting.
+- **Integrity signals:** tab switches during an exam are counted client-side and stored with the attempt; beforeunload warning prevents accidental exit; in-progress answers autosave to the server (debounced) with local storage as fallback, and the timer follows the server-adjusted deadline plus teacher extensions.
+- **Audit trail:** admin/user/course/question/exam/live/grading actions write to `audit_logs`, including `exam.results_released`, `exam.results_withheld`, `attempt.extended`, `attempt.force_submitted`, `live.participant_updated`, `live.muted_all`, visible on the Reports page.
+- **Masking is server-side:** hiding results or search groups in the UI is never the security boundary — the serializers and service queries enforce it.
+- **Known limitations (honest):** JWT is stored in `localStorage` (acceptable for this course project; httpOnly cookies + CSRF tokens are the production hardening path); stateless logout cannot revoke a token before expiry unless a denylist is added; live sessions use polling rather than WebSocket/WebRTC and screen sharing is simulated; no rate limiting.
 
 ---
 
@@ -669,15 +778,16 @@ src/
 ├── App.jsx                  # Route table, ProtectedRoute guards, FeedbackBridge, ScrollToTop
 ├── api/client.js            # Axios instance, JWT request interceptor, response/401 interceptor
 ├── context/AuthContext.jsx  # session state, login/register/logout, /auth/me restore
-├── components/              # AppLayout, AuthShell, Brand, AvatarBadge, CourseCover, QuestionAnswerInput,
+├── components/              # AppLayout, GlobalSearch, AuthShell, Brand, AvatarBadge, CourseCover, QuestionAnswerInput,
 │                            # ProtectedRoute, StatCard, PageHeader, StatusTags, Feedback states
 ├── pages/                   # 24 page modules (see §7.2)
 ├── utils/                   # format.js (dayjs, labels, colours), feedback.js (AntD message/modal bridge)
 └── styles/                  # base.css, landing.css, shell.css, academics.css, exam.css, live.css
 ```
 
-- **Reusable components with clear props:** `StatCard`, `CourseCover`, `AvatarBadge`, `QuestionAnswerInput`, `StatusTags` (pills), `Feedback` (`LoadingBlock`, `EmptyState`, `ErrorState`), `AppLayout`, `ProtectedRoute`.
+- **Reusable components with clear props:** `StatCard`, `CourseCover`, `AvatarBadge`, `QuestionAnswerInput`, `StatusTags` (pills), `Feedback` (`LoadingBlock`, `EmptyState`, `ErrorState`), `AppLayout`, `GlobalSearch`, `ProtectedRoute`.
 - **One-way data flow:** each page owns its state, fetches with `useEffect` + `useCallback`, and renders loading / error / empty / success states. Auth state is the only global store (Context).
+- **Timed polling loops (cleaned up on unmount):** live messages every 2.2 s, live session/participant state every 3 s, teacher exam-attempt monitor every 6 s while published, student attempt-state every 6 s while an attempt is in progress, autosave debounce 1.1 s, search debounce 0.26 s.
 - **Routing guards:** `ProtectedRoute({roles})` redirects unauthenticated users to `/login?next=...` and wrong-role users to `/app/forbidden` (403 page). Focused routes (`/app/exams/:id/take`, `/app/live/:id/room`) render outside the sidebar shell.
 - **API integration:** `client.js` centralises base URL, token header, envelope unwrapping, human-friendly errors (timeout, network failure, server message) and 401 redirect.
 - **Theme:** Ant Design tokens (primary `#5B4BFF`, 10–16 px radii, Inter/Segoe UI stack, 40 px control height) extended with custom CSS: gradient banners, course covers, pills, chat bubbles, wireframe-matching layouts.
@@ -694,18 +804,18 @@ src/
 | `/app/courses` | `CourseCatalog` | Student | Published courses, search, category filter, pagination, enroll action |
 | `/app/my-courses` | `MyCourses` | Student | Enrolled courses with exam progress |
 | `/app/courses/:id` | `CourseDetailPage` | All logged-in (visibility rules) | Tabs: Overview, Chapters, Announcements, Exams, Live Sessions, Discussions |
-| `/app/exams` | `ExamCenterPage` | Student | Exam cards by phase (Open now / Upcoming / Ended) with search/filter and start/result actions |
-| `/app/exams/:id/take` | `TakeExamPage` | Student | Focused timed exam experience (countdown, navigator, auto-save, integrity, submit modal) |
-| `/app/results` | `ResultsPage` | Student | My results list with summary stats and filters |
-| `/app/results/:attemptId` | `AttemptResultPage` | Owner / teacher / admin | Result hero, score breakdown, per-question review and feedback |
+| `/app/exams` | `ExamCenterPage` | Student | Exam cards by phase (Open now / Upcoming / Ended) with search/filter; shows scores once released and a locked "results withheld" state otherwise |
+| `/app/exams/:id/take` | `TakeExamPage` | Student | Focused timed exam (countdown, navigator, flagging, server autosave status, integrity warnings, teacher-extension & force-submit polling, submit modal) |
+| `/app/results` | `ResultsPage` | Student | My results list with summary stats and filters; withheld rows show a lock badge and "Awaiting teacher release" |
+| `/app/results/:attemptId` | `AttemptResultPage` | Owner / teacher / admin | Result hero, score breakdown, per-question review and feedback; a locked submission-status view for students while results are withheld |
 | `/app/live` | `LiveListPage` | Student | Live session cards with tabs, search, course filter |
-| `/app/live/:id/room` | `LiveRoomPage` | Host/admin/enrolled student | Waiting room, live stage, chat/Q&A/participants, host controls |
+| `/app/live/:id/room` | `LiveRoomPage` | Host/admin/enrolled student | Waiting room, live stage with real mic/camera/hand controls, state chips, chat/Q&A/People tabs (badges + host moderation, Mute all) |
 | `/app/manage/courses` | `ManageCoursesPage` | Teacher/Admin | Course table + create/edit modal + delete |
 | `/app/manage/courses/:id` | `ManageCoursePage` | Owner/Admin | Chapters, announcements, enrolled students, discussion moderation |
 | `/app/questions` | `QuestionBankPage` | Teacher/Admin | Question table, filters, dynamic option editor drawer |
 | `/app/manage/exams` | `ManageExamsPage` | Teacher/Admin | Exam table, create/edit modal, publish/close/reopen, delete |
-| `/app/manage/exams/:id` | `ExamBuilderPage` | Owner/Admin | Question list (points, reorder, remove) + bank picker + publish/close |
-| `/app/manage/exams/:id/attempts` | `ExamAttemptsPage` | Owner/Admin | Analytics cards, attempts table, grading drawer |
+| `/app/manage/exams/:id` | `ExamBuilderPage` | Owner/Admin | Question list (points, reorder, remove) + bank picker + publish/close + **Release / Withhold results** toggle |
+| `/app/manage/exams/:id/attempts` | `ExamAttemptsPage` | Owner/Admin | Auto-refreshing (6 s) analytics cards, release strip + toggle, attempts table with in-progress progress and Extend +5 min / Force submit actions, grading drawer |
 | `/app/manage/live` | `ManageLivePage` | Teacher/Admin | Live session scheduling/edit, start/enter/end/delete |
 | `/app/admin/users` | `AdminUsersPage` | Admin | User directory, create/edit modal, block/unblock, delete |
 | `/app/admin/reports` | `AdminReportsPage` | Admin | Performance charts, course table, top students, audit log, CSV export |
@@ -731,8 +841,11 @@ src/
 
 | Trade-off | Chosen approach | Alternative considered | Why |
 |---|---|---|---|
-| Live classroom richness vs. infrastructure | Real chat/Q&A polling + simulated stage controls | WebRTC video streaming | No external media server; deterministic on localhost; real chat/Q&A still demonstrates live interaction. |
+| Live classroom richness vs. infrastructure | Real chat/Q&A polling (2.2 s) + real synchronised mic/camera/hand state (3 s polling, host moderation); screen sharing is simulated | WebRTC video streaming | No external media server; deterministic on localhost; controls and moderation are genuinely persisted and synchronised while media streaming stays out of scope. |
+| Teacher-controlled assessment vs. student immediacy | New exams default to `results_released=false`; teachers monitor autosaved progress, can extend/force-submit, and explicitly release results | Reveal scores immediately on submit | Gives the instructor control over timing and review quality; the locked page still confirms the submission and the teacher sees scores instantly. |
 | Exam modification safety vs. teacher flexibility | Lock exam settings/questions once an attempt exists; allow stem/option edits to used questions but block type change/delete | Allow all edits anytime | Prevents corrupting in-progress attempts and historical totals. |
+| Live state storage | `live_participant_states` rows (session+user) | JSON blob on `live_sessions` / in-memory map | Relational 1NF, survives restarts, cascades with session/user, supports per-participant and bulk host updates. |
+| Global search | Grouped `LIKE` queries scoped by role in `SearchService` | External search engine / client-side filtering | No extra infrastructure; security enforced server-side; can move to FTS later. |
 | Question options storage | Separate `question_options` rows | JSON column | 1NF compliance, enforceable unique key, easy grading. |
 | Manual grading correctness | Require every short-answer row in one atomic request | Grade one answer at a time | Avoids half-graded attempts; simpler status semantics (`submitted → graded`). |
 | Database | SQLite for demo, MySQL DDL provided | MySQL/PostgreSQL only | Zero setup for live defense; FK enforcement enabled; SQLAlchemy keeps migration path simple. |
@@ -749,12 +862,12 @@ src/
 | Use case diagram | `docs/diagrams/use-case.svg` / `.png` |
 | ER diagram | `docs/diagrams/er-diagram.svg` / `.png` |
 | User flow | `docs/diagrams/user-flow.svg` / `.png` |
-| Wireframes (6 screens) | `docs/diagrams/wireframes.svg` / `.png` |
-| SQLite schema | `database/schema.sql` |
+| Wireframes (6 core screens + new feature screens in gallery) | `docs/diagrams/wireframes.svg` / `.png` |
+| SQLite schema | `database/schema.sql` (17 tables) |
 | MySQL schema | `database/schema_mysql.sql` |
-| OpenAPI 3.0 contract | `backend/starclass/openapi.yaml` (+ Swagger UI `/api/docs/`) |
-| Postman collection | `docs/api/StarClass.postman_collection.json` |
-| Implementation screenshots | `docs/screenshots/` |
-| Test evidence | `docs/test-evidence/` and D-3 |
+| OpenAPI 3.0 contract (57 paths, 79 operations) | `backend/starclass/openapi.yaml` (+ Swagger UI `/api/docs/`) |
+| Postman collection (88 requests, 7 folders) | `docs/api/StarClass.postman_collection.json` |
+| Implementation screenshots (57 PNG) | `docs/screenshots/` |
+| Test evidence (69 pytest + 21 Playwright E2E + CSV export) | `docs/test-evidence/` and D-3 |
 
-*End of D-2 System Design & Development Report — StarClass v1.0.*
+*End of D-2 System Design & Development Report — StarClass v1.1.*

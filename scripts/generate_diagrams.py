@@ -138,10 +138,10 @@ def architecture():
     s.append(text(140, 278, "app.starclass.local", size=11, fill="#7b849b", family=MONO))
     s.append(text(80, 322, "React 18 + Vite", size=18, weight=800, fill="#11152e"))
     items = [
-        ("React Router 6", "role-protected routes · lazy pages"),
-        ("Ant Design 5", "theme tokens · accessible components"),
-        ("Axios client", "baseURL · JWT request interceptor · 401 handler"),
-        ("Recharts", "teacher & admin analytics charts"),
+        ("React Router 6", "role-protected routes · focused exam / live layouts"),
+        ("Ant Design 5 + Recharts", "theme tokens · analytics charts on dashboards"),
+        ("Axios client", "JWT interceptor · 401 handling · envelope unwrap"),
+        ("Global header search", "role-scoped courses · exams · live · staff bank"),
         ("UX states", "loading · friendly errors · empty states · responsive"),
     ]
     for i, (head, desc) in enumerate(items):
@@ -157,8 +157,8 @@ def architecture():
     # --- API internals
     layers = [
         ("Security middleware", "JWT HS256 verification · RBAC decorators · CORS · input validation", "#eef0ff", "#cfc8ff", "#4338ca"),
-        ("Controllers (Flask blueprints)", "auth · courses · questions · exams · live · admin · public", "#f5f3ff", "#ded8ff", "#5b21b6"),
-        ("Services (business logic)", "auth · course · question · exam (auto-grade + manual grading) · live · dashboard · admin", "#e7f7f4", "#bfe7e0", "#0f766e"),
+        ("Controllers (Flask blueprints)", "auth · courses · questions · exams · live · admin · public (+ /api/search)", "#f5f3ff", "#ded8ff", "#5b21b6"),
+        ("Services (business logic)", "auth · course · question · exam (autosave, monitor, release) · live (state + moderation) · search · dashboard · admin", "#e7f7f4", "#bfe7e0", "#0f766e"),
         ("Repositories (data access)", "SQLAlchemy queries · pagination · usage counts · analytics aggregates", "#eff6ff", "#c7dcfb", "#1d4ed8"),
     ]
     y = 204
@@ -177,19 +177,19 @@ def architecture():
     s.append(rect(494, 624, 462, 62, "#f8fafc", "#e2e8f0", rx=12))
     s.append(text(512, 647, "Request flow", size=12, weight=800, fill="#334155"))
     s.append(text(512, 667, "HTTP → middleware → controller → service → repository → ORM → DB", size=11, fill="#475467", family=MONO))
-    s.append(badge(494, 692, "70 documented REST operations · 48 paths", "#e0f6f3", "#0f766e", w=300, h=20, size=10.5))
+    s.append(badge(494, 692, "79 documented REST operations · 57 paths", "#e0f6f3", "#0f766e", w=300, h=20, size=10.5))
 
     # --- DB internals
     s.append(f'<ellipse cx="1205" cy="214" rx="70" ry="22" fill="#fff5e5" stroke="#e9b968" stroke-width="2"/>')
     s.append(f'<path d="M1135 214 v46 c0 12 31 22 70 22 s70 -10 70 -22 v-46" fill="#fff8ec" stroke="#e9b968" stroke-width="2"/>')
     s.append(text(1205, 220, "SQLite", size=19, weight=800, fill="#92400e", anchor="middle"))
     s.append(text(1205, 266, "MySQL DDL included", size=10.5, fill="#b45309", anchor="middle"))
-    s.append(badge(1098, 290, "16 related tables · 3NF · FKs enforced", "#fff2da", "#92400e", w=214, h=21, size=10.5))
+    s.append(badge(1098, 290, "17 related tables · 3NF · FKs enforced", "#fff2da", "#92400e", w=214, h=21, size=10.5))
     groups = [
         ("Identity", ["users"], 44),
         ("Learning", ["courses · enrollments · chapters", "announcements · discussions · replies"], 57),
         ("Assessment", ["questions · question_options · exams", "exam_questions · exam_attempts", "attempt_answers"], 70),
-        ("Live classroom", ["live_sessions · live_messages"], 46),
+        ("Live classroom", ["live_sessions · live_messages", "live_participant_states"], 46),
         ("Governance", ["audit_logs"], 44),
     ]
     y = 326
@@ -215,7 +215,7 @@ def architecture():
 
     # Bottom strip
     s.append(rect(40, 742, 1320, 50, "#12102e", "none", rx=16))
-    s.append(text(700, 773, "Build order: Database → Backend API → Frontend    ·    57 pytest unit/API tests + Playwright E2E    ·    JWT + bcrypt security    ·    Swagger UI at /api/docs", size=13, weight=600, fill="#e8e5ff", anchor="middle"))
+    s.append(text(700, 773, "Build order: Database → Backend API → Frontend    ·    69 pytest tests + 21 Playwright E2E    ·    JWT + bcrypt · autosave · live state · global search    ·    Swagger UI /api/docs", size=12.3, weight=600, fill="#e8e5ff", anchor="middle"))
     s.append(f'<defs>'
              f'<linearGradient id="gradIndigo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>'
              f'<linearGradient id="gradTeal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f3d5e"/><stop offset="1" stop-color="#0d9488"/></linearGradient>'
@@ -255,7 +255,7 @@ def usecase_diagram():
     w, h = 1440, 980
     s = [svg_open(w, h, "#ffffff")]
     s.append(text(48, 52, "StarClass — Use Case Diagram", size=30, weight=800, fill="#11152e"))
-    s.append(text(48, 80, "Three actors (Student, Teacher, Administrator) and 16 goals inside the system boundary", size=14, fill="#5b647a"))
+    s.append(text(48, 80, "Three actors and 16 goals inside the system boundary — release 1.1 includes timed exams with autosave/teacher controls, live A/V/hand state and global search", size=13.2, fill="#5b647a"))
     # System boundary
     s.append(rect(300, 105, 840, 745, "#fafaff", "#c7c2ff", rx=26, sw=2))
     s.append(text(720, 138, "StarClass Learning Platform", size=15, weight=800, fill="#4b3be0", anchor="middle", spacing="0.6"))
@@ -268,7 +268,7 @@ def usecase_diagram():
         (350, "View chapters & announcements"),
         (438, "Take timed exam"),
         (526, "View results & feedback"),
-        (614, "Join live session & chat"),
+        (614, "Join live, chat & set A/V state"),
         (702, "Post in discussions"),
     ]
     for cy, label in left:
@@ -277,9 +277,9 @@ def usecase_diagram():
     right = [
         (182, "Manage courses & chapters"),
         (260, "Manage question bank"),
-        (338, "Create & publish exams"),
-        (416, "Review & grade short answers"),
-        (494, "Host live session & answer Q&A"),
+        (338, "Create, publish & release exams"),
+        (416, "Monitor live attempts, extend, force-submit & grade"),
+        (494, "Host live session, answer Q&A & moderate A/V"),
         (572, "Post announcements & moderate"),
         (650, "View class analytics"),
     ]
@@ -323,8 +323,8 @@ def usecase_diagram():
     # Include note box
     s.append(rect(40, 878, 1360, 86, "#f6f7fc", "#e2e6f2", rx=16))
     s.append(text(64, 906, "Relationships", size=13, weight=800, fill="#11152e"))
-    s.append(text(64, 927, "«include»  Every protected use case includes JWT verification + role-based access control (implemented as login_required decorators).", size=12.5, fill="#475467"))
-    s.append(text(64, 948, "«extend»  Auto-submit on timeout extends “Take timed exam” only when the countdown reaches 00:00.  Dashed actor links are secondary/optional goals.", size=12.5, fill="#475467"))
+    s.append(text(64, 927, "«include»  Every protected use case includes JWT verification + role-based access control; every workspace header includes role-scoped global search (/api/search).", size=12.5, fill="#475467"))
+    s.append(text(64, 948, "«extend»  Auto-submit on timeout, teacher deadline extension, force-submit and host mute-all extend their base goal only in the stated state.  Dashed actor links are secondary goals.", size=12.5, fill="#475467"))
     s.append("</svg>")
     (OUT / "use-case.svg").write_text("".join(s), encoding="utf-8")
 
@@ -335,7 +335,7 @@ def usecase_diagram():
 def er_diagram():
     w, h = 1680, 980
     s = [svg_open(w, h, "#ffffff")]
-    s.append(text(44, 46, "StarClass — Entity Relationship Diagram (3NF, 16 tables)", size=28, weight=800, fill="#11152e"))
+    s.append(text(44, 46, "StarClass — Entity Relationship Diagram (3NF, 17 tables)", size=28, weight=800, fill="#11152e"))
     s.append(text(44, 72, "PK = primary key · FK = foreign key · UQ = unique constraint · 1 : N relationships enforced by database foreign keys", size=13, fill="#5b647a"))
 
     XS = [40, 310, 580, 850, 1120, 1390]
@@ -366,6 +366,7 @@ def er_diagram():
         "attempt_answers": (XS[3], R3, H3, "assessment", "UQ*", "id", ["FK attempt_id", "FK question_id", "answer_text", "is_correct", "points_awarded", "graded", "teacher_feedback"]),
         "discussion_replies": (XS[4], R3, H3, "learning", None, "id", ["FK discussion_id", "FK author_id", "content", "created_at"]),
         "live_messages": (XS[5], R3, H3, "live", None, "id", ["FK session_id", "FK user_id", "message_type", "content", "created_at"]),
+        "live_participant_states": (XS[0], R3, H3, "live", "UQ*", "id", ["FK session_id", "FK user_id", "is_muted", "is_video_on", "hand_raised", "updated_at"]),
     }
 
     def box_bottom(name):
@@ -423,6 +424,8 @@ def er_diagram():
     lines.append(rel("M 1510 588 L 1510 680", 1522, 600, 1522, 668, "#fb7185"))
     # discussions -> discussion_replies (outer right)
     lines.append(rel("M 1630 199 L 1656 199 L 1656 790 L 1360 790", 1644, 190, 1372, 782, "#5eead4"))
+    # live_sessions -> live_participant_states (lane 608 between row 2 and row 3, then down the left edge)
+    lines.append(rel("M 1510 588 L 1510 608 L 20 608 L 20 790 L 40 790", 1522, 600, 32, 780, "#fb7185"))
     # users -> audit_logs (outer left)
     lines.append(rel("M 40 199 L 20 199 L 20 790 L 40 790", 32, 190, 32, 780, "#94a3b8"))
     s.extend(lines)
@@ -432,7 +435,7 @@ def er_diagram():
         head_color, tint = colors[group]
         s.append(rect(x, y, BW, hh, "#ffffff", "#dfe4ef", rx=12, sw=1.5, shadow=True))
         s.append(f'<path d="M {x + 12} {y} h {BW - 24} a 12 12 0 0 1 12 12 v 30 h -{BW} v -30 a 12 12 0 0 1 12 -12 z" fill="{head_color}"/>')
-        s.append(text(x + 12, y + 27, name, size=13.5, weight=800, fill="#ffffff", family=MONO))
+        s.append(text(x + 12, y + 27, name, size=10.5 if len(name) > 20 else (12 if len(name) > 17 else 13.5), weight=800, fill="#ffffff", family=MONO))
         if uq:
             s.append(text(x + BW - 10, y + 27, uq, size=10.5, weight=800, fill="#ffffff", anchor="end"))
         row_y = y + 44

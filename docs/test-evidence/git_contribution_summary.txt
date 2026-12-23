@@ -1,0 +1,91 @@
+StarClass — Git / GitHub Contribution Evidence
+========================================================================
+Generated (UTC): 2026-12-23T12:49:22Z
+GitHub account : https://github.com/NaidKhan
+Repository     : https://github.com/NaidKhan/StarClass-Smart-Learning-Platform
+Local folder   : D:\software project\starclass
+Remote origin  : https://github.com/NaidKhan/StarClass-Smart-Learning-Platform.git
+Branch / HEAD  : main @ 38e08ba (docs(release): publish v1.3 team contributions, expanded Project Report, guides and rebuilt PDFs)
+Total commits  : 57
+Note           : generated from the tagged v1.3-test release commit; this evidence file is committed immediately afterwards.
+
+Commits per author (git shortlog -sn)
+---------------------------------------
+    18	Shah Daud
+    15	Mubashir Ali
+    13	Musab Khan
+    11	Khattak Naid Khan
+
+Release tags
+------------
+v1.0-test    -> ae5d95b | Khattak Naid Khan | 2026-12-23 | chore(release): freeze v1.0-test baseline
+v1.1-test    -> 272112a | Khattak Naid Khan | 2026-12-23 | docs(release): rebuild PDF deliverables for StarClass v1.1
+v1.2-test    -> b930b1e | Khattak Naid Khan | 2026-12-23 | docs(release): update SRS, design, test report, OpenAPI and PDFs for StarClass v1.2
+v1.3-test    -> 38e08ba | Shah Daud | 2026-12-23 | docs(release): publish v1.3 team contributions, expanded Project Report, guides and rebuilt PDFs
+
+Full commit history (oldest → newest)
+-------------------------------------
+b18b6d3 | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-16 | chore: initialize repository with gitignore and backend requirements
+9d10bc4 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-16 | feat(db): add SQLAlchemy models for 16 normalized tables
+ce2e580 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-16 | feat(db): add SQLite schema and MySQL reference DDL
+311d3c3 | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-16 | feat(auth): add bcrypt hashing, JWT security and grading helpers
+9fdaf4f | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-16 | feat(api): add repository layer for all business modules
+24aeab7 | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-17 | feat(auth): add registration, login, profile and password endpoints
+ed98486 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-17 | feat(courses): implement course, enrollment, chapter, announcement and discussion services
+7bb93b4 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-17 | feat(questions): implement question bank CRUD and option validation
+afbd324 | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-17 | feat(exams): implement exam authoring, delivery, grading and analytics
+b61ef7a | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-18 | feat(live): implement live sessions, chat and Q&A endpoints
+81f084e | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-18 | feat(admin): add user management, reports and audit logging
+cb5f5a7 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-18 | feat(api): wire dashboards, notifications, public overview and app factory
+df258e1 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-18 | feat(seed): add realistic demo data for all modules
+c4fb89e | Shah Daud <202353080169@student.starclass.edu> | 2026-12-18 | docs(api): add OpenAPI 3.0 contract, Swagger UI and Postman collection
+a2aaca7 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-19 | test(unit): add grading, validation, bcrypt and JWT unit tests
+356843a | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-19 | test(api): add auth, RBAC, course and dashboard API tests
+afb32a6 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-19 | test(api): add question, exam, live session and admin tests
+e992ec5 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-19 | test(report): record pytest results evidence
+f4674f6 | Musab Khan <202353080123@student.starclass.edu> | 2026-12-19 | feat(ui): scaffold React 18 + Vite + Ant Design frontend
+bcaf3ad | Musab Khan <202353080123@student.starclass.edu> | 2026-12-20 | feat(ui): build design system, landing page and auth screens
+579b9ae | Musab Khan <202353080123@student.starclass.edu> | 2026-12-20 | feat(ui): add role-specific dashboards and application shell
+6fee55a | Musab Khan <202353080123@student.starclass.edu> | 2026-12-20 | feat(ui): add course catalog, course detail and course management pages
+b01d5ff | Musab Khan <202353080123@student.starclass.edu> | 2026-12-20 | feat(ui): add question bank with dynamic option editor
+0c77e84 | Musab Khan <202353080123@student.starclass.edu> | 2026-12-20 | feat(ui): add exam center, timed delivery, results and grading pages
+359daf7 | Musab Khan <202353080123@student.starclass.edu> | 2026-12-21 | feat(ui): add live session list, management and real-time classroom
+1602f4e | Musab Khan <202353080123@student.starclass.edu> | 2026-12-21 | feat(ui): add notifications, profile and admin management pages
+73f7ca3 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-21 | docs(design): add architecture, ER, use case, flow and wireframe diagrams
+b9db97c | Shah Daud <202353080169@student.starclass.edu> | 2026-12-21 | docs(srs): add D-1 software requirements specification
+4a9e532 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-22 | docs(design): add D-2 system design report and generated API table
+9fa1bff | Shah Daud <202353080169@student.starclass.edu> | 2026-12-22 | test(e2e): add Playwright evidence script, results and D-3 test report
+e02f8d9 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-22 | docs(presentation): add 17-slide deck, demo script and viva guide
+cb003be | Musab Khan <202353080123@student.starclass.edu> | 2026-12-22 | docs(evidence): add final screenshot gallery captured from the running app
+119e46f | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-22 | chore(scripts): add PDF builder, Windows start scripts and PDF reports
+a3cabde | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs: add final README with setup, evidence guide and submission checklist
+ae5d95b | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-23 | chore(release): freeze v1.0-test baseline
+e9eb6d8 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-23 | feat(backend): add teacher exam controls, live state sync, global search and five new courses
+124b10e | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | feat(api-docs): document 57 paths and 79 operations in OpenAPI and Postman for release 1.1
+ea71a71 | Musab Khan <202353080123@student.starclass.edu> | 2026-12-23 | feat(frontend): add global search, teacher exam monitor/release UI and live state controls
+9b56d2f | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-23 | test(api): cover exam controls, live state moderation, global search and new course catalog
+b7c6708 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | test(e2e): expand Playwright flows to 21 and recapture 57 screenshots
+6212f26 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(srs): update SRS to v1.1 for new courses, exam controls, live state and search
+0ea772a | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(design): update D-2 and diagrams for 17 tables and 79 API operations
+6c9cf14 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(test): rewrite D-3 for 69 pytest tests, 21 E2E flows and 32 functional cases
+ca3aba1 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(presentation): expand deck to 19 slides, update VIVA to 44 Q&As and refresh README
+272112a | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-23 | docs(release): rebuild PDF deliverables for StarClass v1.1
+9e1fd2e | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-23 | feat(backend): add new teacher Alex Morgan, chapter PPT metadata and LAN phone access
+9519b64 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-23 | test(api): cover 56 PPT chapter decks, Alex Morgan activity and fresh-student onboarding
+e53fadb | Musab Khan <202353080123@student.starclass.edu> | 2026-12-23 | feat(frontend): add chapter PPT downloads, Alex demo login and automatic LAN API host
+8f3de2f | Musab Khan <202353080123@student.starclass.edu> | 2026-12-23 | feat(materials): generate 56 chapter PPTX lecture decks and wire them into reset script
+8356374 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(presentation): add 10-minute deck, phase report, speaking-script PDF and 8 classmate Q&As
+94f0f77 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | test(evidence): recapture 62 screenshots and refresh 21/21 E2E + CSV for v1.2
+94ba8e3 | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(handbook): update README and VIVA guide for v1.2 with Alex login, PPTs and LAN steps
+b930b1e | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-23 | docs(release): update SRS, design, test report, OpenAPI and PDFs for StarClass v1.2
+baa07e7 | Khattak Naid Khan <naidcr76@gmail.com> | 2026-12-23 | chore(github): add CI workflow, contribution evidence exporter, push script and GitHub guide for v1.3
+d619853 | Musab Khan <202353080123@student.starclass.edu> | 2026-12-23 | feat(presentation): update bright projector-friendly decks and D-4 with team roles and GitHub identity
+0c11bd9 | Mubashir Ali <202353080133@student.starclass.edu> | 2026-12-23 | docs(qa): update D-3 Test Report with four-member QA contributions and day/phase matrix
+38e08ba | Shah Daud <202353080169@student.starclass.edu> | 2026-12-23 | docs(release): publish v1.3 team contributions, expanded Project Report, guides and rebuilt PDFs
+
+Team identities expected in history
+-----------------------------------
+Team Leader : Khattak Naid Khan  | 202353080141 | naidcr76@gmail.com        | github.com/NaidKhan
+Team Member : Mubashir Ali       | 202353080133 | 202353080133@student.starclass.edu
+Team Member : Musab Khan         | 202353080123 | 202353080123@student.starclass.edu
+Team Member : Shah Daud          | 202353080169 | 202353080169@student.starclass.edu

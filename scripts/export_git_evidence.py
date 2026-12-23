@@ -18,7 +18,7 @@ OUT = ROOT / "docs" / "test-evidence" / "git_contribution_summary.txt"
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT).decode("utf-8", errors="replace").strip()
+    return subprocess.check_output(["git", *args], cwd=ROOT).decode("utf-8", errors="replace").rstrip("\r\n")
 
 
 def main():

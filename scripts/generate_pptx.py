@@ -157,7 +157,7 @@ def content_slide(kicker, title, page, accent=INDIGO):
     textbox(slide, 0.55, 0.56, 12.2, 0.55, title, size=25, color=INK, bold=True)
     # footer
     rect(slide, 0.55, 7.12, 12.23, 0.012, LINE, None, shape=MSO_SHAPE.RECTANGLE)
-    textbox(slide, 0.55, 7.19, 6.0, 0.22, "StarClass · Smart Learning Platform · Software Project Training", size=8.5, color=MUTED)
+    textbox(slide, 0.55, 7.19, 9.6, 0.22, "StarClass v1.3 · Team Leader Khattak Naid Khan (202353080141) · github.com/NaidKhan", size=8.2, color=MUTED)
     textbox(slide, 11.3, 7.19, 1.48, 0.22, f"{page:02d} / {TOTAL_SLIDES:02d}", size=8.5, color=MUTED, align=PP_ALIGN.RIGHT)
     return slide
 
@@ -200,9 +200,9 @@ textbox(s, 0.78, 3.85, 11.3, 0.9, "A Chaoxing-inspired, role-based learning plat
 for i, (label, fill, col) in enumerate([("React 18 + Ant Design", RGBColor(0x2B, 0x26, 0x75), WHITE), ("Flask REST API", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC)), ("SQLite · 17 tables · 3NF", RGBColor(0x4A, 0x33, 0x10), RGBColor(0xFD, 0xE3, 0xB0)), ("JWT + bcrypt", RGBColor(0x2B, 0x26, 0x75), WHITE), ("72 pytest + 21 E2E", RGBColor(0x14, 0x3D, 0x2B), RGBColor(0xB7, 0xF0, 0xCE))]):
     pill(s, 0.78 + i * 2.43, 5.0, 2.28, 0.42, label, fill, col, size=10.5)
 rect(s, 0.78, 6.15, 11.8, 0.012, RGBColor(0x36, 0x32, 0x70), None, shape=MSO_SHAPE.RECTANGLE)
-textbox(s, 0.78, 6.35, 6.2, 0.6, "Team: StudentID1 — Member A (Backend & DB)  ·  StudentID2 — Member B (Frontend & UX)\nTopic T-08 extended · Version 1.2 · December 2026", size=10.5, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.3)
-textbox(s, 8.8, 6.35, 3.8, 0.6, "Live demo: localhost:5173\nAPI docs: localhost:5050/api/docs/", size=10.5, color=RGBColor(0xA9, 0xA4, 0xD4), align=PP_ALIGN.RIGHT, line_spacing=1.3)
-notes(s, "Good morning/afternoon. We are Team [StudentID1/StudentID2] and our project is StarClass, a Chaoxing-inspired smart learning platform. It is a full-stack web application with separate student, teacher and administrator workspaces covering courses, a question bank, timed online exams and live virtual classrooms. In the next 10 minutes we will show the problem, the solution, the architecture, a live demo and our testing evidence, and then answer your questions. Both team members can explain every part of the system.")
+textbox(s, 0.78, 6.3, 7.95, 0.82, "Team Leader: Khattak Naid Khan (202353080141) · Mubashir Ali (202353080133) · Musab Khan (202353080123) · Shah Daud (202353080169)\nGitHub: github.com/NaidKhan/StarClass-Smart-Learning-Platform\nTopic T-08 extended · Version 1.3 · December 2026", size=9.3, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.28)
+textbox(s, 9.0, 6.3, 3.6, 0.6, "Live demo: localhost:5173\nAPI docs: localhost:5050/api/docs/", size=9.6, color=RGBColor(0xA9, 0xA4, 0xD4), align=PP_ALIGN.RIGHT, line_spacing=1.3)
+notes(s, "Good morning/afternoon. We are Team StarClass — Team Leader Khattak Naid Khan, and members Mubashir Ali, Musab Khan and Shah Daud — and our project is StarClass, a Chaoxing-inspired smart learning platform available on github.com/NaidKhan. It is a full-stack web application with separate student, teacher and administrator workspaces covering courses, downloadable chapter PPTs, a question bank, teacher-controlled timed online exams, synchronised live classrooms and global role-aware search. In the next 10 minutes we will show the problem, the solution, the architecture, a live demo and our testing evidence, and then answer your questions. All four team members can explain every part of the system.")
 
 # ============================================================================
 # SLIDE 2 — AT A GLANCE / AGENDA
@@ -359,7 +359,6 @@ for i, (num, head, body) in enumerate(steps):
     textbox(s, x + 0.16, 6.1, 2.0, 0.25, head, size=11.5, color=INK, bold=True)
     textbox(s, x + 0.16, 6.36, 2.02, 0.36, body, size=8.6, color=TEXT, line_spacing=1.1)
 notes(s, "This is the assessment loop. Every attempt is listed with integrity info such as tab switches, status and score, and the cards at the top show analytics: submissions, graded, pending review, average percentage and pass rate. When a teacher opens a pending attempt, the grading drawer shows each question, the correct answer, the student's response and, for short answers, a model answer. The teacher awards points and feedback for every short answer and saves. The API validates the whole grading request atomically, recomputes the total score, marks the attempt graded and records who graded it and when. The student then sees the updated result and feedback only once results are released.")
-notes(s, "Slide 10 shows the teacher controls added in release 1.1. While a student is working, answers are autosaved to the server. The Attempts page refreshes every six seconds and lists in-progress attempts first with answered progress, deadline and last activity, plus two buttons: extend by five minutes and force submit. Extending moves the deadline and the student's exam page picks it up through a lightweight attempt-state poll. Force submit grades whatever is autosaved and closes the attempt; any later autosave or second force submit receives 409. New exams withhold results by default: as shown on the right, the student sees a locked 'results withheld by teacher' page that confirms the submission and explains that the score will appear once released. The teacher can release or withhold results at any time and the action is audit-logged.")
 
 # ============================================================================
 # SLIDE 10 — TEACHER-CONTROLLED EXAMS
@@ -380,7 +379,6 @@ for i, (head, body, col, tint) in enumerate(control_cards):
     textbox(s, x + 0.2, 5.48, 2.62, 0.28, head, size=11.5, color=INK, bold=True)
     textbox(s, x + 0.2, 5.78, 2.64, 0.9, body, size=8.8, color=TEXT, line_spacing=1.13)
 notes(s, "Traditional exams stop caring after submit. Here the teacher stays in control during and after the attempt. The left screenshot shows the monitoring table with the in-progress attempt sorted first: answered progress, last activity and deadline, plus extend and force-submit buttons. Extending deadline by five minutes is immediately visible to the student's six-second state poll. Force submit grades the autosaved answers and moves the row to pending review. On the right, students do not see scores until the teacher releases results: they see a locked page confirming the submission. One click on Release results unlocks scores, answer review and feedback; withholding hides them again. Both actions enforce exam ownership and are written to the audit log.")
-notes(s, "Release 1.2 expands the catalog with five complete courses: Software Engineering (SWE301), Deep Learning (DL310), Introduction to Computer Science (CS101), Database Systems (DB230) and Cybersecurity Fundamentals (CYB220). Each has five chapters with downloadable PPTX decks, notes, announcements, discussions, enrolled students, seven questions and both a Midterm and a Final exam. Daniel teaches SWE301; new teacher Alex Morgan teaches CS305 and DB230; Mei teaches DL310; Rachel Green teaches CS101 and CYB220. Across all 13 courses there are 56 chapter PPT decks, 47 accounts and 6 teachers. The header search box is available on every workspace. It queries GET /api/search with a debounce and returns grouped clickable results: students only see published courses plus exams and live sessions for courses they are enrolled in; teachers additionally see their own question bank; administrators additionally see the user directory. No draft course, other teacher's question or admin-only user list leaks to the wrong role, as our API and E2E tests verify.")
 
 # ============================================================================
 # SLIDE 11 — FIVE NEW COURSES + GLOBAL SEARCH
@@ -410,7 +408,7 @@ for i, (head, body, col, tint) in enumerate(search_scopes):
     rect(s, x, 6.22, 0.08, 0.78, col, None, shape=MSO_SHAPE.RECTANGLE)
     textbox(s, x + 0.2, 6.3, 1.4, 0.26, head, size=10.5, color=col, bold=True)
     textbox(s, x + 1.55, 6.29, 2.25, 0.66, body, size=8.0, color=TEXT, line_spacing=1.06)
-notes(s, "Two more additions. On the left, the catalog now shows twelve published courses, including five complete new courses we seeded for this release: Software Engineering, Deep Learning, Introduction to Computer Science, Database Systems and Cybersecurity Fundamentals. Each has materials, questions and two exams. On the right, the global search box in the header groups results by type and only returns what the signed-in role may see. It is a server-side scoped search, not just a UI filter; students never receive drafts, question keys or the user directory, while administrators can jump straight to a teacher such as Rachel Green.")
+notes(s, "Two more additions from release 1.2, carried into v1.3. On the left, the catalog now shows twelve published courses, including five complete new courses: Software Engineering, Deep Learning, Introduction to Computer Science, Database Systems and Cybersecurity Fundamentals. Each has five chapters with downloadable PPTX decks, notes, announcements, discussions, seven questions and both a Midterm and a Final exam; 56 chapter PPT decks exist across all 13 courses. On the right, the global search box in the header groups results by type and only returns what the signed-in role may see. It is a server-side scoped search, not just a UI filter: students only see published courses plus exams and live sessions from enrolled courses; teachers add their own question bank; administrators add the user directory, so they can jump straight to a teacher such as Rachel Green.")
 
 # ============================================================================
 # SLIDE 12 — LIVE CLASSROOM
@@ -487,7 +485,7 @@ notes(s, "Security is enforced end to end. Passwords are hashed with bcrypt and 
 # ============================================================================
 # SLIDE 14 — TESTING EVIDENCE
 # ============================================================================
-s = content_slide("Quality assurance", "90 automated checks passing after fixing 12 real defects", 16, GREEN)
+s = content_slide("Quality assurance", "93 automated checks passing after fixing 12 real defects", 16, GREEN)
 cards = [("72 / 72", "pytest tests", "16 unit + 56 API/integration tests, fresh seeded in-memory DB per test", GREEN, GREEN_SOFT), ("21 / 21", "Playwright E2E flows", "All roles, withheld→released result, monitor controls, live state sync, search, CSV, guards", INDIGO, INDIGO_SOFT), ("32 / 32", "Functional test cases", "Normal + abnormal paths incl. autosave, moderation and new courses; six-field template", TEAL, TEAL_SOFT), ("12 / 12", "Bugs fixed & verified", "0 Critical / Major open at code freeze; regression suite green", AMBER, AMBER_SOFT)]
 for i, (big, head, body, col, tint) in enumerate(cards):
     x = 0.55 + i * 3.12
@@ -553,19 +551,27 @@ for i, (time, step) in enumerate(demo):
     pill(s, 0.8, y, 0.72, 0.28, time, INDIGO_SOFT, INDIGO, size=8.8)
     textbox(s, 1.62, y + 0.01, 5.2, 0.48, step, size=9.2, color=TEXT, line_spacing=1.03)
 rect(s, 7.25, 1.42, 5.53, 2.5, WHITE, LINE, radius=0.08)
-textbox(s, 7.5, 1.6, 5.0, 0.3, "TEAM CONTRIBUTIONS (PLACEHOLDERS — UPDATE WITH REAL NAMES)", size=9.2, color=TEAL, bold=True)
-rich_textbox(s, 7.5, 2.0, 5.05, 1.8, [
-    {"runs": [("StudentID1 — Member A", 12, INK, True), ("  ·  Backend, database, testing", 10, MUTED, False)], "space_after": 2},
-    {"runs": [("Flask REST API & layered architecture; 17-table 3NF schema; JWT/bcrypt/RBAC; seed data incl. 5 new courses; autosave/monitor/release; live state sync; pytest unit/API tests; OpenAPI contract (79 ops).", 10, TEXT, False)], "space_after": 8},
-    {"runs": [("StudentID2 — Member B", 12, INK, True), ("  ·  Frontend, UX, documentation", 10, MUTED, False)], "space_after": 2},
-    {"runs": [("React 18 + Ant Design design system; 24 page modules; global search; exam lock/monitor UI; live controls; 56 chapter PPT downloads; Playwright E2E (21 flows); 62 screenshots; SRS, design report, test report, PPT.", 10, TEXT, False)], "space_after": 0},
+textbox(s, 7.5, 1.58, 5.05, 0.3, "TEAM ROLES & DAY/PHASE CONTRIBUTIONS (v1.0 → v1.3)", size=9.2, color=TEAL, bold=True)
+rich_textbox(s, 7.5, 1.92, 5.05, 1.82, [
+    {"runs": [("Khattak Naid Khan (Leader, 202353080141) — ", 9.2, INK, True), ("architecture, backend auth/security, exam engine, admin/audit, release, GitHub/CI, integration", 8.3, TEXT, False)], "space_after": 3, "line_spacing": 1.02},
+    {"runs": [("Mubashir Ali (202353080133) — ", 9.2, INK, True), ("17-table 3NF schema/DDL, repositories & services, seed data, 56-PPT metadata, 72-test pytest suite", 8.3, TEXT, False)], "space_after": 3, "line_spacing": 1.02},
+    {"runs": [("Musab Khan (202353080123) — ", 9.2, INK, True), ("React + Ant Design frontend, 24 pages, dashboards, exam/live/search UI, PPT downloads, phone/LAN, screenshots", 8.3, TEXT, False)], "space_after": 3, "line_spacing": 1.02},
+    {"runs": [("Shah Daud (202353080169) — ", 9.2, INK, True), ("SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, bright decks, speaking guide + 8 Q&As, PDFs", 8.3, TEXT, False)], "space_after": 0, "line_spacing": 1.02},
 ])
+textbox(s, 7.5, 3.66, 5.05, 0.22, "GitHub: github.com/NaidKhan/StarClass-Smart-Learning-Platform · tags v1.0-test → v1.3-test", size=7.8, color=TEAL, bold=True)
 rect(s, 7.25, 4.12, 5.53, 2.55, NAVY, None, radius=0.08)
 textbox(s, 7.5, 4.3, 5.0, 0.3, "DELIVERABLES IN THE ZIP", size=9.5, color=RGBColor(0xB9, 0xB0, 0xFF), bold=True)
-deliverables = ["D-1 SRS + use case diagram + data dictionary", "D-2 Design report: architecture, 17-table ER, API contract (79 ops), wireframes", "D-3 Test report + pytest/E2E logs, 32 functional cases, 12-bug log", "D-4 Presentation slides (this deck, 19 slides) + demo script", "D-5 README + full source (`frontend/`, `backend/`, `database/schema.sql`)", "Extras: Postman collection (88 requests), OpenAPI, Swagger UI, 62 screenshots, 56 chapter PPTs, phase report, 10-min deck & guide"]
+deliverables = [
+    "D-1 SRS · D-2 Design · D-3 Test · D-4 19-slide deck · D-5 README + code",
+    "Project Report + PDF · bright 15-slide Phase Report · 13-slide 10-min deck",
+    "Speaking guide + 8 Q&As · Viva guide (46 Qs) · 62 screenshots",
+    "56 chapter PPTX decks · 21-flow E2E evidence · 12-bug log",
+    "OpenAPI + Swagger UI (79 ops) · Postman (88 requests) · 32 cases",
+    "GitHub: github.com/NaidKhan/StarClass-Smart-Learning-Platform + CI",
+]
 for i, item in enumerate(deliverables):
-    textbox(s, 7.5, 4.68 + i * 0.31, 5.0, 0.28, f"✓  {item}", size=9.8, color=RGBColor(0xE5, 0xE7, 0xF3))
-notes(s, "For the live demo we follow a strict ten-minute script: start on the landing page, then student flows including global search and submitting an exam that lands on the withheld result page; then teacher question bank, exam builder, the attempts monitor where we extend and force-submit, grade a short answer and release results; the student's result then unlocks; live room with two browsers to show chat, Q&A and real mic/camera/hand sync with host moderation; admin dashboard, users, reports/CSV and audit; and finish on Swagger UI with 79 operations. The right side shows the contribution split. Replace the placeholder names with your real names and student IDs before submission. The zip contains all five deliverables plus the Postman collection, OpenAPI contract, 57-screenshot gallery and Viva guide.")
+    textbox(s, 7.5, 4.66 + i * 0.315, 5.05, 0.3, f"✓  {item}", size=8.7, color=RGBColor(0xE5, 0xE7, 0xF3))
+notes(s, "For the live demo we follow a strict ten-minute script: start on the landing page, then student flows including global search and submitting an exam that lands on the withheld result page; then teacher question bank, exam builder, the attempts monitor where we extend and force-submit, grade a short answer and release results; the student's result then unlocks; live room with two browsers to show chat, Q&A and real mic/camera/hand sync with host moderation; admin dashboard, users, reports/CSV and audit; and finish on Swagger UI with 79 operations. The right side shows the four real team members and what each contributed across the phases — Leader Khattak Naid Khan on architecture/security/exam/admin/release/GitHub, Mubashir Ali on database/backend/seed/pytest, Musab Khan on frontend/UX/live/search/phone access, and Shah Daud on reports/diagrams/E2E/decks/speaking guide. The zip contains all five deliverables plus the expanded Project Report, bright phase report, 10-minute deck and guide, 62 screenshots, 56 chapter PPTXs, OpenAPI/Postman and the Git history.")
 
 # ============================================================================
 # SLIDE 17 — Q&A / THANK YOU
@@ -578,11 +584,12 @@ circle(s, 0.85, 0.85, 0.6, VIOLET, None)
 textbox(s, 0.85, 0.93, 0.6, 0.4, "✦", size=26, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
 textbox(s, 0.85, 2.0, 10.8, 0.5, "THANK YOU · QUESTIONS & ANSWERS", size=12, color=RGBColor(0xB9, 0xB0, 0xFF), bold=True)
 textbox(s, 0.85, 2.6, 11.6, 1.3, "Let's build smarter classrooms.\nQuestions?", size=46, color=WHITE, bold=True, line_spacing=1.08)
-pill(s, 0.85, 4.55, 3.2, 0.42, "Live app: http://127.0.0.1:5173", RGBColor(0x25, 0x21, 0x64), RGBColor(0xD9, 0xD2, 0xFF), size=10.5)
-pill(s, 4.2, 4.55, 3.75, 0.42, "Swagger: http://127.0.0.1:5050/api/docs/", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC), size=10.5)
-rect(s, 0.85, 5.35, 11.6, 0.012, RGBColor(0x36, 0x32, 0x70), None, shape=MSO_SHAPE.RECTANGLE)
-textbox(s, 0.85, 5.55, 11.4, 0.6, "StarClass v1.2 — Smart Learning Platform · Topic T-08 extended · React 18, Ant Design, Flask, SQLAlchemy, SQLite, Playwright.\nFull documentation: README · D-1 SRS · D-2 System Design · D-3 Test Report · D-4 Slides · Viva Q&A guide + 10-min guide.  72 pytest tests · 21 E2E flows · 79 API operations.", size=10.2, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.35)
-notes(s, "That is StarClass. Thank you for listening. We are happy to take questions on any part of the system — architecture, database design, API contract, security, testing, or the live demo. Both team members can walk through the database schema, API logic and frontend flow, and we have our SRS, design report, test report and code available in the submission archive.")
+pill(s, 0.85, 4.55, 3.1, 0.42, "Live app: http://127.0.0.1:5173", RGBColor(0x25, 0x21, 0x64), RGBColor(0xD9, 0xD2, 0xFF), size=10.2)
+pill(s, 4.08, 4.55, 3.6, 0.42, "Swagger: http://127.0.0.1:5050/api/docs/", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC), size=10.2)
+pill(s, 7.82, 4.55, 4.63, 0.42, "GitHub: github.com/NaidKhan", RGBColor(0x2B, 0x26, 0x75), RGBColor(0xD9, 0xD2, 0xFF), size=10.2)
+rect(s, 0.85, 5.3, 11.6, 0.012, RGBColor(0x36, 0x32, 0x70), None, shape=MSO_SHAPE.RECTANGLE)
+textbox(s, 0.85, 5.48, 11.6, 0.9, "StarClass v1.3 — Team Leader Khattak Naid Khan (202353080141) · Mubashir Ali (202353080133) · Musab Khan (202353080123) · Shah Daud (202353080169)\nGitHub: github.com/NaidKhan/StarClass-Smart-Learning-Platform · Deliverables D-1..D-5 + Project Report, Phase Report, 10-min deck & guide\n72 pytest tests · 21 Playwright E2E flows · 32 functional cases · 12 bugs fixed · 79 documented API operations · 56 chapter PPTX decks", size=9.6, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.35)
+notes(s, "That is StarClass. Thank you for listening. We are happy to take questions on any part of the system — architecture, 17-table database design, API contract, security, teacher controls, live state sync, testing, or GitHub. All four team members can walk through the database schema, API logic and frontend flow. The GitHub repository is github.com/NaidKhan/StarClass-Smart-Learning-Platform with real member commit authors, tags v1.0-test through v1.3-test and a CI workflow; all reports, PDFs, decks, 62 screenshots, 56 chapter PPTX decks and test evidence are in the submission archive.")
 
 prs.save(str(OUT))
 print("Saved", OUT, "slides:", len(prs.slides.__iter__.__self__._sldIdLst))

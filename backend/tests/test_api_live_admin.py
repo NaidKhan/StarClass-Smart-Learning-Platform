@@ -99,7 +99,7 @@ def test_live_session_access_for_unenrolled_student(client, teacher_headers, oth
 
 def test_admin_user_management_full_lifecycle(client, admin_headers):
     listing = client.get("/api/admin/users?role=teacher&per_page=20", headers=admin_headers).get_json()["data"]
-    assert listing["total"] == 4 and all(item["role"] == "teacher" for item in listing["items"])
+    assert listing["total"] == 5 and all(item["role"] == "teacher" for item in listing["items"])
     search = client.get("/api/admin/users?search=Elena&per_page=20", headers=admin_headers).get_json()["data"]
     assert search["total"] == 1 and search["items"][0]["full_name"] == "Elena Petrova"
     assert client.get("/api/admin/users?role=wizard", headers=admin_headers).status_code == 400
@@ -164,12 +164,12 @@ def test_admin_reports_and_audit_logs(client, admin_headers):
     reports = client.get("/api/admin/reports", headers=admin_headers)
     assert reports.status_code == 200
     data = reports.get_json()["data"]
-    assert data["summary"]["total_users"] == 45
+    assert data["summary"]["total_users"] == 46
     assert data["summary"]["students"] == 40
-    assert data["summary"]["teachers"] == 4
+    assert data["summary"]["teachers"] == 5
     assert data["summary"]["admins"] == 1
-    assert data["summary"]["total_courses"] == 8
-    assert len(data["courses"]) == 8
+    assert data["summary"]["total_courses"] == 13
+    assert len(data["courses"]) == 13
     assert len(data["top_students"]) >= 5
     scores = [item["average_score"] for item in data["top_students"]]
     assert scores == sorted(scores, reverse=True)
@@ -192,3 +192,93 @@ def test_student_cannot_modify_live_session(client, student_headers):
     assert client.post("/api/live-sessions/1/start", headers=student_headers).status_code == 403
     assert client.post("/api/live-sessions/1/end", headers=student_headers).status_code == 403
     assert client.delete("/api/live-sessions/1", headers=student_headers).status_code == 403
+
+def test_live_audio_video_and_hand_state_with_host_moderation(client, teacher_headers, other_teacher_headers, student_headers, other_student_headers, admin_headers, login):
+    # Live session 10 is the SWE301 workshop hosted by Daniel with Elena and Liam enrolled.
+    def session_state(headers):
+        response = client.get("/api/live-sessions/10", headers=headers)
+        assert response.status_code == 200
+        return response.get_json()["data"]
+
+    def participant(data, user_id):
+        return next(item for item in data["participants"] if item["id"] == user_id)
+
+    me = client.get("/api/auth/me", headers=student_headers).get_json()["data"]
+    elena_id = me["id"]
+    liam_id = client.get("/api/auth/me", headers=other_student_headers).get_json()["data"]["id"]
+    base = session_state(student_headers)
+    assert base["status"] == "live"
+    assert participant(base, elena_id)["is_muted"] is False
+    assert participant(base, elena_id)["is_video_on"] is True
+    assert participant(base, elena_id)["hand_raised"] is False
+    assert base["muted_count"] == 0 and base["camera_off_count"] == 0 and base["hand_raised_count"] == 0
+
+    # A student toggles their own microphone, camera and hand.
+    muted = client.put("/api/live-sessions/10/me/state", headers=student_headers, json={"is_muted": True})
+    assert muted.status_code == 200 and muted.get_json()["data"]["is_muted"] is True
+    assert muted.get_json()["data"]["user_id"] == elena_id
+    toggled = client.put("/api/live-sessions/10/me/state", headers=student_headers, json={"is_video_on": False, "hand_raised": True})
+    assert toggled.status_code == 200
+    data = toggled.get_json()["data"]
+    assert data["is_muted"] is True and data["is_video_on"] is False and data["hand_raised"] is True
+    after = session_state(other_student_headers)
+    assert participant(after, elena_id)["is_muted"] is True and participant(after, elena_id)["hand_raised"] is True
+    assert participant(after, elena_id)["is_video_on"] is False
+    assert after["muted_count"] == 1 and after["camera_off_count"] == 1 and after["hand_raised_count"] == 1
+
+    # Invalid payloads are rejected with 400.
+    assert client.put("/api/live-sessions/10/me/state", headers=student_headers, json={}).status_code == 400
+    assert client.put("/api/live-sessions/10/me/state", headers=student_headers, json={"is_muted": "yes"}).status_code == 400
+    assert client.put("/api/live-sessions/10/me/state", headers=student_headers, json={"unknown": True}).status_code == 400
+
+    # The teacher sees the same state and can moderate a participant.
+    teacher_view = session_state(teacher_headers)
+    assert participant(teacher_view, elena_id)["hand_raised"] is True
+    assert client.put(f"/api/live-sessions/10/participants/{elena_id}/state", headers=student_headers, json={"is_muted": True}).status_code == 403
+    assert client.put(f"/api/live-sessions/10/participants/{elena_id}/state", headers=other_teacher_headers, json={"is_muted": True}).status_code == 403
+    moderated = client.put(f"/api/live-sessions/10/participants/{elena_id}/state", headers=teacher_headers,
+                           json={"is_muted": True, "is_video_on": False})
+    assert moderated.status_code == 200
+    moderated_data = moderated.get_json()["data"]
+    assert moderated_data["user_id"] == elena_id and moderated_data["is_muted"] is True and moderated_data["is_video_on"] is False
+    # Host can also unmute / re-enable the camera.
+    restored = client.put(f"/api/live-sessions/10/participants/{elena_id}/state", headers=teacher_headers,
+                          json={"is_muted": False, "is_video_on": True, "hand_raised": False})
+    assert restored.status_code == 200 and restored.get_json()["data"]["is_muted"] is False
+
+    # Moderation target must belong to the session.
+    users = client.get("/api/admin/users?search=Sofia&per_page=5", headers=admin_headers).get_json()["data"]["items"]
+    sofia_id = users[0]["id"]
+    assert client.put(f"/api/live-sessions/10/participants/{sofia_id}/state", headers=teacher_headers, json={"is_muted": True}).status_code == 404
+    assert client.put("/api/live-sessions/10/participants/99999/state", headers=teacher_headers, json={"is_muted": True}).status_code == 404
+
+    # Mute-all: host only, mutes every enrolled student, not the host.
+    student_count = len([item for item in base["participants"] if not item["is_host"]])
+    assert student_count >= 8
+    assert client.post("/api/live-sessions/10/mute-all", headers=student_headers).status_code == 403
+    assert client.post("/api/live-sessions/10/mute-all", headers=other_teacher_headers).status_code == 403
+    muted_all = client.post("/api/live-sessions/10/mute-all", headers=teacher_headers)
+    assert muted_all.status_code == 200 and muted_all.get_json()["data"]["muted_count"] == student_count
+    everyone = session_state(student_headers)
+    students = [item for item in everyone["participants"] if not item["is_host"]]
+    assert len(students) == student_count and all(item["is_muted"] for item in students)
+    host_id = everyone["teacher"]["id"]
+    assert participant(everyone, host_id)["is_muted"] is False
+    assert everyone["muted_count"] == student_count
+
+    # A student can unmute themselves again.
+    unmuted = client.put("/api/live-sessions/10/me/state", headers=student_headers, json={"is_muted": False, "hand_raised": True})
+    assert unmuted.status_code == 200 and unmuted.get_json()["data"]["is_muted"] is False
+    assert session_state(student_headers)["muted_count"] == student_count - 1
+
+    # State cannot be changed on scheduled or ended sessions, or by students outside the course.
+    assert client.put("/api/live-sessions/11/me/state", headers=student_headers, json={"is_muted": True}).status_code == 409  # DL310 scheduled
+    assert client.post("/api/live-sessions/11/mute-all", headers=teacher_headers).status_code == 403  # not Daniel's session
+    mei_headers = login("mei.lin@starclass.edu", "Teacher@123")
+    assert client.put("/api/live-sessions/11/me/state", headers=mei_headers, json={"is_muted": True}).status_code == 409
+    assert client.post("/api/live-sessions/11/mute-all", headers=mei_headers).status_code == 409
+    assert client.put("/api/live-sessions/4/me/state", headers=other_student_headers, json={"is_muted": True}).status_code == 409  # CS305 ended
+    sofia_headers = login("sofia.garcia@student.starclass.edu", "Student@123")
+    assert client.put("/api/live-sessions/10/me/state", headers=sofia_headers, json={"is_muted": True}).status_code == 403
+    assert client.put("/api/live-sessions/10/me/state", headers=other_teacher_headers, json={"is_muted": True}).status_code == 403
+    assert client.put("/api/live-sessions/10/me/state", headers=admin_headers, json={"is_muted": True}).status_code == 403

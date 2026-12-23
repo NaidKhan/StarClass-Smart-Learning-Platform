@@ -10,17 +10,18 @@ def find_course(client, headers, code):
 
 def test_course_list_is_role_aware_and_filterable(client, student_headers, admin_headers, teacher_headers):
     student_list = client.get("/api/courses?per_page=50", headers=student_headers).get_json()["data"]
-    assert student_list["total"] == 7
+    assert student_list["total"] == 12
     assert all(item["status"] == "published" for item in student_list["items"])
     assert all(item["code"] != "CS499" for item in student_list["items"])  # draft hidden from students
+    assert {"SWE301", "DL310", "CS101", "DB230", "CYB220"} <= {item["code"] for item in student_list["items"]}
 
     admin_list = client.get("/api/courses?per_page=50", headers=admin_headers).get_json()["data"]
-    assert admin_list["total"] == 8
+    assert admin_list["total"] == 13
     assert any(item["code"] == "CS499" for item in admin_list["items"])
 
     teacher_list = client.get("/api/courses?per_page=50", headers=teacher_headers).get_json()["data"]
-    assert teacher_list["total"] == 3  # Daniel owns CS201, CS305, CS499
-    assert {item["code"] for item in teacher_list["items"]} == {"CS201", "CS305", "CS499"}
+    assert teacher_list["total"] == 5  # Daniel owns CS201, CS305, CS499, SWE301 and DB230
+    assert {item["code"] for item in teacher_list["items"]} == {"CS201", "CS305", "CS499", "SWE301", "DB230"}
 
     search = client.get("/api/courses?search=Python", headers=student_headers).get_json()["data"]
     assert any(item["code"] == "DS210" for item in search["items"])

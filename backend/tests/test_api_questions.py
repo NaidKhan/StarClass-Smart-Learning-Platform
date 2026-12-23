@@ -25,7 +25,7 @@ def single_payload(course_id, **overrides):
 
 def test_question_list_search_and_filters(client, teacher_headers, other_teacher_headers):
     listing = client.get("/api/questions?per_page=50", headers=teacher_headers).get_json()["data"]
-    assert listing["total"] == 17  # 10 CS201 + 7 CS305 questions belong to Daniel
+    assert listing["total"] == 31  # 10 CS201 + 7 CS305 + 7 SWE301 + 7 DB230 questions belong to Daniel
     assert all("correct_answer" in item for item in listing["items"])
 
     filtered = client.get("/api/questions?course_id=2&type=multiple_choice&per_page=50", headers=teacher_headers).get_json()["data"]
@@ -39,7 +39,7 @@ def test_question_list_search_and_filters(client, teacher_headers, other_teacher
     assert search["total"] >= 1 and "binary search" in search["items"][0]["stem"].lower()
 
     other = client.get("/api/questions?per_page=50", headers=other_teacher_headers).get_json()["data"]
-    assert other["total"] == 14  # Mei Lin owns DS210 (7) + AI220 (7)
+    assert other["total"] == 21  # Mei Lin owns DS210 (7) + AI220 (7) + DL310 (7)
     assert client.get("/api/questions?type=essay", headers=teacher_headers).status_code == 400
     assert client.get("/api/questions?course_id=abc", headers=teacher_headers).status_code == 400
 

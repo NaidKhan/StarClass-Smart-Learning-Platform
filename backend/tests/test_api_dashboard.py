@@ -9,10 +9,10 @@ def test_health_and_public_overview_without_auth(client):
     assert overview.status_code == 200
     data = overview.get_json()["data"]
     assert data["stats"]["students"] == 40
-    assert data["stats"]["teachers"] == 4
-    assert data["stats"]["courses"] == 7
-    assert data["stats"]["exams"] == 9
-    assert data["stats"]["live_now"] == 2
+    assert data["stats"]["teachers"] == 5
+    assert data["stats"]["courses"] == 12
+    assert data["stats"]["exams"] == 28
+    assert data["stats"]["live_now"] == 3
     assert len(data["featured_courses"]) == 6
     assert all(course["status"] == "published" for course in data["featured_courses"])
     assert len(data["categories"]) >= 5
@@ -21,14 +21,14 @@ def test_health_and_public_overview_without_auth(client):
 def test_student_dashboard(client, student_headers):
     data = client.get("/api/dashboard", headers=student_headers).get_json()["data"]
     stats = data["stats"]
-    assert stats["enrolled_courses"] == 4
-    assert stats["pending_exams"] == 3
+    assert stats["enrolled_courses"] == 7  # CS201, DS210, MA110, LANG101, SWE301, DL310, CS101
+    assert stats["pending_exams"] == 14
     assert stats["completed_exams"] == 3
-    assert stats["live_now"] == 2
-    assert len(data["enrolled_courses"]) == 4
+    assert stats["live_now"] == 3
+    assert len(data["enrolled_courses"]) == 7
     assert all("progress" in course for course in data["enrolled_courses"])
-    assert len(data["upcoming_exams"]) == 3
-    assert len(data["live_sessions"]) >= 2
+    assert len(data["upcoming_exams"]) == 5
+    assert len(data["live_sessions"]) >= 3
     assert len(data["recent_results"]) == 3
     assert len(data["recent_announcements"]) >= 1
     assert data["recent_results"][0]["status"] in ("submitted", "graded")
@@ -37,12 +37,12 @@ def test_student_dashboard(client, student_headers):
 def test_teacher_dashboard(client, teacher_headers):
     data = client.get("/api/dashboard", headers=teacher_headers).get_json()["data"]
     stats = data["stats"]
-    assert stats["courses"] == 3
+    assert stats["courses"] == 5
     assert stats["students"] == 40
-    assert stats["questions"] == 17
+    assert stats["questions"] == 31  # CS201 (10) + CS305 (7) + SWE301 (7) + DB230 (7)
     assert stats["pending_grading"] == 2
-    assert len(data["course_performance"]) == 3
-    assert len(data["enrollments_chart"]) == 3
+    assert len(data["course_performance"]) == 5
+    assert len(data["enrollments_chart"]) == 5
     assert len(data["pending_attempts"]) == 2
     assert all(item["status"] == "submitted" for item in data["pending_attempts"])
     assert len(data["recent_attempts"]) >= 4
@@ -52,14 +52,14 @@ def test_teacher_dashboard(client, teacher_headers):
 def test_admin_dashboard(client, admin_headers):
     data = client.get("/api/dashboard", headers=admin_headers).get_json()["data"]
     stats = data["stats"]
-    assert stats["total_users"] == 45
-    assert (stats["students"], stats["teachers"], stats["admins"]) == (40, 4, 1)
-    assert stats["courses"] == 8 and stats["published_courses"] == 7
-    assert stats["exams"] == 10 and stats["questions"] == 50
-    assert stats["enrollments"] == 133
+    assert stats["total_users"] == 46
+    assert (stats["students"], stats["teachers"], stats["admins"]) == (40, 5, 1)
+    assert stats["courses"] == 13 and stats["published_courses"] == 12
+    assert stats["exams"] == 29 and stats["questions"] == 85
+    assert stats["enrollments"] == 219
     assert stats["pending_grading"] == 5
-    assert stats["live_now"] == 2
-    assert sum(item["value"] for item in data["users_by_role"]) == 45
+    assert stats["live_now"] == 3
+    assert sum(item["value"] for item in data["users_by_role"]) == 46
     assert len(data["enrollments_by_course"]) == 6
     assert len(data["recent_users"]) == 6
     assert len(data["recent_logs"]) >= 5
@@ -83,5 +83,5 @@ def test_meta_endpoint(client, student_headers, admin_headers):
     assert len(student_meta["question_types"]) == 4
     assert student_meta["teachers"] == []
     admin_meta = client.get("/api/meta", headers=admin_headers).get_json()["data"]
-    assert len(admin_meta["teachers"]) == 5  # 4 teachers + 1 admin can be assigned as course instructor
+    assert len(admin_meta["teachers"]) == 6  # 5 teachers + 1 admin can be assigned as course instructor
     assert "cover_colors" in admin_meta and "categories" in admin_meta

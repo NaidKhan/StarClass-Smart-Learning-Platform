@@ -83,8 +83,12 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/app/courses/1", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "06_course_detail.png")
+    page.locator(".detail-tab").filter(has_text="Chapters").click(); page.wait_for_timeout(600)
+    shot(page, "06c_course_detail_chapters_ppt.png")
     page.locator(".detail-tab").filter(has_text="Exams").click(); page.wait_for_timeout(500)
     shot(page, "06b_course_detail_exams.png")
+    page.goto(BASE + "/app/courses/9?tab=chapters", wait_until="networkidle"); page.wait_for_timeout(1100)
+    shot(page, "51_course_materials_ppts.png")
 
     page.goto(BASE + "/app/my-courses", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "07_my_courses.png")
@@ -216,6 +220,29 @@ with sync_playwright() as p:
     shot(page, "31b_live_room_host_people.png")
     page.goto(BASE + "/app/live/3/room", wait_until="networkidle"); page.wait_for_timeout(1300)
     shot(page, "32_live_room_waiting_host.png")
+    ctx.close()
+
+    # ------------------------------------------------------------------ New teacher workspace (Alex Morgan · CS305 + DB230)
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+    page = ctx.new_page()
+    login_credentials(page, "alex.morgan@starclass.edu", "Teacher@123")
+    shot(page, "52_new_teacher_dashboard.png")
+    ctx.close()
+
+    # ------------------------------------------------------------------ Fresh student (empty dashboard)
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+    page = ctx.new_page()
+    page.goto(f"{BASE}/register", wait_until="networkidle"); page.wait_for_timeout(600)
+    page.get_by_label("Full name").fill("Fresh Demo Student")
+    page.get_by_label("Email address").fill(f"fresh.capture.{int(time.time())}@student.starclass.edu")
+    page.get_by_label("Student number (optional)").fill(f"SC{str(int(time.time()))[-6:]}")
+    page.get_by_label("Password", exact=True).fill("FreshPass@123")
+    page.get_by_label("Confirm password").fill("FreshPass@123")
+    page.get_by_role("button", name="Create student account").click()
+    page.wait_for_url("**/app/dashboard", timeout=20000)
+    page.wait_for_load_state("networkidle"); page.wait_for_timeout(3200)
+    shot(page, "53_fresh_student_empty.png")
+    shot(page, "53b_fresh_student_empty_full.png", full=True)
     ctx.close()
 
     # ------------------------------------------------------------------ Admin workspace

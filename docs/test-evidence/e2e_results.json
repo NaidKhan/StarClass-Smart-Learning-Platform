@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-12-23T15:43:10",
+  "executed_at": "2026-12-23T19:01:31",
   "base_url": "http://127.0.0.1:5173",
   "api_url": "http://127.0.0.1:5050/api",
   "browser": "Google Chrome 159 (Playwright headless)",
@@ -12,147 +12,147 @@
       "id": "E2E-01",
       "title": "Register a new student account",
       "status": "PASS",
-      "seconds": 3.46,
+      "seconds": 4.96,
       "actual": "New student registered (HTTP 201), JWT issued, empty dashboard shown."
     },
     {
       "id": "E2E-02",
       "title": "Login and restore session after reload",
       "status": "PASS",
-      "seconds": 4.22,
+      "seconds": 3.89,
       "actual": "Logged in as Elena Petrova; session restored after full page reload using stored JWT."
     },
     {
       "id": "E2E-03",
       "title": "Enroll in a course and leave it",
       "status": "PASS",
-      "seconds": 11.03,
+      "seconds": 11.54,
       "actual": "Elena enrolled in AI220 (201), saw it in My Courses, then left the course (200) with confirmation."
     },
     {
       "id": "E2E-04",
       "title": "Course detail tabs load chapters, announcements, exams, live, discussions",
       "status": "PASS",
-      "seconds": 7.2,
-      "actual": "Course detail tabs rendered: 6 chapters, 3 announcements, 2 exams, 2 live sessions, 4+ discussions."
+      "seconds": 6.71,
+      "actual": "Course detail tabs rendered: 6 chapters each with a PPTX slide deck link, 3 announcements, 2 exams, 2 live sessions, 4+ discussions."
     },
     {
       "id": "E2E-05",
       "title": "Create discussion, reply and delete discussion",
       "status": "PASS",
-      "seconds": 9.09,
+      "seconds": 8.44,
       "actual": "Created discussion (201), posted reply (201, visible), deleted discussion (200, removed from list)."
     },
     {
       "id": "E2E-06",
       "title": "Take a timed exam and submit; results are withheld by default",
       "status": "PASS",
-      "seconds": 7.59,
+      "seconds": 7.38,
       "actual": "Started timed exam, answered 7/7, submitted -> HTTP 200 while results withheld (score null, answers []), locked page /app/results/50."
     },
     {
       "id": "E2E-07",
       "title": "Teacher creates and deletes a question in the bank",
       "status": "PASS",
-      "seconds": 9.95,
+      "seconds": 8.95,
       "actual": "Teacher created a single-choice question (201, answer key A), saw it in the bank, then deleted it (200)."
     },
     {
       "id": "E2E-08",
       "title": "Teacher creates a course, adds a chapter and deletes the course",
       "status": "PASS",
-      "seconds": 14.13,
+      "seconds": 13.6,
       "actual": "Created course (201), opened Manage, added chapter (201, visible), deleted course (200, removed from table)."
     },
     {
       "id": "E2E-09",
       "title": "Teacher creates an exam, adds a question, publishes, closes and deletes it",
       "status": "PASS",
-      "seconds": 19.33,
+      "seconds": 15.25,
       "actual": "Created draft exam (201), builder added a question (201), published (200), closed (200), deleted closed exam (200)."
     },
     {
       "id": "E2E-10",
       "title": "Teacher grades a pending attempt in the grading drawer",
       "status": "PASS",
-      "seconds": 9.41,
+      "seconds": 6.43,
       "actual": "Graded the newest pending attempt (Elena) via drawer: PUT /grade 200, status Graded, total 45/45 (100%), pass."
     },
     {
       "id": "E2E-11",
       "title": "Teacher monitors a live attempt, extends time and force-submits",
       "status": "PASS",
-      "seconds": 16.71,
+      "seconds": 14.16,
       "actual": "Live monitor row showed 2/7 autosaved answers; host extended +5 min (200), auto-refresh picked up 3/7, then force-submit graded the autosave (200, objective 15 pts, row moved to Pending review)."
     },
     {
       "id": "E2E-12",
       "title": "Teacher releases results; student's locked page unlocks with the score",
       "status": "PASS",
-      "seconds": 15.87,
+      "seconds": 10.7,
       "actual": "Teacher released CS201 Midterm results in the UI (POST 200; strip switched to 'released'); student's locked page then rendered the graded result 45/45 (100%)."
     },
     {
       "id": "E2E-13",
       "title": "Real-time live chat and Q&A across student and host browsers",
       "status": "PASS",
-      "seconds": 12.59,
+      "seconds": 11.6,
       "actual": "Cross-browser real-time chat verified: student message reached host via polling; host Q&A answer reached student via polling."
     },
     {
       "id": "E2E-14",
       "title": "Host starts and ends a scheduled live session",
       "status": "PASS",
-      "seconds": 9.76,
+      "seconds": 7.62,
       "actual": "Host started scheduled session (waiting room -> live stage) and ended it (ended summary, read-only chat)."
     },
     {
       "id": "E2E-15",
       "title": "Live mic/camera/hand controls sync and host moderates participants",
       "status": "PASS",
-      "seconds": 17.46,
+      "seconds": 14.24,
       "actual": "Mic/camera/hand toggles persisted on the server (PUT 200 x3), host saw the badges via 3s polling, Mute all muted the class, and per-student unmute restored Elena's mic."
     },
     {
       "id": "E2E-16",
       "title": "Global header search is role-aware and scoped across roles",
       "status": "PASS",
-      "seconds": 16.77,
+      "seconds": 12.57,
       "actual": "Role-aware search verified: student saw Courses/Exams/Live only and enrollment scope; teacher saw own Question bank hits; admin found and opened Rachel Green's user directory."
     },
     {
       "id": "E2E-17",
       "title": "Admin creates, blocks and deletes a user",
       "status": "PASS",
-      "seconds": 11.18,
+      "seconds": 10.67,
       "actual": "Admin created user (201), searched, blocked (200, row shows Blocked), deleted (200, table empty state)."
     },
     {
       "id": "E2E-18",
       "title": "Admin exports the course performance CSV report",
       "status": "PASS",
-      "seconds": 5.39,
+      "seconds": 4.88,
       "actual": "Downloaded 'starclass-course-report-2026-12-23.csv' (14 rows); CSV contains course headers, CS201 and the five new courses."
     },
     {
       "id": "E2E-19",
       "title": "Notifications filter and profile update persists",
       "status": "PASS",
-      "seconds": 9.17,
+      "seconds": 8.84,
       "actual": "Notification feed rendered and filtered by Live classes; profile bio saved (PUT 200) and persisted after reload."
     },
     {
       "id": "E2E-20",
       "title": "Role guard redirects student to 403 page",
       "status": "PASS",
-      "seconds": 4.05,
+      "seconds": 3.81,
       "actual": "Student navigating to /app/admin/users redirected to the 403 Forbidden page."
     },
     {
       "id": "E2E-21",
       "title": "Swagger UI renders all 79 API operations",
       "status": "PASS",
-      "seconds": 5.02,
+      "seconds": 5.12,
       "actual": "Swagger UI loaded locally with 79 documented operations from the OpenAPI 3.0.3 contract."
     }
   ]

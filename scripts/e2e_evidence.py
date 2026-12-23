@@ -136,8 +136,11 @@ def case_course_tabs(browser):
         page.goto(f"{BASE}/app/courses/1", wait_until="networkidle")
         page.wait_for_timeout(800)
         page.locator(".detail-tab").filter(has_text="Chapters").click()
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(500)
         assert page.locator(".chapter-card").count() == 6
+        assert page.locator(".chapter-card .chapter-material").count() == 6  # each chapter has a downloadable PPTX deck
+        href = page.locator(".chapter-card .chapter-material").first.get_attribute("href")
+        assert href.startswith("/course_materials/") and href.endswith(".pptx"), href
         page.locator(".detail-tab").filter(has_text="Announcements").click()
         page.wait_for_timeout(400)
         assert page.locator(".announcement-card").count() == 3
@@ -150,7 +153,7 @@ def case_course_tabs(browser):
         page.locator(".detail-tab").filter(has_text="Discussions").click()
         page.wait_for_timeout(900)
         assert page.locator(".discussion-card").count() >= 4
-        return "Course detail tabs rendered: 6 chapters, 3 announcements, 2 exams, 2 live sessions, 4+ discussions."
+        return "Course detail tabs rendered: 6 chapters each with a PPTX slide deck link, 3 announcements, 2 exams, 2 live sessions, 4+ discussions."
     finally:
         ctx.close()
 

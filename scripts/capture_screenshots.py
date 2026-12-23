@@ -29,6 +29,29 @@ def login(page, demo, wait_toast=True):
         page.wait_for_timeout(2600)
 
 
+def login_credentials(page, email, password):
+    page.goto(BASE + "/login", wait_until="networkidle")
+    page.wait_for_timeout(500)
+    page.get_by_label("Email address").fill(email)
+    page.get_by_label("Password", exact=True).fill(password)
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_url("**/app/dashboard", timeout=20000)
+    page.wait_for_load_state("networkidle")
+    page.wait_for_timeout(1400)
+    page.wait_for_timeout(2400)
+
+
+def search_shot(page, query, name):
+    box = page.locator(".global-search input")
+    box.click()
+    box.fill(query)
+    page.wait_for_timeout(1100)
+    shot(page, name)
+    box.fill("")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(350)
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome", headless=True)
 
@@ -53,6 +76,7 @@ with sync_playwright() as p:
     login(page, "student")
     shot(page, "04_student_dashboard.png")
     shot(page, "04b_student_dashboard_full.png", full=True)
+    search_shot(page, "Agile", "48_global_search_student.png")
 
     page.goto(BASE + "/app/courses", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "05_course_catalog.png")
@@ -90,7 +114,7 @@ with sync_playwright() as p:
     shot(page, "12_exam_taking.png")
     page.locator(".exam-topbar-right .ant-btn-primary").click(); page.wait_for_timeout(600)
     shot(page, "13_exam_submit_modal.png")
-    page.get_by_role("button", name="Keep working").click(); page.wait_for_timeout(300)
+    page.get_by_role("button", name="Keep working").click(); page.wait_for_timeout(1600)
 
     page.goto(BASE + "/app/live", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "14_live_sessions.png")
@@ -100,6 +124,11 @@ with sync_playwright() as p:
     shot(page, "15b_live_room_qa.png")
     page.locator(".live-tab").nth(2).click(); page.wait_for_timeout(600)
     shot(page, "15c_live_room_people.png")
+    # Real state sync: mute mic, turn camera off and raise hand as the student.
+    page.get_by_role("button", name="Mute microphone").click(); page.wait_for_timeout(500)
+    page.get_by_role("button", name="Turn camera off").click(); page.wait_for_timeout(500)
+    page.get_by_role("button", name="Raise hand").click(); page.wait_for_timeout(900)
+    shot(page, "15d_live_room_controls.png")
 
     page.goto(BASE + "/app/notifications", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "16_notifications_student.png")
@@ -114,12 +143,23 @@ with sync_playwright() as p:
     student_storage = page.evaluate("() => ({token: localStorage.getItem('starclass_token'), user: localStorage.getItem('starclass_user')})")
     ctx.close()
 
+    # ------------------------------------------------------------------ Withheld result (student with a pending/withheld midterm attempt)
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+    page = ctx.new_page()
+    login_credentials(page, "sofia.garcia@student.starclass.edu", "Student@123")
+    page.goto(BASE + "/app/results", wait_until="networkidle"); page.wait_for_timeout(1100)
+    page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="Midterm Exam: Data Structures").first.get_by_role("button", name="View status").click()
+    page.wait_for_url("**/app/results/*", timeout=15000); page.wait_for_load_state("networkidle"); page.wait_for_timeout(1000)
+    shot(page, "50_result_withheld.png")
+    ctx.close()
+
     # ------------------------------------------------------------------ Teacher workspace
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
     page = ctx.new_page()
     login(page, "teacher")
     shot(page, "20_teacher_dashboard.png")
     shot(page, "20b_teacher_dashboard_full.png", full=True)
+    search_shot(page, "agile", "49_global_search_teacher.png")
 
     page.goto(BASE + "/app/manage/courses", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "21_teacher_courses.png")
@@ -155,11 +195,14 @@ with sync_playwright() as p:
     page.goto(BASE + "/app/manage/exams", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "26_teacher_exams.png")
 
-    page.goto(BASE + "/app/manage/exams/3", wait_until="networkidle"); page.wait_for_timeout(1300)
+    page.goto(BASE + "/app/manage/exams/21", wait_until="networkidle"); page.wait_for_timeout(1300)
     shot(page, "27_exam_builder.png")
 
-    page.goto(BASE + "/app/manage/exams/2/attempts", wait_until="networkidle"); page.wait_for_timeout(1100)
+    page.goto(BASE + "/app/manage/exams/2/attempts", wait_until="networkidle"); page.wait_for_timeout(1400)
     shot(page, "28_exam_attempts.png")
+    page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="In progress").first.scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    shot(page, "28b_exam_attempts_monitor.png")
     page.get_by_role("button", name="Grade now").first.click(); page.wait_for_timeout(1200)
     shot(page, "29_grade_drawer.png")
     page.locator(".ant-drawer-close").click(); page.wait_for_timeout(500)
@@ -169,6 +212,8 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/app/live/1/room", wait_until="networkidle"); page.wait_for_timeout(1600)
     shot(page, "31_live_room_host.png")
+    page.locator(".live-tab").nth(2).click(); page.wait_for_timeout(3600)
+    shot(page, "31b_live_room_host_people.png")
     page.goto(BASE + "/app/live/3/room", wait_until="networkidle"); page.wait_for_timeout(1300)
     shot(page, "32_live_room_waiting_host.png")
     ctx.close()
@@ -180,6 +225,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(700)
     shot(page, "40_admin_dashboard.png")
     shot(page, "40b_admin_dashboard_full.png", full=True)
+    search_shot(page, "Rachel", "49b_global_search_admin.png")
 
     page.goto(BASE + "/app/admin/users", wait_until="networkidle"); page.wait_for_timeout(1000)
     shot(page, "41_admin_users.png")

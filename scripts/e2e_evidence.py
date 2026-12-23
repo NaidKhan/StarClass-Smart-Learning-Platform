@@ -7,6 +7,7 @@ import json
 import sys
 import time
 import traceback
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -17,8 +18,25 @@ ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "docs" / "test-evidence"
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 BASE = "http://127.0.0.1:5173"
+API = "http://127.0.0.1:5050/api"
 STAMP = str(int(time.time()))[-5:]
 results = []
+STATE = {}
+
+
+def api_call(method, path, token=None, body=None):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    request = urllib.request.Request(API + path, data=data, method=method)
+    request.add_header("Content-Type", "application/json")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=15) as response:
+        return response.status, json.loads(response.read().decode("utf-8"))
+
+
+def api_login(email, password="Student@123"):
+    _, payload = api_call("POST", "/auth/login", body={"email": email, "password": password})
+    return payload["data"]["token"]
 
 
 def record(case_id, title, fn, page):
@@ -204,12 +222,16 @@ def case_take_exam(browser):
             page.get_by_role("button", name="Submit now").click()
         assert info.value.status == 200
         body = info.value.json()["data"]
-        assert body["status"] == "submitted" and body["objective_score"] == 35 and body["percentage"] == 77.8, body
+        assert body["status"] == "submitted" and body["results_released"] is False, body
+        assert body["score"] is None and body["answers"] == [], body
+        STATE["student_attempt_id"] = body["id"]
         page.wait_for_url("**/app/results/*", timeout=15000)
         page.wait_for_load_state("networkidle"); page.wait_for_timeout(900)
-        expect(page.locator(".result-hero h1")).to_contain_text("Midterm Exam: Data Structures")
-        expect(page.locator(".result-hero .pill").filter(has_text="Pending review")).to_be_visible()
-        return f"Started/resumed timed exam, answered 7/7 (GUI timer visible), submitted -> HTTP 200, objective 35/45 (77.8%), pending review page /app/results/{body['id']}."
+        expect(page.locator(".result-locked-hero h1")).to_contain_text("Midterm Exam: Data Structures")
+        expect(page.locator(".result-locked-hero")).to_contain_text("Results withheld by teacher")
+        expect(page.locator(".result-lock-info-grid")).to_contain_text("Teacher-controlled release")
+        expect(page.locator(".result-lock-info-grid")).to_contain_text("Submission received")
+        return f"Started timed exam, answered 7/7, submitted -> HTTP 200 while results withheld (score null, answers []), locked page /app/results/{body['id']}."
     finally:
         ctx.close()
 
@@ -361,9 +383,95 @@ def case_grade_attempt(browser):
         page.wait_for_timeout(900)
         expect(drawer.locator(".grade-summary-student .pill")).to_have_text("Graded")
         expect(drawer.locator(".grade-summary-grid")).to_contain_text("45 / 45")
-        return f"Graded first pending attempt (Elena) via drawer: PUT /grade 200, status Graded, total 45/45 (100%), pass."
+        return f"Graded the newest pending attempt (Elena) via drawer: PUT /grade 200, status Graded, total 45/45 (100%), pass."
     finally:
         ctx.close()
+
+
+def case_monitor_controls(browser):
+    # Chloe Martin has no seeded attempt on the CS201 midterm; she starts it and autosaves two answers so the teacher has a live attempt to monitor.
+    chloe_token = api_login("chloe.martin@student.starclass.edu")
+    status, started = api_call("POST", "/exams/2/start", token=chloe_token)
+    assert status == 200, started
+    attempt_id = started["data"]["attempt"]["id"]
+    status, saved = api_call("PUT", "/exams/2/autosave", token=chloe_token, body={
+        "answers": [{"question_id": 1, "answer": "A"}, {"question_id": 4, "answer": "A"}], "tab_switch_count": 1,
+    })
+    assert status == 200 and saved["data"]["saved_count"] == 2, saved
+
+    ctx = new_context(browser)
+    page = ctx.new_page()
+    try:
+        ui_login(page, "teacher")
+        page.goto(f"{BASE}/app/manage/exams/2/attempts", wait_until="networkidle"); page.wait_for_timeout(1200)
+        expect(page.locator(".attempts-control-strip")).to_contain_text("Results are withheld from students")
+        expect(page.locator(".attempts-live-hint")).to_contain_text("Auto-refreshes every 6s")
+        row = page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="Chloe Martin")
+        expect(row).to_be_visible()
+        expect(row).to_contain_text("2 / 7 answered")
+        expect(row).to_contain_text("In progress")
+        # Extend the in-progress attempt by 5 minutes.
+        with page.expect_response(lambda r: f"/api/attempts/{attempt_id}/extend" in r.url and r.request.method == "POST") as info:
+            row.get_by_role("button", name="+5 min").click()
+        assert info.value.status == 200, info.value.text()
+        assert info.value.json()["data"]["added_minutes"] == 5
+        page.wait_for_timeout(900)
+        # Autosave a third answer via the API to prove monitoring metrics refresh, then force-submit from autosave.
+        status, saved = api_call("PUT", "/exams/2/autosave", token=chloe_token, body={
+            "answers": [{"question_id": 1, "answer": "A"}, {"question_id": 4, "answer": "A"}, {"question_id": 6, "answer": "A"}],
+            "tab_switch_count": 2,
+        })
+        assert status == 200 and saved["data"]["saved_count"] == 3, saved
+        page.wait_for_timeout(6500)  # allow the 6s auto-refresh to pick up the new progress
+        row = page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="Chloe Martin")
+        expect(row).to_contain_text("3 / 7 answered")
+        row.get_by_role("button", name="Force submit").click(); page.wait_for_timeout(500)
+        with page.expect_response(lambda r: f"/api/attempts/{attempt_id}/force-submit" in r.url and r.request.method == "POST") as info:
+            page.locator(".ant-modal-confirm").get_by_role("button", name="Force submit").click()
+        assert info.value.status == 200, info.value.text()
+        forced = info.value.json()["data"]
+        assert forced["status"] == "submitted" and forced["submitted_at"], forced
+        assert forced["objective_score"] == 15, forced  # q1 + q4 + q6 autosaved correctly (5 pts each)
+        page.wait_for_timeout(1300)
+        expect(page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="Chloe Martin")).to_contain_text("Pending review")
+        expect(page.locator(".ant-table-tbody tr.ant-table-row").filter(has_text="Chloe Martin")).not_to_contain_text("In progress")
+        return "Live monitor row showed 2/7 autosaved answers; host extended +5 min (200), auto-refresh picked up 3/7, then force-submit graded the autosave (200, objective 15 pts, row moved to Pending review)."
+    finally:
+        ctx.close()
+
+
+def case_release_results(browser):
+    attempt_id = STATE.get("student_attempt_id")
+    assert attempt_id, "take-exam case must run first"
+    ctx = new_context(browser)
+    page = ctx.new_page()
+    try:
+        ui_login(page, "teacher")
+        page.goto(f"{BASE}/app/manage/exams/2/attempts", wait_until="networkidle"); page.wait_for_timeout(1000)
+        expect(page.locator(".attempts-control-strip")).to_contain_text("Results are withheld from students")
+        page.locator(".builder-head-actions").get_by_role("button", name="Release results").click()
+        page.wait_for_timeout(500)
+        with page.expect_response(lambda r: r.url.endswith("/api/exams/2/release-results") and r.request.method == "POST") as info:
+            page.locator(".ant-modal-confirm").get_by_role("button", name="Release results").click()
+        assert info.value.status == 200 and info.value.json()["data"]["results_released"] is True
+        page.wait_for_timeout(1300)
+        expect(page.locator(".attempts-control-strip")).to_contain_text("Results are released to students")
+        expect(page.locator(".builder-head-actions").get_by_role("button", name="Withhold results")).to_be_visible()
+    finally:
+        ctx.close()
+
+    student_ctx = new_context(browser)
+    page = student_ctx.new_page()
+    try:
+        ui_login(page, "student")
+        page.goto(f"{BASE}/app/results/{attempt_id}", wait_until="networkidle"); page.wait_for_timeout(1000)
+        expect(page.locator(".result-locked-hero")).to_have_count(0)
+        expect(page.locator(".result-hero h1")).to_contain_text("Midterm Exam: Data Structures")
+        expect(page.locator(".result-hero")).to_contain_text("45 / 45")
+        expect(page.locator(".result-hero")).to_contain_text("100%")
+        return "Teacher released CS201 Midterm results in the UI (POST 200; strip switched to 'released'); student's locked page then rendered the graded result 45/45 (100%)."
+    finally:
+        student_ctx.close()
 
 
 def case_live_chat(browser):
@@ -413,6 +521,126 @@ def case_host_controls(browser):
         page.wait_for_timeout(1200)
         expect(page.locator(".live-waiting-card h2")).to_contain_text("This live session has ended")
         return "Host started scheduled session (waiting room -> live stage) and ended it (ended summary, read-only chat)."
+    finally:
+        ctx.close()
+
+
+def case_live_controls(browser):
+    student_ctx = new_context(browser); teacher_ctx = new_context(browser)
+    sp = student_ctx.new_page(); tp = teacher_ctx.new_page()
+    try:
+        ui_login(sp, "student"); ui_login(tp, "teacher")
+        sp.goto(f"{BASE}/app/live/10/room", wait_until="networkidle")
+        tp.goto(f"{BASE}/app/live/10/room", wait_until="networkidle")
+        sp.wait_for_timeout(1500); tp.wait_for_timeout(1200)
+
+        # Student mutes microphone.
+        with sp.expect_response(lambda r: "/live-sessions/10/me/state" in r.url and r.request.method == "PUT") as info:
+            sp.get_by_role("button", name="Mute microphone").click()
+        assert info.value.status == 200 and info.value.json()["data"]["is_muted"] is True
+        expect(sp.locator(".live-self-status")).to_contain_text("You are muted")
+        # Student turns camera off.
+        with sp.expect_response(lambda r: "/live-sessions/10/me/state" in r.url and r.request.method == "PUT") as info:
+            sp.get_by_role("button", name="Turn camera off").click()
+        assert info.value.status == 200 and info.value.json()["data"]["is_video_on"] is False
+        expect(sp.locator(".live-self-status")).to_contain_text("Camera off")
+        # Student raises hand.
+        with sp.expect_response(lambda r: "/live-sessions/10/me/state" in r.url and r.request.method == "PUT") as info:
+            sp.get_by_role("button", name="Raise hand").click()
+        assert info.value.status == 200 and info.value.json()["data"]["hand_raised"] is True
+        expect(sp.locator(".live-self-status")).to_contain_text("Hand raised")
+
+        # Host sees all three states in the People tab through polling (no reload).
+        tp.locator(".live-tab").nth(2).click(); tp.wait_for_timeout(600)
+        elena_row = tp.locator(".live-participant-row").filter(has_text="Elena Petrova")
+        expect(elena_row).to_contain_text("Hand raised", timeout=9000)
+        expect(elena_row).to_contain_text("Muted")
+        expect(elena_row).to_contain_text("Camera off")
+        expect(tp.locator(".live-participants-head")).to_contain_text("hand raised")
+
+        # Host mutes all students.
+        tp.locator(".live-participants-head").get_by_role("button", name="Mute all").click(); tp.wait_for_timeout(500)
+        with tp.expect_response(lambda r: r.url.endswith("/live-sessions/10/mute-all") and r.request.method == "POST") as info:
+            tp.locator(".ant-modal-confirm").get_by_role("button", name="Mute all students").click()
+        assert info.value.status == 200 and info.value.json()["data"]["muted_count"] >= 8
+        expect(tp.locator(".live-participant-row").filter(has_text="Arjun Patel")).to_contain_text("Muted", timeout=6000)
+
+        # Host unmutes Elena individually; the student's controls recover through polling.
+        unmute = tp.locator(".live-participant-row").filter(has_text="Elena Petrova").get_by_role("button", name="Unmute Elena Petrova")
+        expect(unmute).to_be_visible(timeout=6000)
+        with tp.expect_response(lambda r: "/participants/" in r.url and r.url.endswith("/state") and r.request.method == "PUT") as info:
+            unmute.click()
+        assert info.value.status == 200 and info.value.json()["data"]["is_muted"] is False
+        expect(tp.locator(".live-participant-row").filter(has_text="Elena Petrova")).not_to_contain_text("Muted", timeout=5000)
+        expect(sp.locator(".live-self-status")).to_contain_text("Mic on", timeout=7000)
+        expect(sp.get_by_role("button", name="Unmute microphone")).to_have_count(0)
+        return "Mic/camera/hand toggles persisted on the server (PUT 200 x3), host saw the badges via 3s polling, Mute all muted the class, and per-student unmute restored Elena's mic."
+    finally:
+        student_ctx.close(); teacher_ctx.close()
+
+
+def case_global_search(browser):
+    # ---- Student: grouped results, no staff-only groups, enforces enrollment scope.
+    ctx = new_context(browser)
+    page = ctx.new_page()
+    try:
+        ui_login(page, "student")
+        search_input = page.locator(".global-search input")
+        search_input.click(); search_input.fill("Agile")
+        expect(page.locator(".global-search-panel")).to_be_visible(timeout=5000)
+        expect(page.locator(".global-search-panel .search-result-item").first).to_be_visible(timeout=8000)
+        page.wait_for_timeout(300)
+        groups = page.locator(".global-search-panel .search-result-group-title")
+        labels = [groups.nth(i).inner_text().split("\n")[0].strip().upper() for i in range(groups.count())]
+        assert set(labels) == {"COURSES", "EXAMS", "LIVE SESSIONS"}, labels
+        assert page.locator(".global-search-panel").inner_text().find("Question bank") == -1
+        assert page.locator(".global-search-panel").inner_text().find("Users") == -1
+        live_result = page.locator(".global-search-panel .search-result-item").filter(has_text="Live Workshop: Agile Requirements")
+        expect(live_result).to_be_visible()
+        live_result.click()
+        page.wait_for_url("**/app/live/10/room", timeout=10000)
+        page.wait_for_timeout(600)
+
+        # A topic from a course Elena is not enrolled in only matches the public catalog entry.
+        page.goto(f"{BASE}/app/dashboard", wait_until="networkidle"); page.wait_for_timeout(900)
+        search_input = page.locator(".global-search input")
+        search_input.fill("Database")
+        expect(page.locator(".global-search-panel .search-result-item").filter(has_text="Database Systems").first).to_be_visible(timeout=8000)
+        page.wait_for_timeout(300)
+        group_titles = page.locator(".global-search-panel .search-result-group-title")
+        assert group_titles.count() == 1, page.locator(".global-search-panel").inner_text()
+        expect(group_titles.first).to_contain_text("Courses")
+        expect(page.locator(".global-search-panel")).to_contain_text("Database Systems")
+    finally:
+        ctx.close()
+
+    # ---- Teacher: adds own question-bank matches.
+    ctx = new_context(browser)
+    page = ctx.new_page()
+    try:
+        ui_login(page, "teacher")
+        search_input = page.locator(".global-search input")
+        search_input.click(); search_input.fill("agile")
+        expect(page.locator(".global-search-panel .search-result-item").filter(has_text="working software in short")).to_be_visible(timeout=8000)
+        panel_text = page.locator(".global-search-panel").inner_text().upper()
+        assert "QUESTION BANK" in panel_text and "USERS" not in panel_text, panel_text[:240]
+    finally:
+        ctx.close()
+
+    # ---- Admin: adds user directory and navigates to the admin page on click.
+    ctx = new_context(browser)
+    page = ctx.new_page()
+    try:
+        ui_login(page, "admin")
+        search_input = page.locator(".global-search input")
+        search_input.click(); search_input.fill("Rachel")
+        user_result = page.locator(".global-search-panel .search-result-item").filter(has_text="Rachel Green")
+        expect(user_result).to_be_visible(timeout=8000)
+        panel_text = page.locator(".global-search-panel").inner_text().upper()
+        assert "USERS" in panel_text, panel_text[:240]
+        user_result.click()
+        page.wait_for_url("**/app/admin/users", timeout=10000)
+        return "Role-aware search verified: student saw Courses/Exams/Live only and enrollment scope; teacher saw own Question bank hits; admin found and opened Rachel Green's user directory."
     finally:
         ctx.close()
 
@@ -472,8 +700,9 @@ def case_admin_csv(browser):
         content = target.read_text(encoding="utf-8-sig")
         assert "Course Code" in content and "CS201" in content and "Average Percentage" in content
         lines = content.strip().splitlines()
-        assert len(lines) == 9  # header + 8 courses
-        return f"Downloaded '{download.suggested_filename}' ({len(lines)} rows); CSV contains course headers, CS201 and average/pass-rate columns."
+        assert len(lines) == 14  # header + 13 courses
+        assert "SWE301" in content and "CYB220" in content
+        return f"Downloaded '{download.suggested_filename}' ({len(lines)} rows); CSV contains course headers, CS201 and the five new courses."
     finally:
         ctx.close()
 
@@ -520,9 +749,9 @@ def case_swagger(browser):
     try:
         page.goto("http://127.0.0.1:5050/api/docs/", wait_until="networkidle")
         page.wait_for_timeout(2200)
-        assert page.locator(".opblock").count() == 70, page.locator(".opblock").count()
+        assert page.locator(".opblock").count() == 79, page.locator(".opblock").count()
         expect(page.locator(".info .title")).to_contain_text("StarClass Learning Platform API")
-        return "Swagger UI loaded locally with 70 documented operations from the OpenAPI 3.0.3 contract."
+        return "Swagger UI loaded locally with 79 documented operations from the OpenAPI 3.0.3 contract."
     finally:
         ctx.close()
 
@@ -537,18 +766,22 @@ with sync_playwright() as p:
     record("E2E-03", "Enroll in a course and leave it", lambda _: case_enroll_and_leave(browser), page)
     record("E2E-04", "Course detail tabs load chapters, announcements, exams, live, discussions", lambda _: case_course_tabs(browser), page)
     record("E2E-05", "Create discussion, reply and delete discussion", lambda _: case_discussion(browser), page)
-    record("E2E-06", "Take a timed exam and submit all answers", lambda _: case_take_exam(browser), page)
+    record("E2E-06", "Take a timed exam and submit; results are withheld by default", lambda _: case_take_exam(browser), page)
     record("E2E-07", "Teacher creates and deletes a question in the bank", lambda _: case_question_crud(browser), page)
     record("E2E-08", "Teacher creates a course, adds a chapter and deletes the course", lambda _: case_course_crud(browser), page)
     record("E2E-09", "Teacher creates an exam, adds a question, publishes, closes and deletes it", lambda _: case_exam_crud(browser), page)
     record("E2E-10", "Teacher grades a pending attempt in the grading drawer", lambda _: case_grade_attempt(browser), page)
-    record("E2E-11", "Real-time live chat and Q&A across student and host browsers", lambda _: case_live_chat(browser), page)
-    record("E2E-12", "Host starts and ends a scheduled live session", lambda _: case_host_controls(browser), page)
-    record("E2E-13", "Admin creates, blocks and deletes a user", lambda _: case_admin_users(browser), page)
-    record("E2E-14", "Admin exports the course performance CSV report", lambda _: case_admin_csv(browser), page)
-    record("E2E-15", "Notifications filter and profile update persists", lambda _: case_notifications_profile(browser), page)
-    record("E2E-16", "Role guard redirects student to 403 page", lambda _: case_role_guard(browser), page)
-    record("E2E-17", "Swagger UI renders all 70 API operations", lambda _: case_swagger(browser), page)
+    record("E2E-11", "Teacher monitors a live attempt, extends time and force-submits", lambda _: case_monitor_controls(browser), page)
+    record("E2E-12", "Teacher releases results; student's locked page unlocks with the score", lambda _: case_release_results(browser), page)
+    record("E2E-13", "Real-time live chat and Q&A across student and host browsers", lambda _: case_live_chat(browser), page)
+    record("E2E-14", "Host starts and ends a scheduled live session", lambda _: case_host_controls(browser), page)
+    record("E2E-15", "Live mic/camera/hand controls sync and host moderates participants", lambda _: case_live_controls(browser), page)
+    record("E2E-16", "Global header search is role-aware and scoped across roles", lambda _: case_global_search(browser), page)
+    record("E2E-17", "Admin creates, blocks and deletes a user", lambda _: case_admin_users(browser), page)
+    record("E2E-18", "Admin exports the course performance CSV report", lambda _: case_admin_csv(browser), page)
+    record("E2E-19", "Notifications filter and profile update persists", lambda _: case_notifications_profile(browser), page)
+    record("E2E-20", "Role guard redirects student to 403 page", lambda _: case_role_guard(browser), page)
+    record("E2E-21", "Swagger UI renders all 79 API operations", lambda _: case_swagger(browser), page)
 
     shared.close()
     browser.close()

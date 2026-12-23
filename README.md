@@ -1,6 +1,6 @@
 # StarClass — Smart Learning Platform
 
-> A Chaoxing-inspired, full-stack learning platform for **courses, question banks, timed exams and live virtual classrooms** — with dedicated, secure workspaces for **students, teachers and administrators**.
+> A Chaoxing-inspired, full-stack learning platform for **courses, question banks, teacher-controlled timed exams and live virtual classrooms with synchronised mic / camera / hand state** — plus a **role-aware global search**, with dedicated, secure workspaces for **students, teachers and administrators**.
 
 **Software Project Development Training · Topic T-08 (Online Quiz & Self-Assessment) extended into a complete learning platform**
 
@@ -32,9 +32,9 @@
 
 University courses combine four activities that are usually scattered across different tools: course materials, self-assessment, formal examinations and live classes. StarClass brings them together in one role-based web platform modelled on **Chaoxing (超星学习通)**, with an English-language interface designed for an international campus:
 
-- **Students** discover and enroll in courses, study chapters, join discussions, take timed exams, review detailed results and join live classes with real-time chat and Q&A.
-- **Teachers** create courses and chapters, build a reusable question bank, assemble and schedule exams, auto-grade objective questions, manually grade short answers with feedback, and host live sessions.
-- **Administrators** manage all accounts, oversee every course/exam/live session/question, export performance reports and review a complete audit trail.
+- **Students** discover and enroll in courses, study chapters, join discussions, take timed exams with server autosave, review results once released and join live classes with chat, Q&A and real microphone/camera/hand-raise toggles (synchronised with the host).
+- **Teachers** create courses and chapters, build a reusable question bank, assemble and schedule exams, watch live attempt progress, extend deadlines, force-submit from autosaved answers, manually grade short answers with feedback, release or withhold results, and host live sessions with participant moderation and Mute all.
+- **Administrators** manage all accounts, oversee every course/exam/live session/question, moderate live rooms, release results, search across all content and the user directory, export performance reports and review a complete audit trail.
 
 The project follows the complete software engineering lifecycle required by the course: requirements (D-1), design (D-2), development (D-5), testing (D-3) and presentation (D-4).
 
@@ -45,10 +45,11 @@ The project follows the complete software engineering lifecycle required by the 
 ### Core modules (full CRUD)
 | Module | Capabilities |
 |---|---|
-| **Courses & learning content** | Course catalog with search/category filter/pagination; enrollment & leave; chapters with notes + optional resource link; announcements; discussions + replies; role-aware course detail tabs; admin teacher assignment |
-| **Question bank** | Single choice, multiple choice, true/false, short answer; 2–6 dynamic options; difficulty; explanation; answer key; search + filters (course/type/difficulty); usage protection (used questions cannot be deleted or change type) |
-| **Examinations** | Draft → published → closed lifecycle; exam builder (add/reorder/remove questions, set points); schedule window + duration + pass score; shuffle questions; hide/reveal answers; one attempt per student; timed delivery with server-adjusted countdown, auto-save, flagging, navigator, tab-switch tracking and auto-submit; automatic objective grading; manual short-answer grading with atomic validation and feedback; detailed result review with analytics |
-| **Live sessions** | Schedule with unique `SC-XXXXXX` meeting code; waiting room countdown; host start/end controls; dark live stage with presenter card; near real-time chat/Q&A polling (2.2 s messages, 5 s status); host-only official answers; participant list with active chatters; read-only history after the session ends |
+| **Courses & learning content** | **12 published courses + 1 draft across 7 subjects**, including five complete new courses (**SWE301 Software Engineering, DL310 Deep Learning, CS101 Introduction to Computer Science, DB230 Database Systems, CYB220 Cybersecurity Fundamentals**) each with 5 chapters/materials, announcements, discussions, 7 questions, a Midterm and a Final; catalog search/category filter/pagination; enrollment & leave; chapters with notes + optional resource link; announcements; discussions + replies; role-aware course tabs; admin teacher assignment |
+| **Question bank** | 85 seeded questions; single choice, multiple choice, true/false, short answer; 2–6 dynamic options; difficulty; explanation; answer key; search + filters (course/type/difficulty); usage protection (used questions cannot be deleted or change type) |
+| **Examinations (teacher-controlled)** | Draft → published → closed lifecycle; builder (add/reorder/remove questions, set points); schedule window + duration + pass score; shuffle; hide/reveal answers; one attempt per student; timed delivery with server-adjusted countdown, **local + server autosave (debounced upsert into `attempt_answers`)**, flagging, navigator, tab-switch tracking and auto-submit; **teacher live monitor** (6 s auto-refresh, in-progress attempts listed first with `answered/total`, last activity & deadline), **+5 min extend**, **force-submit from autosaved answers**, attempt-state polling (6 s) so students react to extensions/force-submit; automatic objective grading; atomic manual short-answer grading with feedback; **release / withhold results** per exam (new exams default withheld; students see a locked submission-status page until release); detailed result review and analytics |
+| **Live sessions** | Schedule with unique `SC-XXXXXX` meeting code; waiting room countdown; host start/end controls; dark live stage with presenter card; near real-time chat/Q&A polling (2.2 s messages, 3 s session state); host-only official answers; **real microphone / camera / hand-raise toggles persisted in `live_participant_states`**, live self-state chips, People-tab badges (Muted, Camera off, Hand raised) and **host moderation** (mute/unmute, enable/disable camera, **Mute all** students); read-only history after the session ends; screen sharing remains clearly labelled **simulated** |
+| **Global role-aware search** | Header search on every authenticated page (`GET /api/search?q=…`, min 2 chars, 260 ms debounce) returning grouped clickable results — courses, exams, live sessions, question bank (staff only) and users (admin only) — strictly scoped to the caller's role, ownership and enrolment; draft courses never leak to students |
 | **Administration** | User management (create any role, edit, block/unblock, reset password, delete); self-protection & last-admin protection; teacher-with-courses delete guard; reports with charts, top students, CSV export; paginated audit log |
 | **Auth & profile** | Registration (student or teacher), login/logout, JWT (HS256, 24 h), bcrypt hashing, profile editing, avatar colour picker, password change, blocked-account enforcement |
 
@@ -58,46 +59,54 @@ The project follows the complete software engineering lifecycle required by the 
 - **Admin:** users by role donut, enrollments-by-course chart, average-score-by-course chart, pending grading, newest accounts, recent audit activity.
 
 ### Extra / bonus features
+- **Role-aware global search** across courses, exams, live sessions, the question bank and the user directory (scoped by role, debounced, grouped dropdown with click-through navigation).
+- **Five new complete courses** with materials, question banks, Midterm and Final exams, announcements and discussions — plus new teacher **Rachel Green**.
+- **Teacher-controlled assessment** with genuine server autosave, live attempt monitoring, deadline extension, force-submit and per-exam result release/withhold with a locked student view.
+- **Functional live-classroom controls** — microphone, camera and raise-hand persist per participant and sync to every browser within 3 seconds; hosts moderate individuals or mute the whole class. (Screen sharing is the only simulated control.)
 - **Responsive UI** down to mobile widths (390 px screenshots included) and polished at 1280/1440 px.
 - **Near real-time classroom** using cursor-based polling with duplicate-safe merging (verified across two browsers).
 - **Analytics/charts** with Recharts on teacher, admin and reports pages.
-- **CSV export** of course performance from the Reports page.
-- **Self-hosted Swagger UI** at `/api/docs/` (no CDN) + raw OpenAPI 3.0.3 contract + Postman collection (69 requests).
-- **Seed script** with 45 accounts, 8 courses, 50 questions, 10 exams, 9 live sessions and 49 realistic attempts (dates relative to seeding time).
+- **CSV export** of the 13-course performance table from the Reports page.
+- **Self-hosted Swagger UI** at `/api/docs/` (no CDN) + raw OpenAPI 3.0.3 contract (57 paths, 79 operations) + Postman collection (88 requests, 7 folders).
+- **Seed script** with 46 accounts, 13 courses (12 published + 1 draft), 85 questions, 29 exams, 14 live sessions and 49 seeded attempts plus 219 enrollments (dates relative to seeding time).
 
 ---
 
 ## 3. Screenshots
 
-All **50 screenshots** were captured from the running application on a fresh seed (`docs/screenshots/`). A selection:
+All **57 screenshots** were captured from the running application on a fresh seed (`docs/screenshots/`). A selection:
 
 | | |
 |---|---|
 | Landing page (live stats from API) | Login with one-click demo accounts |
 | ![Landing](docs/screenshots/01_landing_hero.png) | ![Login](docs/screenshots/02_login.png) |
-| Student dashboard | Course catalog (search, filters, enroll) |
+| Student dashboard (7 enrolled courses) | Course catalog (12 published courses incl. five new) |
 | ![Student dashboard](docs/screenshots/04_student_dashboard.png) | ![Catalog](docs/screenshots/05_course_catalog.png) |
-| Timed exam delivery (countdown, flag, navigator) | Exam submit summary modal |
-| ![Exam](docs/screenshots/12_exam_taking.png) | ![Submit modal](docs/screenshots/13_exam_submit_modal.png) |
-| Live classroom — student view | Live classroom — host view |
-| ![Live room student](docs/screenshots/15_live_room_student.png) | ![Live room host](docs/screenshots/31_live_room_host.png) |
-| Teacher dashboard | Exam builder (draft with question bank) |
+| Timed exam delivery (countdown, flag, navigator) | Withheld result — locked until teacher release |
+| ![Exam](docs/screenshots/12_exam_taking.png) | ![Withheld result](docs/screenshots/50_result_withheld.png) |
+| Live classroom — student controls (mute / camera / hand) | Host People tab — badges, moderation & Mute all |
+| ![Live controls](docs/screenshots/15d_live_room_controls.png) | ![Host moderation](docs/screenshots/31b_live_room_host_people.png) |
+| Teacher dashboard | Exam builder (draft with release/withhold control) |
 | ![Teacher dashboard](docs/screenshots/20_teacher_dashboard.png) | ![Exam builder](docs/screenshots/27_exam_builder.png) |
-| Attempts & analytics | Grading drawer with points & feedback |
-| ![Attempts](docs/screenshots/28_exam_attempts.png) | ![Grading](docs/screenshots/29_grade_drawer.png) |
-| Admin dashboard | Reports, top students & CSV export |
+| Attempts monitor — live row, +5 min & Force submit | Grading drawer with points & feedback |
+| ![Attempts](docs/screenshots/28b_exam_attempts_monitor.png) | ![Grading](docs/screenshots/29_grade_drawer.png) |
+| Global search — student (role-scoped groups) | Global search — admin (adds user directory) |
+| ![Search student](docs/screenshots/48_global_search_student.png) | ![Search admin](docs/screenshots/49b_global_search_admin.png) |
+| Admin dashboard (46 users, 13 courses, 29 exams) | Reports, top students & CSV export |
 | ![Admin dashboard](docs/screenshots/40_admin_dashboard.png) | ![Reports](docs/screenshots/43_admin_reports.png) |
-| Swagger UI — 70 operations | Mobile landing |
+| Swagger UI — 79 operations | Mobile landing |
 | ![Swagger](docs/screenshots/45_swagger_docs.png) | ![Mobile](docs/screenshots/46_mobile_landing.png) |
+
+**New in release 1.1:** `50_result_withheld.png`, `28b_exam_attempts_monitor.png`, `15d_live_room_controls.png`, `31b_live_room_host_people.png`, `48_global_search_student.png`, `49_global_search_teacher.png`, `49b_global_search_admin.png`.
 
 Full gallery index (all files in `docs/screenshots/`):
 
 | Area | Files |
 |---|---|
 | Public & auth | `01_landing_hero.png`, `01b_landing_full.png`, `02_login.png`, `03_register.png` |
-| Student | `04_student_dashboard.png`, `04b_student_dashboard_full.png`, `05_course_catalog.png`, `06_course_detail.png`, `06b_course_detail_exams.png`, `07_my_courses.png`, `08_exam_center.png`, `09_my_results.png`, `10_result_graded.png`, `10b_result_graded_full.png`, `11_result_pending.png`, `12_exam_taking.png`, `13_exam_submit_modal.png`, `14_live_sessions.png`, `15_live_room_student.png`, `15b_live_room_qa.png`, `15c_live_room_people.png`, `16_notifications_student.png`, `17_profile.png`, `18_forbidden_403.png`, `19_not_found_404.png` |
-| Teacher | `20_teacher_dashboard.png`, `20b_teacher_dashboard_full.png`, `21_teacher_courses.png`, `22_course_modal.png`, `23_manage_course.png`, `23b_manage_course_announcements.png`, `24_question_bank.png`, `25_question_drawer.png`, `26_teacher_exams.png`, `27_exam_builder.png`, `28_exam_attempts.png`, `29_grade_drawer.png`, `30_manage_live.png`, `31_live_room_host.png`, `32_live_room_waiting_host.png` |
-| Admin | `40_admin_dashboard.png`, `40b_admin_dashboard_full.png`, `41_admin_users.png`, `42_admin_user_modal.png`, `43_admin_reports.png`, `43b_admin_reports_full.png`, `44_admin_courses.png` |
+| Student | `04_student_dashboard.png`, `04b_student_dashboard_full.png`, `05_course_catalog.png`, `06_course_detail.png`, `06b_course_detail_exams.png`, `07_my_courses.png`, `08_exam_center.png`, `09_my_results.png`, `10_result_graded.png`, `10b_result_graded_full.png`, `11_result_pending.png`, `12_exam_taking.png`, `13_exam_submit_modal.png`, `14_live_sessions.png`, `15_live_room_student.png`, `15b_live_room_qa.png`, `15c_live_room_people.png`, `15d_live_room_controls.png`, `16_notifications_student.png`, `17_profile.png`, `18_forbidden_403.png`, `19_not_found_404.png`, `48_global_search_student.png`, `50_result_withheld.png` |
+| Teacher | `20_teacher_dashboard.png`, `20b_teacher_dashboard_full.png`, `21_teacher_courses.png`, `22_course_modal.png`, `23_manage_course.png`, `23b_manage_course_announcements.png`, `24_question_bank.png`, `25_question_drawer.png`, `26_teacher_exams.png`, `27_exam_builder.png`, `28_exam_attempts.png`, `28b_exam_attempts_monitor.png`, `29_grade_drawer.png`, `30_manage_live.png`, `31_live_room_host.png`, `31b_live_room_host_people.png`, `32_live_room_waiting_host.png`, `49_global_search_teacher.png` |
+| Admin | `40_admin_dashboard.png`, `40b_admin_dashboard_full.png`, `41_admin_users.png`, `42_admin_user_modal.png`, `43_admin_reports.png`, `43b_admin_reports_full.png`, `44_admin_courses.png`, `49b_global_search_admin.png` |
 | Docs & mobile | `45_swagger_docs.png`, `46_mobile_landing.png`, `47_mobile_dashboard.png` |
 
 ---
@@ -108,8 +117,8 @@ Full gallery index (all files in `docs/screenshots/`):
 |---|---|
 | **Frontend** | React 18.3, Vite 5.4, React Router 6.28, Ant Design 5.22 + icons, Axios 1.7, Recharts 2.15, dayjs 1.11 (self-contained bundle, no CDN) |
 | **Backend** | Python 3.11, Flask 3.1.3, Flask-CORS 6.0.5, Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.1, bcrypt 5.1, PyJWT 2.15, Flasgger 0.9.7.1 (self-hosted Swagger UI), python-dotenv |
-| **Database** | SQLite (default; foreign keys enforced with `PRAGMA foreign_keys=ON`) + MySQL 8 / InnoDB reference DDL |
-| **Testing** | pytest 9.0 (57 tests: 16 unit + 41 API/integration), Playwright 1.65 with system Chrome (17 E2E flows), Swagger/Postman |
+| **Database** | SQLite (default; foreign keys enforced with `PRAGMA foreign_keys=ON`) + MySQL 8 / InnoDB reference DDL — **17 tables** (incl. `live_participant_states`; `exams.results_released`) |
+| **Testing** | pytest 9.0 (**69 tests**: 16 unit + 53 API/integration), Playwright 1.65 with system Chrome (**21 E2E flows**), Swagger/Postman |
 | **Tools** | Git, npm, pip, OpenAPI 3.0.3, Postman collection, PowerShell/Batch scripts |
 
 ---
@@ -128,17 +137,17 @@ starclass/
 │   ├── starclass/
 │   │   ├── __init__.py             # app factory, CORS, FK pragma, blueprints, error handlers
 │   │   ├── config.py               # environment-driven config
-│   │   ├── models.py               # 16 SQLAlchemy models (3NF)
+│   │   ├── models.py               # 17 SQLAlchemy models (3NF; incl. Exam.results_released & LiveParticipantState)
 │   │   ├── security.py             # bcrypt + JWT + login_required(*roles)
 │   │   ├── grading.py              # pure answer normalisation & objective grading
 │   │   ├── serializers.py          # role-aware JSON serializers
 │   │   ├── errors.py / responses.py / utils.py
-│   │   ├── docs.py / openapi.yaml  # Swagger UI + OpenAPI 3.0.3 (48 paths, 70 operations)
-│   │   ├── seed.py                 # rich demo data (dates relative to now)
-│   │   ├── controllers/            # auth, courses, questions, exams, live, admin, public
-│   │   ├── services/               # business logic, ownership, workflows
+│   │   ├── docs.py / openapi.yaml  # Swagger UI + OpenAPI 3.0.3 (57 paths, 79 operations)
+│   │   ├── seed.py                 # rich demo data: 46 users, 13 courses (5 new), 85 questions, 29 exams, 14 live sessions
+│   │   ├── controllers/            # auth, courses, questions, exams, live, admin, public (incl. /api/search & new controls)
+│   │   ├── services/               # auth, course, question, exam (autosave/monitor/release), live (state+moderation), search, dashboard, admin, public
 │   │   └── repositories/           # SQLAlchemy data access + pagination
-│   └── tests/                      # 8 pytest files, 57 tests
+│   └── tests/                      # 10 pytest files, 69 tests (16 unit + 53 API/integration)
 ├── frontend/
 │   ├── package.json / package-lock.json / vite.config.js / index.html
 │   ├── .env.example
@@ -147,23 +156,23 @@ starclass/
 │       ├── main.jsx / App.jsx
 │       ├── api/client.js           # Axios instance + JWT & 401 interceptors
 │       ├── context/AuthContext.jsx
-│       ├── components/             # AppLayout, AuthShell, QuestionAnswerInput, etc.
+│       ├── components/             # AppLayout, GlobalSearch, AuthShell, QuestionAnswerInput, etc.
 │       ├── pages/                  # 24 page modules (landing, auth, dashboards, courses, exams, live, admin…)
 │       ├── utils/                  # format helpers, AntD feedback bridge
 │       └── styles/                 # base, landing, shell, academics, exam, live CSS
 ├── database/
-│   ├── schema.sql                  # SQLite DDL for all 16 tables + indexes
-│   └── schema_mysql.sql            # MySQL 8 / InnoDB reference DDL
+│   ├── schema.sql                  # SQLite DDL for all 17 tables + indexes (exams.results_released, live_participant_states)
+│   └── schema_mysql.sql            # MySQL 8 / InnoDB reference DDL (17 tables)
 ├── docs/
 │   ├── D-1_SRS.md                  # Software Requirements Specification
 │   ├── D-2_System_Design.md        # Architecture, ER, data dictionary, API table, wireframes
-│   ├── D-3_Test_Report.md          # Test plan, 26 functional cases, results, bug log
+│   ├── D-3_Test_Report.md          # Test plan, 32 functional cases, 69 pytest + 21 E2E results, 12-bug log
 │   ├── D-4_Presentation.md         # Slide outline + 10-minute live demo script
-│   ├── D-4_Presentation.pptx       # 17 slides (16:9) with speaker notes
-│   ├── VIVA_QA.md                  # 40 defense questions & answers
-│   ├── pdf/                        # PDF builds of D-1, D-2, D-3
-│   ├── diagrams/                   # architecture, use-case, ER, user-flow, wireframes (SVG + PNG)
-│   ├── screenshots/                # 50 PNG screenshots from the running app
+│   ├── D-4_Presentation.pptx       # 19 slides (16:9) with speaker notes
+│   ├── VIVA_QA.md                  # 44 defense questions & answers
+│   ├── pdf/                        # PDF builds of D-1, D-2, D-3, Viva guide
+│   ├── diagrams/                   # architecture, use-case, 17-table ER, user-flow, wireframes (SVG + PNG)
+│   ├── screenshots/                # 57 PNG screenshots from the running app
 │   ├── api/                        # Postman collection + environment
 │   └── test-evidence/              # pytest_results.txt, e2e_results.json/.txt, CSV export
 ├── scripts/
@@ -232,18 +241,20 @@ All accounts are created by the seed script. The login page has **one-click demo
 | Role | Email | Password | Notes |
 |---|---|---|---|
 | **Administrator** | `admin@starclass.edu` | `Admin@12345` | Amelia Carter — full admin console |
-| **Teacher** | `teacher@starclass.edu` | `Teacher@123` | Daniel Chen — CS201, CS305, CS499 (draft) |
-| Teacher (other) | `mei.lin@starclass.edu` | `Teacher@123` | Mei Lin — DS210, AI220 |
+| **Teacher** | `teacher@starclass.edu` | `Teacher@123` | Daniel Chen — CS201, CS305, CS499 (draft), **SWE301 Software Engineering**, **DB230 Database Systems** |
+| Teacher (other) | `mei.lin@starclass.edu` | `Teacher@123` | Mei Lin — DS210, AI220, **DL310 Deep Learning** |
 | Teacher (other) | `james.wilson@starclass.edu` | `Teacher@123` | James Wilson — MA110 |
 | Teacher (other) | `sophia.bennett@starclass.edu` | `Teacher@123` | Sophia Bennett — LANG101, BUS150 |
-| **Student** | `student@starclass.edu` | `Student@123` | Elena Petrova (`SC2026001`) — enrolled in CS201, DS210, MA110, LANG101; has graded and pending results plus open exams |
+| Teacher (new in 1.1) | `rachel.green@starclass.edu` | `Teacher@123` | Rachel Green — **CS101 Introduction to Computer Science**, **CYB220 Cybersecurity Fundamentals** |
+| **Student** | `student@starclass.edu` | `Student@123` | Elena Petrova (`SC2026001`) — enrolled in 7 courses (CS201, DS210, MA110, LANG101, SWE301, DL310, CS101); has graded/pending results plus open exams |
 | Student (other) | `liam.zhang@student.starclass.edu` | `Student@123` | Liam Zhang (`SC2026002`) |
 | Student (other) | `arjun.patel@student.starclass.edu` | `Student@123` | Arjun Patel (`SC2026006`) |
+| Student (other) | `sofia.garcia@student.starclass.edu` | `Student@123` | Sofia Garcia (`SC2026005`) — has a seeded **graded attempt on the withheld CS201 Midterm** (locked result demo) |
 | … | 40 students total (`SC2026001`–`SC2026040`) | `Student@123` | Demo roster for dashboards and rosters |
 
-> For the hidden-answer-key scenario, `omar.hassan@student.starclass.edu / Student@123` is enrolled in BUS150 with no attempt yet, and `sophia.bennett@starclass.edu / Teacher@123` teaches it.
+> For the hidden-answer-key scenario, `omar.hassan@student.starclass.edu / Student@123` is enrolled in BUS150 with no attempt yet, and `sophia.bennett@starclass.edu / Teacher@123` teaches it. No seeded in-progress attempt is required: start CS201 Midterm as any student without a seeded attempt (e.g. `chloe.martin@student.starclass.edu`) to see live monitoring, or start it in the UI as Elena.
 
-**Seed data at a glance:** 45 users (40 students, 4 teachers, 1 admin), 8 courses (7 published + 1 draft), 50 questions, 10 exams, 49 seeded attempts (graded/pending), 9 live sessions (2 live now, 5 scheduled, 2 ended), 133 enrollments, 13 announcements, 12 discussions with replies, audit logs.
+**Seed data at a glance:** 46 users (40 students, 5 teachers, 1 admin), 13 courses (12 published + 1 draft CS499; five new complete courses), 85 questions (7 per new course; Daniel owns 31, Mei 21, Rachel 14), 29 exams (28 published/closed + 1 draft SWE301 project defence; every published course has a Midterm and a Final), 49 seeded attempts (graded/pending; CS201 Midterm results withheld so students see locked status), 14 live sessions (3 live now, 10 scheduled, 1 ended), 219 enrollments, 56 chapters, 23 announcements, 18 discussions with replies, audit logs.
 
 ---
 
@@ -266,7 +277,7 @@ Copy `backend/.env.example` → `backend/.env` and `frontend/.env.example` → `
 
 ## 9. Database & seed data
 
-- **Schema:** 16 tables in 3NF; see `database/schema.sql` (SQLite) and `database/schema_mysql.sql` (MySQL 8 / InnoDB). Detailed data dictionary in `docs/D-2_System_Design.md`.
+- **Schema:** **17 tables** in 3NF; see `database/schema.sql` (SQLite) and `database/schema_mysql.sql` (MySQL 8 / InnoDB). Release 1.1 adds `live_participant_states` (per-session mic/camera/hand flags) and `exams.results_released`. Detailed data dictionary in `docs/D-2_System_Design.md`.
 - **Foreign keys:** enabled per SQLite connection via SQLAlchemy `connect` event listener (`PRAGMA foreign_keys=ON`). `ON DELETE` actions: CASCADE for owned content, RESTRICT for teacher-owned content, SET NULL for audit/grader references.
 - **Seed / reset:**
   ```bash
@@ -286,9 +297,9 @@ Copy `backend/.env.example` → `backend/.env` and `frontend/.env.example` → `
 
 ## 10. API documentation
 
-- **Interactive Swagger UI:** `http://127.0.0.1:5050/api/docs/` — self-hosted Flasgger assets, **48 paths / 70 operations**, grouped by Public, Auth, Courses, Questions, Exams, Live Sessions, Admin and Dashboard.
+- **Interactive Swagger UI:** `http://127.0.0.1:5050/api/docs/` — self-hosted Flasgger assets, **57 paths / 79 operations**, grouped by Public, Auth, Courses, Questions, Exams (incl. autosave, attempt-state, release-results, extend, force-submit), Live Sessions (incl. me/state, participant moderation, mute-all), Admin and Dashboard.
 - **OpenAPI contract:** `backend/starclass/openapi.yaml` (OpenAPI 3.0.3), also served at `/api/openapi.yaml` and `/api/openapi.json`.
-- **Postman collection:** `docs/api/StarClass.postman_collection.json` (7 folders, **69 requests** with test assertions) + `StarClass.postman_environment.json`. Run the three "Login" requests first; they save tokens into collection variables automatically.
+- **Postman collection:** `docs/api/StarClass.postman_collection.json` (7 folders, **88 requests** with test assertions) + `StarClass.postman_environment.json`. Run the five "Login" requests first; they save tokens into collection variables automatically. The flow covers student autosave/submit/locked result, teacher extend/release, a second student force-submit, live state sync + Mute all, global search for each role, and admin CRUD.
 - **Conventions:**
   - Base URL: `http://127.0.0.1:5050/api`
   - Protected requests: `Authorization: Bearer <JWT>`
@@ -302,6 +313,8 @@ Copy `backend/.env.example` → `backend/.env` and `frontend/.env.example` → `
   curl -X POST http://127.0.0.1:5050/api/auth/login -H "Content-Type: application/json" ^
        -d "{\"email\":\"student@starclass.edu\",\"password\":\"Student@123\"}"
   curl http://127.0.0.1:5050/api/public/overview
+  # after login, try the new global search and role-aware docs:
+  curl "http://127.0.0.1:5050/api/search?q=Agile" -H "Authorization: Bearer <student-jwt>"
   ```
 
 ---
@@ -311,9 +324,9 @@ Copy `backend/.env.example` → `backend/.env` and `frontend/.env.example` → `
 ### Run the automated suite
 ```bash
 cd backend
-python -m pytest -o addopts="" -v        # 57 tests: 16 unit + 41 API/integration
+python -m pytest -o addopts="" -v        # 69 tests: 16 unit + 53 API/integration
 ```
-Expected (verified 2026-12-23): **57 passed** in ~19 s. Raw evidence: `docs/test-evidence/pytest_results.txt`.
+Expected (verified 2026-12-23): **69 passed** in ~33 s. Raw evidence: `docs/test-evidence/pytest_results.txt`.
 
 ```bash
 # Frontend production build
@@ -324,18 +337,20 @@ npm run build
 cd backend && python -m starclass.seed --reset
 python run.py        # terminal 1
 cd frontend && npm run preview   # terminal 2
-cd .. && python scripts/e2e_evidence.py   # 17 Playwright flows
+cd .. && python scripts/e2e_evidence.py   # 21 Playwright flows
 ```
-Expected: **17/17 passed**. Evidence: `docs/test-evidence/e2e_results.json` and `.txt`.
+Expected: **21/21 passed**. Evidence: `docs/test-evidence/e2e_results.json` and `.txt`.
 
 | Test suite | Count | Result | Evidence |
 |---|---|---|---|
 | Unit tests (`test_unit_grading.py`, `test_unit_security.py`) | 16 | 16/16 Pass | `docs/test-evidence/pytest_results.txt` |
-| API/integration tests (`test_api_*.py`) | 41 | 41/41 Pass | `docs/test-evidence/pytest_results.txt` |
-| Playwright E2E UI flows (`scripts/e2e_evidence.py`) | 17 | 17/17 Pass | `docs/test-evidence/e2e_results.json` |
-| Functional cases (D-3) | 26 | 26/26 Pass | `docs/D-3_Test_Report.md` |
-| Bugs found & fixed | 10 | 10/10 Fixed & Verified | D-3 §5 bug log |
-| **Automated checks total** | **74** | **74/74 Pass** | **D-3 Test Report** |
+| API/integration tests (`test_api_*.py`, 8 files) | 53 | 53/53 Pass | `docs/test-evidence/pytest_results.txt` |
+| Playwright E2E UI flows (`scripts/e2e_evidence.py`) | 21 | 21/21 Pass | `docs/test-evidence/e2e_results.json` |
+| Functional cases (D-3) | 32 | 32/32 Pass | `docs/D-3_Test_Report.md` |
+| Bugs found & fixed | 12 | 12/12 Fixed & Verified | D-3 §5 bug log |
+| **Automated checks total (pytest + Playwright)** | **90** | **90/90 Pass** | **D-3 Test Report** |
+
+> The 53 API/integration tests are **new in 1.1** beyond the original 41: 2 exam-control tests (autosave/resume/extend/force-submit and withheld→released results), 1 live state & moderation test, and 9 global-search/new-course tests (including a 5-case parametrised new-course completeness check).
 
 ---
 
@@ -343,36 +358,40 @@ Expected: **17/17 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 
 | Deliverable | File(s) | Notes |
 |---|---|---|
-| **D-1 SRS** | [`docs/D-1_SRS.md`](docs/D-1_SRS.md) · [`docs/pdf/D-1_SRS.pdf`](docs/pdf/D-1_SRS.pdf) | Overview, roles, permission matrix, 73 numbered functional + 21 non-functional requirements, use case diagram + 6 detailed use cases, data dictionary summary, traceability, glossary |
-| **D-2 Design & Development Report** | [`docs/D-2_System_Design.md`](docs/D-2_System_Design.md) · [`docs/pdf/D-2_System_Design.pdf`](docs/pdf/D-2_System_Design.pdf) | Three-tier architecture, tech stack, ER diagram, 3NF justification, full data dictionary, generated API contract table (70 ops), security design, frontend architecture, 6 wireframes, user flow |
-| **D-3 Test Report** | [`docs/D-3_Test_Report.md`](docs/D-3_Test_Report.md) · [`docs/pdf/D-3_Test_Report.pdf`](docs/pdf/D-3_Test_Report.pdf) | Test plan, 26 functional cases with six fields, 57 pytest results, 17 E2E results, 10-bug log with severity/fix, regression & freeze checklist |
-| **D-4 Presentation** | [`docs/D-4_Presentation.pptx`](docs/D-4_Presentation.pptx) · [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) | 17 slides (16:9) with speaker notes + 10-minute live demo script, contingency notes, contribution summary |
+| **D-1 SRS** | [`docs/D-1_SRS.md`](docs/D-1_SRS.md) · [`docs/pdf/D-1_SRS.pdf`](docs/pdf/D-1_SRS.pdf) | Overview, roles, permission matrix, 81 numbered functional + 24 non-functional requirements (v1.1 adds FR-EXM-22…26, FR-LIVE-06…11, FR-SYS-06), use case diagram + 7 detailed use cases, data dictionary summary incl. `live_participant_states`, traceability, glossary |
+| **D-2 Design & Development Report** | [`docs/D-2_System_Design.md`](docs/D-2_System_Design.md) · [`docs/pdf/D-2_System_Design.pdf`](docs/pdf/D-2_System_Design.pdf) | Three-tier architecture, tech stack, 17-table ER diagram, 3NF justification, full data dictionary, generated API contract table (57 paths / 79 ops), new request examples (autosave, release, live state, search), security design, frontend architecture, 6 wireframes, user flow |
+| **D-3 Test Report** | [`docs/D-3_Test_Report.md`](docs/D-3_Test_Report.md) · [`docs/pdf/D-3_Test_Report.pdf`](docs/pdf/D-3_Test_Report.pdf) | Test plan, 32 functional cases with six fields, 69 pytest results, 21 E2E results, 12-bug log with severity/fix, regression & freeze checklist (tag `v1.1-test`) |
+| **D-4 Presentation** | [`docs/D-4_Presentation.pptx`](docs/D-4_Presentation.pptx) · [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) | 19 slides (16:9) with speaker notes incl. new teacher-controls and five-courses/search slides + 10-minute live demo script, contingency notes, contribution summary |
 | **D-5 Source & README** | this `README.md`, `backend/`, `frontend/`, `database/schema.sql` | Setup, accounts, features, API, tests, evidence |
-| **Extras** | [`docs/VIVA_QA.md`](docs/VIVA_QA.md) · [`docs/api/`](docs/api) · [`docs/diagrams/`](docs/diagrams) · [`docs/screenshots/`](docs/screenshots) · [`docs/test-evidence/`](docs/test-evidence) | 40 viva Q&As, Postman collection, architecture/ER/use-case/user-flow/wireframe diagrams (SVG+PNG), 50 screenshots, logs, exported CSV |
+| **Extras** | [`docs/VIVA_QA.md`](docs/VIVA_QA.md) · [`docs/api/`](docs/api) · [`docs/diagrams/`](docs/diagrams) · [`docs/screenshots/`](docs/screenshots) · [`docs/test-evidence/`](docs/test-evidence) | 44 viva Q&As, Postman collection (88 requests), architecture/ER/use-case/user-flow/wireframe diagrams (SVG+PNG), 57 screenshots, logs, exported CSV |
 
 ### Diagrams
 | Diagram | SVG | PNG |
 |---|---|---|
-| Three-tier architecture | `docs/diagrams/architecture.svg` | `architecture.png` |
-| Use case diagram (3 actors, 16 goals, include/extend) | `docs/diagrams/use-case.svg` | `use-case.png` |
-| ER diagram (16 tables, 3NF) | `docs/diagrams/er-diagram.svg` | `er-diagram.png` |
+| Three-tier architecture (incl. search, autosave/monitor/release, live state) | `docs/diagrams/architecture.svg` | `architecture.png` |
+| Use case diagram (3 actors, 16 goals, include/extend, release 1.1 semantics) | `docs/diagrams/use-case.svg` | `use-case.png` |
+| ER diagram (17 tables, 3NF, incl. `live_participant_states`) | `docs/diagrams/er-diagram.svg` | `er-diagram.png` |
 | User flow across workspaces | `docs/diagrams/user-flow.svg` | `user-flow.png` |
 | UI wireframes (6 key screens) | `docs/diagrams/wireframes.svg` | `wireframes.png` |
 
 ### Evidence quick links
-- `docs/test-evidence/pytest_results.txt` — 57 passed
-- `docs/test-evidence/e2e_results.json` / `.txt` — 17/17 E2E
-- `docs/test-evidence/course_report_export.csv` — CSV download evidence
-- `docs/screenshots/45_swagger_docs.png` — Swagger UI with 70 operations
+- `docs/test-evidence/pytest_results.txt` — 69 passed
+- `docs/test-evidence/e2e_results.json` / `.txt` — 21/21 E2E
+- `docs/test-evidence/course_report_export.csv` — 14-row CSV download evidence
+- `docs/screenshots/45_swagger_docs.png` — Swagger UI with 79 operations
+- `docs/screenshots/50_result_withheld.png` — locked result page for students
+- `docs/screenshots/28b_exam_attempts_monitor.png` — teacher live monitor controls
+- `docs/screenshots/15d_live_room_controls.png`, `31b_live_room_host_people.png` — live state sync & host moderation
+- `docs/screenshots/48_global_search_student.png`, `49b_global_search_admin.png` — role-aware search
 - `docs/screenshots/18_forbidden_403.png`, `19_not_found_404.png` — error pages
 
 ---
 
 ## 13. Demo script & viva prep
 
-- **10-minute live demo timeline:** see [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) §2 and `D-4_Presentation.pptx` slide 16 + speaker notes. Summary: landing → student (login, dashboard, catalog/enroll, course tabs, exam + submit) → teacher (dashboard, question bank, exam builder, grade pending attempt) → live classroom with student + host in two windows → admin dashboard/users/reports + CSV/audit → Swagger UI → Q&A.
-- **Before the defense:** run `scripts\reset_demo_data.bat`, start both servers (or `scripts\start_all.bat`), log in once with each demo account to warm up the browser, and keep the test evidence folder open in a second window.
-- **Viva preparation:** [`docs/VIVA_QA.md`](docs/VIVA_QA.md) contains 40 questions with model answers covering requirements, architecture, database/3NF, security, exams/grading, live classroom, frontend, testing, demo and contributions. Quiz each other until **both** members can answer any question.
+- **10-minute live demo timeline:** see [`docs/D-4_Presentation.md`](docs/D-4_Presentation.md) §2 and `D-4_Presentation.pptx` slide 18 + speaker notes. Summary: landing → student (login, dashboard, **global search**, catalog/enroll, course tabs, timed exam with autosave → locked withheld result) → teacher (dashboard, question bank, exam builder, **attempts monitor with +5 min & force-submit**, grade pending attempt, **release results**) → student's released result → live classroom with student + host in two windows (**chat/Q&A + mic/camera/hand sync + host Mute all/unmute**) → admin dashboard/users/**search Rachel**/reports/CSV/audit → Swagger UI (79 ops) → Q&A.
+- **Before the defense:** run `scripts\reset_demo_data.bat`, start both servers (or `scripts\start_all.bat`), log in once with each demo account to warm up the browser, and keep the test evidence folder open in a second window. Daniel owns five courses now incl. the new SWE301 & DB230; Rachel Green (`rachel.green@starclass.edu / Teacher@123`) teaches CS101 & CYB220.
+- **Viva preparation:** [`docs/VIVA_QA.md`](docs/VIVA_QA.md) contains **44 questions** with model answers covering requirements, architecture, database/3NF, security, exams/grading, **teacher controls & release gating**, live classroom & state sync, **global search**, the five new courses, frontend, testing, demo and contributions. Quiz each other until **both** members can answer any question.
 - **If the live demo breaks:** stay calm, explain what the feature should do, show the relevant code/test evidence, and restart with `scripts\start_all.bat`. The presentation does not rely on the internet.
 
 ---
@@ -381,11 +400,12 @@ Expected: **17/17 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 
 | Current limitation | Why | Recommended next step |
 |---|---|---|
-| Live audio/video/screen sharing is **simulated**; only chat/Q&A are real | No external WebRTC/media server in the course scope | Integrate WebRTC (e.g., LiveKit/Janus) or an external conferencing SDK, keep chat via WebSocket |
-| Live chat uses polling (2.2 s messages / 5 s status) | Simplicity, works with Flask dev server, no broker | Replace polling with Flask-SocketIO/WebSocket channels |
+| Live **audio streams / screen sharing** are simulated; microphone, camera and hand-raise **state** is real and synchronised | No external WebRTC/media server in the course scope; the DB-backed state layer is complete | Integrate WebRTC (e.g., LiveKit/Janus) for media transport and screen capture, reusing the same participant-state and moderation rules |
+| Live chat uses polling (2.2 s messages / 3 s state sync) | Simplicity, works with Flask dev server, no broker | Replace polling with Flask-SocketIO/WebSocket channels (state-broadcast can push changes immediately) |
 | JWT stored in `localStorage`; logout is stateless | Simple SPA auth for course scope | Short-lived access token + httpOnly refresh cookie + CSRF protection + token denylist |
 | SQLite default database | Zero-config live defense | Switch `DATABASE_URL` to MySQL/PostgreSQL for production; our MySQL DDL is included |
-| Search uses `LIKE` | Small demo dataset | Full-text indexes (SQLite FTS5 / MySQL FULLTEXT) or external search |
+| Search uses `LIKE` | Small demo dataset (85 questions / 13 courses) | Full-text indexes (SQLite FTS5 / MySQL FULLTEXT) or external search |
+| Screen sharing is simulated | No capture/streaming layer | Add WebRTC screen track + permission prompts, audit start/stop |
 | No rate limiting / CAPTCHA | Out of scope | Add Flask-Limiter or reverse-proxy rate limits for login/submit endpoints |
 | No cloud deployment / CI pipeline | Optional bonus not claimed | Add GitHub Actions (pytest + build + Playwright) and deploy on a cloud host with HTTPS |
 
@@ -412,9 +432,10 @@ The code, tests, diagrams, screenshots and documents are complete, but the follo
 4. **Demo data freshness**
    - Before the defense run `scripts\reset_demo_data.bat`. Do **not** include a pre-seeded `starclass.db` in the zip — it will be stale; the app seeds fresh data automatically on first start.
 5. **Re-run verification after any changes**
-   - `python -m pytest -o addopts="" -v` → 57 passed
+   - `python -m pytest -o addopts="" -v` → **69 passed**
    - `npm run build` → success
-   - `python scripts/e2e_evidence.py` → 17/17 passed (fresh seed; requires running servers + Chrome)
+   - `python scripts/e2e_evidence.py` → **21/21 passed** (fresh seed; requires running servers + Chrome)
+   - `python scripts/capture_screenshots.py` → 57 screenshots on a fresh seed; then `python -m starclass.seed --reset` before packaging
 
 ---
 
@@ -428,4 +449,4 @@ The code, tests, diagrams, screenshots and documents are complete, but the follo
 
 ---
 
-*StarClass v1.0 — built for the Software Project Development Training final defense. Good luck!* 🎓
+*StarClass v1.1 — built for the Software Project Development Training final defense. Good luck!* 🎓

@@ -1,9 +1,9 @@
 # D-4 Presentation Slides & Defense Script
-## StarClass — Smart Learning Platform
+## StarClass — Smart Learning Platform (v1.1)
 
 | Field | Value |
 |---|---|
-| **Deliverable** | D-4 — Presentation Slides (17 slides, 16:9) + 10-minute live demo script |
+| **Deliverable** | D-4 — Presentation Slides (19 slides, 16:9) + 10-minute live demo script |
 | **Slide deck file** | [`D-4_Presentation.pptx`](D-4_Presentation.pptx) — includes speaker notes on every slide |
 | **Presentation length** | 10 minutes live demo + 5 minutes Q&A per team (Session 16) |
 | **Team** | StudentID1 — Member A (Backend, DB, Testing) · StudentID2 — Member B (Frontend, UX, Docs) *(placeholders)* |
@@ -17,23 +17,25 @@
 
 | # | Slide title | Key message | Visual / evidence |
 |---|---|---|---|
-| 1 | **StarClass — Smart Learning Platform** (title) | A Chaoxing-inspired full-stack platform for courses, question banks, timed exams and live classrooms. | Brand title slide; team placeholders; live URLs |
+| 1 | **StarClass — Smart Learning Platform** (title) | A Chaoxing-inspired full-stack platform for courses, question banks, teacher-controlled timed exams, synchronised live classrooms and global search. | Brand title slide; team placeholders; live URLs |
 | 2 | **StarClass at a glance** | Problem → Solution → Stack → Evidence; roadmap of the talk. | 4 summary cards + agenda band |
 | 3 | **Learning tools are fragmented** | Students, teachers and admins suffer from scattered tools; Chaoxing is the benchmark; our goal statement. | 3 pain-point cards + benchmark + goal |
-| 4 | **One platform, three focused workspaces** | Student, Teacher and Admin each get dedicated capabilities protected by JWT + RBAC. | 3 role cards with feature checklists |
-| 5 | **A professional, responsive experience** | From landing page to live classroom, the product looks and feels cohesive. | Screenshots: landing, student dashboard, live room |
-| 6 | **Three-tier architecture** | React SPA ⇄ Flask REST API (controllers → services → repositories) ⇄ SQLAlchemy ORM/SQLite; 70 documented operations. | `diagrams/architecture.png` + 4 bullets |
-| 7 | **16 related tables in 3NF** | Normalized schema, enforced FKs, unique composite keys; SQLite + MySQL DDL. | `diagrams/er-diagram.png` + 3 cards |
-| 8 | **Timed online exams** | Server-authoritative countdown, auto-save/resume, integrity tracking, safe payloads. | `12_exam_taking.png` + features |
-| 9 | **From attempt analytics to manual grading** | Auto-grade objectives, analytics on attempts, atomic manual grading with feedback. | `28_exam_attempts.png`, `29_grade_drawer.png` + 5 steps |
-| 10 | **Real-time live classroom** | Waiting room countdown, dark stage, chat/Q&A polling (2.2 s / 5 s), host lifecycle, participants. | `15_live_room_student.png`, `31_live_room_host.png` + 5 chips |
-| 11 | **Teacher workspace** | Course/chapter management, 4-type question bank, exam builder, grading queue. | `20_teacher_dashboard.png`, `27_exam_builder.png` + cards |
-| 12 | **Administrator workspace** | User management with safeguards, oversight of all content, reports + CSV export, audit trail. | `40_admin_dashboard.png`, `43_admin_reports.png` + cards |
-| 13 | **Security & quality** | JWT flow, bcrypt, RBAC + ownership, validation, exam integrity, audit logging, layered code. | 6-step auth flow + 6 security cards |
-| 14 | **Testing evidence** | 57/57 pytest, 17/17 Playwright E2E, 26/26 functional cases, 10 real bugs found and fixed. | 4 metric cards + test areas + selected bug list |
-| 15 | **Challenges we faced and how we solved them** | Live classroom without media servers; exam locking; RBAC complexity; responsive UI; port 5000 & Swagger spec conflicts. | 5 challenge → solution rows |
-| 16 | **10-minute live demo script & team contributions** | Exact demo timeline + placeholder contribution split + deliverables in the zip. | Timeline cards + team boxes |
-| 17 | **Thank you · Q&A** | Invite questions; remind examiners of live app and Swagger URLs and documentation set. | Closing dark slide |
+| 4 | **One platform, three focused workspaces** | Student, Teacher and Admin capabilities protected by JWT + RBAC, including release-controlled results, live moderation and global search. | 3 role cards with feature checklists |
+| 5 | **A professional, responsive experience** | From landing page to live classroom, the product looks and feels cohesive. | Screenshots: landing, student dashboard, live room; new seed counters |
+| 6 | **Three-tier architecture** | React SPA ⇄ Flask REST API (controllers → services → repositories) ⇄ SQLAlchemy ORM/SQLite; 79 documented operations across 57 paths, 17 tables. | `diagrams/architecture.png` + 4 bullets |
+| 7 | **17 related tables in 3NF** | Normalized schema, enforced FKs, unique composite keys; new `live_participant_states` and `exams.results_released`; SQLite + MySQL DDL. | `diagrams/er-diagram.png` + 3 cards |
+| 8 | **Timed online exams** | Server-authoritative countdown, local + server autosave/resume, attempt-state re-sync, integrity tracking, safe payloads, withheld-by-default results. | `12_exam_taking.png` + features |
+| 9 | **From attempt analytics to manual grading** | Autosave → auto-grade objectives → analytics → live controls → atomic manual grading → release results. | `28_exam_attempts.png`, `29_grade_drawer.png` + 5 steps |
+| 10 | **Teacher-controlled exams (new)** | Monitor live attempts (6 s refresh, progress sorted first), extend +5 min, force-submit, release/withhold results with locked student view. | `28b_exam_attempts_monitor.png`, `50_result_withheld.png` + 4 cards |
+| 11 | **Five new courses & global search (new)** | SWE301, DL310, CS101, DB230, CYB220 complete with materials, questions, Midterm & Final; header search returns role-scoped grouped results. | `05_course_catalog.png`, `48_global_search_student.png` + course chips + scope cards |
+| 12 | **Real-time live classroom** | Chat/Q&A polling (2.2 s), synchronised mic/camera/hand state (3 s), host moderation + Mute all, lifecycle; screen share simulated. | `15d_live_room_controls.png`, `31b_live_room_host_people.png` + 5 chips |
+| 13 | **Teacher workspace** | Daniel's 5 courses, 4-type question bank (85 seeded questions), exam builder with release toggle, grading queue, live-attempt controls. | `20_teacher_dashboard.png`, `27_exam_builder.png` + cards |
+| 14 | **Administrator workspace** | 46 accounts, 13 courses, 29 exams / 85 questions, 219 enrolments; safeguards, reports + 14-row CSV export, audit trail including new actions. | `40_admin_dashboard.png`, `43_admin_reports.png` + cards |
+| 15 | **Security & quality** | JWT flow, bcrypt, RBAC + ownership, withheld-result masking, live/teacher-control guards, audit logging, layered code (69 tests). | 6-step auth flow + 6 security cards |
+| 16 | **Testing evidence** | 69/69 pytest, 21/21 Playwright E2E, 32/32 functional cases, 12 real bugs found and fixed. | 4 metric cards + test areas + selected bug list |
+| 17 | **Challenges we faced and how we solved them** | Live state without media servers; teacher controls & monitor ordering (BUG-011); RBAC boundaries (BUG-012); responsive UI; port 5000 & Swagger spec conflicts. | 5 challenge → solution rows |
+| 18 | **10-minute live demo script & team contributions** | Exact demo timeline (incl. release flow, monitor controls, live state sync, search) + placeholder contribution split + deliverables in the zip. | Timeline cards + team boxes |
+| 19 | **Thank you · Q&A** | Invite questions; remind examiners of live app and Swagger URLs and documentation set. | Closing dark slide |
 
 ---
 
@@ -41,28 +43,30 @@
 
 ### Pre-demo checklist (5 minutes before)
 - [ ] Backend running on **5050** (`cd backend && python run.py`) and frontend on **5173** (`cd frontend && npm run preview` or `npm run dev`).
-- [ ] Fresh demo data: `cd backend && python -m starclass.seed --reset` (resets exam/live times relative to now).
-- [ ] Open Chrome windows/tabs: (1) app `http://127.0.0.1:5173`, (2) Swagger `http://127.0.0.1:5050/api/docs/`, (3) optional second incognito window for the live-chat two-browser demo.
-- [ ] Confirm logins: student / teacher / admin (see README default accounts).
+- [ ] Fresh demo data: `cd backend && python -m starclass.seed --reset` (resets exam/live times relative to now; 12 published courses, 85 questions, 29 exams, 14 live sessions incl. 3 live now).
+- [ ] Open Chrome windows/tabs: (1) app `http://127.0.0.1:5173`, (2) Swagger `http://127.0.0.1:5050/api/docs/`, (3) second incognito window for the live-chat / live-state two-browser demo.
+- [ ] Confirm logins: student `student@starclass.edu / Student@123`, teacher `teacher@starclass.edu / Teacher@123`, admin `admin@starclass.edu / Admin@12345`; optional new teacher `rachel.green@starclass.edu / Teacher@123`.
 - [ ] Keep `docs/D-3_Test_Report.md` and `docs/test-evidence/` ready if asked for evidence.
 
 ### Demo timeline (10:00)
 
 | Time | Screen / action | What to say (talking points) |
 |---|---|---|
-| **0:00–1:00** | Landing page `/` | "This is StarClass. The hero statistics and popular courses come from `GET /api/public/overview` — 40 students, 4 teachers, 7 published courses. New visitors can register as student or teacher; admin accounts are created only by admins." Scroll briefly to features/roles. |
-| **1:00–3:00** | Student: `/login?demo=student` → Dashboard → Catalog → Enroll/un-enroll → Course Detail tabs → Discussion | "Login returns a JWT; the dashboard aggregates courses, pending exams, live sessions and results. In the catalog I can search/filter, enroll, and open Course Detail with chapters, announcements, exams, live sessions and discussions. Let me post a quick discussion and reply." (Posting optional if short on time.) |
-| **3:00–4:30** | Student: **Exam Center → Start exam** (CS201 Midterm) | "The exam is one question at a time with a countdown, flagging, navigator and auto-save. The timer is adjusted with server time. Answer a few questions, open the submit modal showing answered/unanswered counts, then **Submit now**. Objective questions are auto-graded instantly; the short answer stays pending review." Show result page briefly. |
-| **4:30–6:00** | Teacher: `/login?demo=teacher` → Dashboard → Question Bank → New question drawer → Exams → Builder | "The teacher dashboard shows courses, students, question bank and grading queue. In the question bank I can create single, multiple, true/false or short-answer questions; here is the dynamic option editor. The exam builder adds questions from the same course, sets points, reorders, then publishes. Once a student starts, the exam locks." (Do not actually create unless time allows; opening the drawer and builder is enough.) |
-| **6:00–7:00** | Teacher: **Exams & Grading → Attempts** for CS201 Midterm → Grade the pending attempt | "This is the grading queue with analytics. I open the pending attempt, review each answer against the key, award points and feedback for the short answer, and save. The API validates the complete grading request atomically and updates the score." Show the drawer and (optionally) save. |
-| **7:00–8:30** | Live classroom: student at `/app/live/1/room`, teacher/host in second window at `/app/live/1/room` | "Both are in the same live room. The student sends a chat message; the host receives it within about two seconds without reloading. In the Q&A tab the host posts an official answer and the student receives it. The host can start/end sessions and the chat becomes read-only." |
-| **8:30–9:30** | Admin: `/login?demo=admin` → Dashboard charts → Users (search, show block/unblock) → Reports → **Export CSV** → Audit log | "Admins see the whole platform: users by role, enrollments and average scores. User management supports create/edit/block/delete with self-protection and last-admin protection. Reports can be exported to CSV, and the audit log records key actions." |
-| **9:30–10:00** | Swagger UI `localhost:5050/api/docs/` + wrap-up | "All 70 operations across 48 paths are documented in OpenAPI 3.0.3 and served locally. Testing evidence: 57 pytest tests, 17 Playwright E2E flows, 26 functional cases, all passing after fixing 10 real defects. Thank you — questions?" |
+| **0:00–0:50** | Landing page `/` | "This is StarClass. The hero statistics and popular courses come from `GET /api/public/overview` — 40 students, 5 teachers, 12 published courses and 3 live classes right now. New visitors can register as student or teacher; admin accounts are created only by admins." |
+| **0:50–2:20** | Student: `/login?demo=student` → Dashboard → **global search** ("Agile", click the live result or "Database") → Catalog → Enroll/un-enroll → Course Detail tabs → Discussion | "Login returns a JWT; the dashboard aggregates 7 enrolled courses, pending exams, live sessions and results. The header search is role-aware: as a student I see published courses and my enrolled exams/live sessions — no drafts, question bank or users. In the catalog I see the five new courses; my courses include SWE301, DL310 and CS101. Course Detail has chapters, announcements, exams, live sessions and discussions." (Posting a quick discussion is optional.) |
+| **2:20–3:40** | Student: **Exam Center → Start exam** (CS201 Midterm) | "One question at a time with a countdown, flagging, navigator and autosave — local plus server-side. The timer is adjusted with server time. Answer a few questions, note the 'Teacher monitor synced' status, open the submit modal and **Submit now**. Objective questions are auto-graded, but this exam has `results_released=false`, so I get a locked page: 'Results withheld by teacher'. My teacher can see the score now, but I cannot — until they release it." |
+| **3:40–5:00** | Teacher: `/login?demo=teacher` → Dashboard → Question Bank → New question drawer → Exams → Builder | "Daniel now teaches 5 courses including new Software Engineering and Database Systems. The question bank has 31 of the 85 seeded questions; four question types, answer keys, explanations, usage protection. The builder adds questions from the same course, sets points, reorders, publishes, and shows Release/Withhold results. Once a student starts, the exam locks." |
+| **5:00–6:20** | Teacher: **Exams & Grading → Attempts** for CS201 Midterm → live monitor row → **+5 min** → **Force submit** (if a second student started) → Grade the pending attempt → **Release results** | "Attempts auto-refreshes every 6 s. In-progress attempts are listed first with answered progress, deadline and last activity — I can extend by 5 minutes and the student's timer updates, or force-submit from the autosaved answers. After submission, I open the pending attempt, review each answer against the key, award points and feedback for the short answer, and save atomically. The strip at the top says results are withheld; clicking **Release results** unlocks scores and answer review for students and is recorded in the audit log." |
+| **6:20–7:00** | Student: **My Results → View result** (reload) | "Now the student's page shows the graded result — 45/45, 100 %, feedback — because the teacher released results. If the teacher withheld them again, the locked status page would return immediately." |
+| **7:00–8:25** | Live classroom: student at `/app/live/1/room`, teacher/host in second window at `/app/live/1/room` | "Both are in the same live room. The student sends a chat message; the host receives it within ~2 seconds without reload. In Q&A the host posts an official answer and the student receives it. New in 1.1: I click Mute, turn my camera off and Raise hand — the host's People tab shows Muted / Camera off / Hand raised within 3 seconds. The host can mute or disable my camera, click **Mute all**, and I can unmute myself again. Screen sharing is labelled as simulated." |
+| **8:25–9:30** | Admin: `/login?demo=admin` → Dashboard charts → header search "Rachel" → Users (search, show block/unblock) → Reports → **Export CSV** → Audit log | "Admins see the whole platform: 46 users, 13 courses, 29 exams / 85 questions, 219 enrollments. Search as admin also finds the user directory — here is new teacher Rachel Green. User management supports create/edit/block/delete with self-protection and last-admin protection. Reports export 14 CSV rows for the 13 courses, and the audit log records key actions including release-results and live moderation." |
+| **9:30–10:00** | Swagger UI `localhost:5050/api/docs/` + wrap-up | "All 79 operations across 57 paths are documented in OpenAPI 3.0.3 and served locally. Testing evidence: 69 pytest tests, 21 Playwright E2E flows, 32 functional cases, all passing after fixing 12 real defects. Thank you — questions?" |
 
 ### Contingency notes
 - **If backend/frontend fails to start:** show the code and tests, explain expected behaviour (course tip #5), restart using `scripts/start_all.bat`; the test evidence and screenshots demonstrate the working flows.
 - **If Wi-Fi is unavailable:** everything runs locally — no CDN, no cloud dependency; Swagger assets are self-hosted by Flasgger.
 - **If a demo record was already mutated earlier:** run `scripts/reset_demo_data.bat` (which runs `python -m starclass.seed --reset`) and refresh the browser; log in again.
+- **If time is short:** skip force-submitting the second student's attempt; the monitor row with Extend +5 min and the withheld→release transition already demonstrate the teacher controls. Keep the live state sync (one click each) because it is fast and visual.
 
 ---
 
@@ -70,10 +74,10 @@
 
 | Member | Primary ownership | Secondary / shared | Evidence in repo |
 |---|---|---|---|
-| **StudentID1 — Member A** | Backend architecture (Flask controllers/services/repositories), 16-table 3NF schema & SQLite/MySQL DDL, JWT/bcrypt/RBAC security, seed data, exam grading logic, pytest suite (57 tests), OpenAPI contract, Swagger/Postman | Architecture & ER diagrams, demo data, README review | `backend/starclass/`, `database/`, `backend/tests/`, `scripts/generate_openapi.py` |
-| **StudentID2 — Member B** | Frontend architecture & design system (React 18 + Ant Design), 24 page modules, exam-taking UX, live classroom UI, dashboards/charts, responsive CSS, Playwright E2E (17 flows), screenshot gallery, SRS/Design/Test documents, PPT | API integration review, UX copy, demo rehearsal | `frontend/src/`, `scripts/e2e_evidence.py`, `scripts/capture_screenshots.py`, `docs/` |
+| **StudentID1 — Member A** | Backend architecture (Flask controllers/services/repositories), 17-table 3NF schema & SQLite/MySQL DDL, JWT/bcrypt/RBAC security, seed data incl. 5 new courses, exam autosave/monitor/release logic, live state service, search service, pytest suite (69 tests), OpenAPI contract (79 ops), Swagger/Postman | Architecture & ER diagrams, demo data, README review | `backend/starclass/`, `database/`, `backend/tests/`, `scripts/generate_openapi.py` |
+| **StudentID2 — Member B** | Frontend architecture & design system (React 18 + Ant Design), 24 page modules + GlobalSearch component, server-autosave exam UX, teacher monitor/release UI, live controls & People moderation UI, dashboards/charts, responsive CSS, Playwright E2E (21 flows), 57-screenshot gallery, SRS/Design/Test documents, PPT | API integration review, UX copy, demo rehearsal | `frontend/src/`, `scripts/e2e_evidence.py`, `scripts/capture_screenshots.py`, `docs/` |
 
-> **Git history note:** the delivered repository contains ≥ 25 meaningful commits alternating between placeholder authors `Student A <student.a@starclass.edu>` and `Student B <student.b@starclass.edu>`. Replace them with the real team member names/emails (see README "Before you submit") so the commit history reflects the actual pair.
+> **Git history note:** the delivered repository contains ≥ 35 meaningful commits alternating between placeholder authors `Student A <student.a@starclass.edu>` and `Student B <student.b@starclass.edu>` (release 1.1 adds further commits from both). Replace them with the real team member names/emails (see README "Before you submit") so the commit history reflects the actual pair.
 
 ---
 
@@ -82,16 +86,18 @@
 | Question | 30-second answer |
 |---|---|
 | Why did you choose Flask + React? | React 18 + Ant Design is the course-recommended SPA stack and gives a polished, reusable component model. Flask keeps the REST API explicit and easy to test; SQLAlchemy gives a real ORM and portable SQL; pytest fits Python unit/API tests. |
-| How do you prevent students from seeing answers during an exam? | `start` builds a dedicated payload with only id, type, stem, textual options, points and order. Correct option flags, `correct_answer` and `explanation` are never serialized. Results reveal them only if `show_answers` is true and the student is not staff. |
+| How do you prevent students from seeing answers during an exam? | `start` builds a dedicated payload with only id, type, stem, textual options, points and order. Correct option flags, `correct_answer` and `explanation` are never serialized. Results reveal them only if `show_answers` is true, the student is not staff, and the teacher has released results. |
+| How does the teacher control exams? | In-progress answers are autosaved server-side. The teacher's attempts page refreshes every 6 s, lists live attempts first with answered progress, and offers +5 min extend and force-submit. Each exam has `results_released` (new exams default false); while false, every student-facing endpoint hides scores, percentages and answers. The owning teacher or an admin can release or withhold at any time; actions are audited. |
 | How is grading calculated? | Objective answers are normalised (single key, sorted unique keys, true/false) and compared to the answer key; each question is all-or-nothing. Short answers start at 0 and pending; the teacher must grade every short-answer row in one atomic request; `score = objective_score + subjective_score`; pass if `percentage >= pass_score`. |
-| How do you enforce RBAC and ownership? | `login_required(*roles)` validates JWT, account status and role. Services then call ownership helpers (e.g., `_ensure_exam_manager`, `_ensure_host`, `ensure_participant`). Tests cover cross-teacher and unenrolled-student access returning 403. |
-| Where is 3NF in your schema? | Options are rows in `question_options` (1NF); single surrogate PKs avoid partial dependencies (2NF); teacher/student/course facts live in their own tables and are referenced by FK (3NF); composite unique keys enforce business rules. |
-| How does the live classroom work without WebSocket? | The room polls new messages every 2.2 s with an `after_id` cursor and session status every 5 s; both are merged client-side without duplicates. Host actions are REST endpoints. A two-browser Playwright test verified messages flow both ways. |
-| What happens if the timer reaches zero? | The timer is computed from `expires_at` minus server `server_now`, not the client clock. At zero, the client automatically calls submit and ignores duplicate clicks; the server accepts a submission for an in-progress attempt. |
-| What are the main limitations? | Live audio/video/screen share is simulated; chat uses polling rather than WebSocket; JWT is stored in localStorage (httpOnly cookies + CSRF is production hardening); no rate limiting; search uses LIKE rather than full-text indexes. |
-| How did you test? | 57 pytest tests (16 unit + 41 API/integration on fresh in-memory DBs), 17 Playwright E2E flows on real Chrome, 26 documented functional cases, Swagger/Postman checks; bug log records 10 real bugs found and fixed. |
-| How would you scale/deploy this? | Switch `DATABASE_URL` to MySQL/PostgreSQL (MySQL DDL included), run behind Gunicorn/Nginx + HTTPS, use long-lived secrets, replace polling with WebSocket for live chat, add Redis for token denylist/rate limiting, add pagination indexes/full-text search, and deploy frontend as static build on CDN. |
+| How do you enforce RBAC and ownership? | `login_required(*roles)` validates JWT, account status and role. Services then call ownership helpers (`_ensure_exam_manager`, `_ensure_host`, `ensure_live_access`). Tests cover cross-teacher, unenrolled-student, non-host, non-participant and withheld-result boundaries returning 401/403/404. |
+| How does the live classroom work without WebSocket? | Messages poll every 2.2 s with an `after_id` cursor; session status and participant state poll every 3 s; results merge client-side without duplicates. Host moderation and student mic/camera/hand toggles are REST endpoints persisted in `live_participant_states`; only screen sharing is simulated. Two-browser Playwright flows verify chat and state sync. |
+| Where is 3NF in your schema? | Options are rows in `question_options` (1NF); single surrogate PKs avoid partial dependencies (2NF); teacher/course/question facts live in their own tables and are referenced by FK (3NF). New live flags depend only on session+user (`live_participant_states`), and `results_released` depends only on the exam. |
+| How does global search stay secure? | `SearchService` builds every group from role-scoped repository queries: students get published courses + enrolled exams/live sessions; teachers get only their own content and questions; admins get everything plus users. Draft courses and staff-only groups never enter the response. |
+| What happens if the timer reaches zero? | The timer is computed from `expires_at` minus server `server_now`, not the client clock, and is refreshed through `attempt-state` (so teacher extensions update it). At zero, the client auto-submits and ignores duplicate clicks; the server accepts a submission for an in-progress attempt. |
+| What are the main limitations? | Real media streaming/screen share is simulated (state is real and synchronised); chat/live state use polling rather than WebSocket; JWT is stored in localStorage (httpOnly cookies + CSRF is production hardening); no rate limiting; search uses LIKE rather than full-text indexes. |
+| How did you test? | 69 pytest tests (16 unit + 53 API/integration on fresh in-memory DBs), 21 Playwright E2E flows on real Chrome, 32 documented functional cases, Swagger/Postman checks; bug log records 12 real bugs found and fixed. |
+| How would you scale/deploy this? | Switch `DATABASE_URL` to MySQL/PostgreSQL (MySQL DDL included), run behind Gunicorn/Nginx + HTTPS, use long-lived secrets, replace polling with WebSocket for live chat/state, add Redis for token denylist/rate limiting, add full-text indexes for search, and deploy the frontend build on a CDN. |
 
 ---
 
-*End of D-4 Presentation & Defense Script.*
+*End of D-4 Presentation & Defense Script — StarClass v1.1.*

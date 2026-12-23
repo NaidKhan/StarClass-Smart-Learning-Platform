@@ -4,11 +4,12 @@
 | Field | Value |
 |---|---|
 | **Deliverable** | D-3 — Test Plan, Functional Cases, Unit/API/E2E Results & Bug Log |
-| **Version tested** | v1.2-test (code freeze tag: `v1.2-test`) |
+| **Version tested** | v1.3-test (final submission tag: `v1.3-test`; test results verified on v1.2 code base) |
 | **Test dates** | December 22–23, 2026 (final regression: December 23, 2026) |
 | **Environment** | Windows 11 · Python 3.11.5 · Node.js 20.18.1 · Google Chrome 159 (Playwright headless) |
 | **Application under test** | Backend `http://127.0.0.1:5050` · Frontend `http://127.0.0.1:5173` |
-| **Team** | StudentID1 — Member A · StudentID2 — Member B *(placeholders)* |
+| **Team** | **Team Leader: Khattak Naid Khan (202353080141)** · Team Members: **Mubashir Ali (202353080133)**, **Musab Khan (202353080123)**, **Shah Daud (202353080169)** |
+| **GitHub** | [github.com/NaidKhan](https://github.com/NaidKhan) · [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) |
 
 ---
 
@@ -59,12 +60,25 @@
 |---|---|---|
 | Unit & API | Backend code, new seed data and 5 new courses complete | 100 % of pytest tests pass; no critical defects open |
 | E2E | Backend 5050 + frontend 5173 running on a fresh seed | All planned E2E flows pass; screenshots captured |
-| Code freeze | All Critical/Major bugs fixed; regression suite green; docs updated | Tag `v1.2-test`; no new features after freeze |
+| Code freeze | All Critical/Major bugs fixed; regression suite green; docs updated | Tag `v1.3-test`; no new features after freeze |
 
 ### 1.6 Roles and responsibilities
-- **Member A (Backend/Database):** authored pytest unit/API tests (including autosave, teacher controls, withheld results, live state, search, new-course coverage, chapter PPT material files, new teacher activity and fresh-student onboarding), reviewed security boundaries, performed API exploration with Swagger.
-- **Member B (Frontend/UX):** authored Playwright E2E scripts (including monitor controls, result release, live state sync, global search), captured the 62 evidence screenshots (incl. new teacher, chapter PPTs and fresh empty dashboard), performed responsive and accessibility sanity checks.
-- **Both members:** cross-tested each other's modules and ran the final regression together.
+- **Khattak Naid Khan (Team Leader — Backend/Architecture/Release):** defined test plan direction, reviewed security and coverage, triaged defects, coordinated regression, release tags, CI workflow and GitHub repository evidence.
+- **Mubashir Ali (Backend/Database & QA):** authored 72 pytest tests (16 unit + 56 API/integration incl. autosave, teacher controls, withheld results, live state, search, new courses, chapter PPT material files, new teacher activity and fresh-student onboarding), reviewed security boundaries and performed API exploration with Swagger/Postman.
+- **Musab Khan (Frontend/UX QA):** authored/verified responsive frontend flows, monitor controls, result release, live state sync, global search, chapter PPT downloads and 62 screenshots; performed responsive/accessibility and LAN/phone sanity checks.
+- **Shah Daud (Documentation, Presentation & QA):** authored Playwright E2E evidence (21 flows), 32 functional cases, 12-bug log, diagrams, SRS/Design/Test reports, Viva guide and presentation/speaking assets.
+- **All four members:** cross-tested each other's modules and ran the final regression together.
+
+### 1.7 Day/phase contribution to testing and quality
+
+| Phase / Days | Khattak Naid Khan (Leader) | Mubashir Ali | Musab Khan | Shah Daud |
+|---|---|---|---|---|
+| **Phase 1 · Days 1–2** Requirements | Reviewed acceptance criteria, roles, security/validation scope | Analysed data/exam/question edge cases and test strategy | Defined UX journeys and responsive test scenarios | Wrote traceable functional requirements & test-case outline in D-1 |
+| **Phase 2 · Days 3–5** Design | Reviewed API contract, RBAC/ownership and result-release rules | Designed 17-table 3NF schema, constraints and valid seed coverage | Defined design-system/component and responsive checks | Documented architecture/DB/API verification points and diagrams |
+| **Phase 3A · Days 6–8** Core implementation | Reviewed auth/exam/admin modules; checked ownership boundaries | Wrote unit and API tests for auth, courses, questions, exams, live, admin, dashboards | Verified auth/landing, dashboards, course/question/exam/live/admin UI | Produced OpenAPI/Postman checks, D-3 draft, E2E foundation |
+| **Phase 3B · Days 9–11** Assessment/live/search/content | Reviewed teacher-controls, release gating and API contract updates | Added tests for autosave/attempt-state/extend/force-submit/release-results, live state/moderation, search, 56 PPT files, new teacher, fresh student | Added UI checks for search, autosave/timer, monitor/release, live controls, PPT buttons, phone/LAN | Expanded E2E to 21 flows, captured 62 screenshots, wrote D-3/10-min/phase/Viva docs |
+| **Phase 4 · Days 12–13** Testing & QA | Test-plan review, bug triage (BUG-008/009/011/012), final regression, CI workflow | Ran/fixed 72 pytest suite, seed/schema/material checks, backend bug fixes | Responsive/UI QA, fixed UX issues, verified fresh-vs-active and 56 PPT downloads | Executed 32 functional cases, E2E evidence, bug log, coverage traceability, proofreading |
+| **Phase 5 · Day 14** Release | Tagged releases, prepared GitHub remote/repo guide and final ZIP | Verified fresh seed/reset + course PPT regeneration | Final production build + LAN/phone verification + screenshot gallery | Final report/PDF/deck QA, speaking script & 8 classmate Q&As, submission checklist |
 
 ---
 
@@ -250,7 +264,7 @@ After every bug fix, the affected test file plus related API/E2E cases were re-r
 | README, SRS, Design and Test Report updated (17 tables, 57 paths / 79 operations) | ✅ |
 | Swagger UI and Postman collection (88 requests) available | ✅ |
 | Frontend production build succeeds | ✅ |
-| Git commit history ≥ 20 commits, both members, meaningful messages; tag `v1.1-test` + `v1.2-test` | ✅ (see README for placeholder author note) |
+| Git commit history ≥ 20 meaningful commits by all 4 members; tags `v1.0-test` → `v1.3-test`; GitHub remote/repo/CI | ✅ Khattak Naid Khan (Leader, 10+), Mubashir Ali (14+), Musab Khan (12+), Shah Daud (17+) before v1.3 plus v1.3 commits; `docs/test-evidence/git_contribution_summary.txt`; `.github/workflows/ci.yml`; `origin → github.com/NaidKhan/StarClass-Smart-Learning-Platform` |
 | 56 chapter PPT decks; new teacher Alex Morgan (CS305 + DB230); fresh student empty dashboard | ✅ |
 | No new features after freeze | ✅ |
 
@@ -269,5 +283,8 @@ After every bug fix, the affected test file plus related API/E2E cases were re-r
 | Postman collection & environment | `docs/api/StarClass.postman_collection.json`, `docs/api/StarClass.postman_environment.json` |
 | OpenAPI contract | `backend/starclass/openapi.yaml` |
 | Diagrams (architecture, ER 17 tables, use cases, user flow, wireframes) | `docs/diagrams/` |
+| Git contribution evidence (authors, tags, full log) | `docs/test-evidence/git_contribution_summary.txt` |
+| GitHub repository guide & CI workflow | `docs/GitHub_Repository_Guide.md`, `.github/workflows/ci.yml`, `scripts/push_to_github.bat` |
+| Final expanded report & presentation assets | `docs/Project_Report.md` + PDF, `docs/Project_Phase_Report.pptx` + PDF, `docs/10min_Representation.pptx` + PDF, `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
 
-*End of D-3 Test Report — StarClass v1.2-test.*
+*End of D-3 Test Report — StarClass v1.3-test · Team Leader Khattak Naid Khan (202353080141) · github.com/NaidKhan*

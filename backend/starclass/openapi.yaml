@@ -1,16 +1,17 @@
 openapi: 3.0.3
 info:
   title: StarClass Learning Platform API
-  version: 1.0.0
+  version: 1.1.0
   description: 'RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with courses, question bank, timed
-    exams, manual grading and live sessions. All protected endpoints require `Authorization: Bearer <JWT>`. Every response
-    uses the unified envelope `{code, message, data}` where `code = 0` means success.'
+    exams with server autosave and teacher-controlled monitoring / result release, live sessions with synchronized mic, camera
+    and hand-raise state, and global role-aware search. All protected endpoints require `Authorization: Bearer <JWT>`. Every
+    response uses the unified envelope `{code, message, data}` where `code = 0` means success.'
 servers:
 - url: http://127.0.0.1:5050
   description: Local development server
 tags:
 - name: Public
-  description: Health, landing overview, metadata and dashboard feeds
+  description: Health, landing overview, metadata, global search and dashboard feeds
 - name: Auth
   description: Registration, login, profile and password
 - name: Courses
@@ -106,6 +107,30 @@ paths:
       description: Role-aware notification feed
       security:
       - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/search:
+    get:
+      tags:
+      - Public
+      summary: Global role-aware search (courses, exams, live sessions; question bank for staff; users for admin)
+      description: Global role-aware search (courses, exams, live sessions; question bank for staff; users for admin)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Search query (at least 2 characters; shorter queries return empty groups)
+        schema:
+          type: string
       responses:
         '200':
           description: OK
@@ -1310,12 +1335,80 @@ paths:
                 $ref: '#/components/schemas/ApiResponse'
         '401': *id001
         '403': *id002
+  /api/exams/{exam_id}/autosave:
+    put:
+      tags:
+      - Exams
+      summary: Autosave in-progress answers so teachers can monitor progress and force-submit
+      description: 'Autosave in-progress answers so teachers can monitor progress and force-submit Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamAutosaveRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/attempt-state:
+    get:
+      tags:
+      - Exams
+      summary: Poll own attempt state (status, deadline extensions, saved count)
+      description: 'Poll own attempt state (status, deadline extensions, saved count) Allowed roles: student.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/exams/{exam_id}/release-results:
+    post:
+      tags:
+      - Exams
+      summary: Release or withhold exam results for students
+      description: 'Release or withhold exam results for students Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id008
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseResultsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
   /api/attempts/my:
     get:
       tags:
       - Exams
-      summary: List the current student's attempts (results)
-      description: 'List the current student''s attempts (results) Allowed roles: student.'
+      summary: List the current student's attempts (results withheld until released)
+      description: 'List the current student''s attempts (results withheld until released) Allowed roles: student.'
       security:
       - bearerAuth: []
       responses:
@@ -1331,8 +1424,10 @@ paths:
     get:
       tags:
       - Exams
-      summary: Get attempt detail with answers, feedback and (when allowed) answer key
-      description: Get attempt detail with answers, feedback and (when allowed) answer key
+      summary: Get attempt detail with answers, feedback and (when allowed) answer key; students see a locked state while
+        results are withheld
+      description: Get attempt detail with answers, feedback and (when allowed) answer key; students see a locked state while
+        results are withheld
       security:
       - bearerAuth: []
       parameters: &id010
@@ -1367,6 +1462,49 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/GradeAttemptRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/attempts/{attempt_id}/extend:
+    post:
+      tags:
+      - Exams
+      summary: Extend an in-progress attempt deadline
+      description: 'Extend an in-progress attempt deadline Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id010
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtendAttemptRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/attempts/{attempt_id}/force-submit:
+    post:
+      tags:
+      - Exams
+      summary: Force-submit an in-progress attempt from its autosaved answers
+      description: 'Force-submit an in-progress attempt from its autosaved answers Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id010
       responses:
         '200':
           description: OK
@@ -1599,6 +1737,81 @@ paths:
                 $ref: '#/components/schemas/ApiResponse'
         '201':
           description: Message created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/me/state:
+    put:
+      tags:
+      - Live Sessions
+      summary: Toggle own microphone, camera or raised-hand state while the session is live
+      description: Toggle own microphone, camera or raised-hand state while the session is live
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipantStateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/participants/{user_id}/state:
+    put:
+      tags:
+      - Live Sessions
+      summary: 'Host moderation: mute/unmute or enable/disable the camera of a participant'
+      description: 'Host moderation: mute/unmute or enable/disable the camera of a participant Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - *id012
+      - name: user_id
+        in: path
+        required: true
+        description: Participant user identifier
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        description: JSON request body
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParticipantStateRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401': *id001
+        '403': *id002
+  /api/live-sessions/{session_id}/mute-all:
+    post:
+      tags:
+      - Live Sessions
+      summary: 'Host control: mute every enrolled student in the live session'
+      description: 'Host control: mute every enrolled student in the live session Allowed roles: teacher, admin.'
+      security:
+      - bearerAuth: []
+      parameters: *id011
+      responses:
+        '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -2192,6 +2405,47 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/GradeItem'
+    ExamAutosaveRequest:
+      type: object
+      required:
+      - answers
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamAnswer'
+        tab_switch_count:
+          type: integer
+          minimum: 0
+          default: 0
+    ReleaseResultsRequest:
+      type: object
+      required:
+      - released
+      properties:
+        released:
+          type: boolean
+          description: true releases scores/answers to students; false withholds them
+    ExtendAttemptRequest:
+      type: object
+      properties:
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 120
+          default: 5
+          description: Extra minutes added to the current attempt deadline
+    ParticipantStateRequest:
+      type: object
+      minProperties: 1
+      properties:
+        is_muted:
+          type: boolean
+        is_video_on:
+          type: boolean
+        hand_raised:
+          type: boolean
+      description: Provide at least one of is_muted, is_video_on or hand_raised.
     LiveSessionRequest:
       type: object
       required:

@@ -70,6 +70,7 @@ paths["/api/public/overview"] = {"get": op("Landing page overview (stats + featu
 paths["/api/meta"] = {"get": op("Form metadata and (for admins) the teacher directory", "Public")}
 paths["/api/dashboard"] = {"get": op("Role-aware dashboard data (student / teacher / admin)", "Dashboard")}
 paths["/api/notifications"] = {"get": op("Role-aware notification feed", "Dashboard")}
+paths["/api/search"] = {"get": op("Global role-aware search (courses, exams, live sessions; question bank for staff; users for admin)", "Public", params=qp(("q", "Search query (at least 2 characters; shorter queries return empty groups)", {"type": "string"})))}
 
 # ---- Auth -------------------------------------------------------------
 paths["/api/auth/register"] = {"post": op("Register a student or teacher account", "Auth", auth=False, request_body=body("RegisterRequest"), responses=ok("Account created + JWT", status="201"))}
@@ -181,10 +182,15 @@ paths["/api/exams/{exam_id}/close"] = {"post": op("Close an exam", "Exams", role
 paths["/api/exams/{exam_id}/start"] = {"post": op("Start or resume an exam attempt (idempotent while in progress)", "Exams", roles=["student"], params=eid)}
 paths["/api/exams/{exam_id}/submit"] = {"post": op("Submit answers; objective questions auto-grade, short answers await manual grading", "Exams", roles=["student"], params=eid, request_body=body("ExamSubmitRequest"))}
 paths["/api/exams/{exam_id}/attempts"] = {"get": op("List exam attempts with analytics and grading queue", "Exams", roles=["teacher", "admin"], params=eid)}
-paths["/api/attempts/my"] = {"get": op("List the current student's attempts (results)", "Exams", roles=["student"])}
+paths["/api/exams/{exam_id}/autosave"] = {"put": op("Autosave in-progress answers so teachers can monitor progress and force-submit", "Exams", roles=["student"], params=eid, request_body=body("ExamAutosaveRequest"))}
+paths["/api/exams/{exam_id}/attempt-state"] = {"get": op("Poll own attempt state (status, deadline extensions, saved count)", "Exams", roles=["student"], params=eid)}
+paths["/api/exams/{exam_id}/release-results"] = {"post": op("Release or withhold exam results for students", "Exams", roles=["teacher", "admin"], params=eid, request_body=body("ReleaseResultsRequest"))}
+paths["/api/attempts/my"] = {"get": op("List the current student's attempts (results withheld until released)", "Exams", roles=["student"])}
 aid = [path_param("attempt_id", "Exam attempt identifier")]
-paths["/api/attempts/{attempt_id}"] = {"get": op("Get attempt detail with answers, feedback and (when allowed) answer key", "Exams", params=aid)}
+paths["/api/attempts/{attempt_id}"] = {"get": op("Get attempt detail with answers, feedback and (when allowed) answer key; students see a locked state while results are withheld", "Exams", params=aid)}
 paths["/api/attempts/{attempt_id}/grade"] = {"put": op("Grade short-answer responses and finalize the attempt", "Exams", roles=["teacher", "admin"], params=aid, request_body=body("GradeAttemptRequest"))}
+paths["/api/attempts/{attempt_id}/extend"] = {"post": op("Extend an in-progress attempt deadline", "Exams", roles=["teacher", "admin"], params=aid, request_body=body("ExtendAttemptRequest"))}
+paths["/api/attempts/{attempt_id}/force-submit"] = {"post": op("Force-submit an in-progress attempt from its autosaved answers", "Exams", roles=["teacher", "admin"], params=aid)}
 
 # ---- Live sessions ----------------------------------------------------
 live_filters = PAGINATION + qp(("search", "Search title / description", {"type": "string"}),
@@ -206,6 +212,9 @@ paths["/api/live-sessions/{session_id}/messages"] = {
     "get": op("Poll live chat / Q&A messages (after_id)", "Live Sessions", params=lid + [query("after_id", "Return messages with id greater than this value", {"type": "integer", "default": 0})]),
     "post": op("Send a chat message, student question or host answer", "Live Sessions", params=lid, request_body=body("LiveMessageRequest"), responses=ok("Message created", status="201")),
 }
+paths["/api/live-sessions/{session_id}/me/state"] = {"put": op("Toggle own microphone, camera or raised-hand state while the session is live", "Live Sessions", params=lid, request_body=body("ParticipantStateRequest"))}
+paths["/api/live-sessions/{session_id}/participants/{user_id}/state"] = {"put": op("Host moderation: mute/unmute or enable/disable the camera of a participant", "Live Sessions", roles=["teacher", "admin"], params=lid + [path_param("user_id", "Participant user identifier")], request_body=body("ParticipantStateRequest"))}
+paths["/api/live-sessions/{session_id}/mute-all"] = {"post": op("Host control: mute every enrolled student in the live session", "Live Sessions", roles=["teacher", "admin"], params=lid)}
 
 # ---- Admin ------------------------------------------------------------
 user_filters = PAGINATION + qp(("search", "Search name / email / student number", {"type": "string"}),
@@ -319,6 +328,17 @@ components = {
         "ExamSubmitRequest": {"type": "object", "required": ["answers"], "properties": {"answers": {"type": "array", "items": {"$ref": "#/components/schemas/ExamAnswer"}}, "tab_switch_count": {"type": "integer", "minimum": 0, "default": 0}}},
         "GradeItem": {"type": "object", "required": ["answer_id", "points_awarded"], "properties": {"answer_id": {"type": "integer"}, "points_awarded": {"type": "number", "minimum": 0}, "teacher_feedback": {"type": "string"}}},
         "GradeAttemptRequest": {"type": "object", "required": ["grades"], "properties": {"grades": {"type": "array", "items": {"$ref": "#/components/schemas/GradeItem"}}}},
+        "ExamAutosaveRequest": {
+            "type": "object", "required": ["answers"],
+            "properties": {"answers": {"type": "array", "items": {"$ref": "#/components/schemas/ExamAnswer"}}, "tab_switch_count": {"type": "integer", "minimum": 0, "default": 0}},
+        },
+        "ReleaseResultsRequest": {"type": "object", "required": ["released"], "properties": {"released": {"type": "boolean", "description": "true releases scores/answers to students; false withholds them"}}},
+        "ExtendAttemptRequest": {"type": "object", "properties": {"minutes": {"type": "integer", "minimum": 1, "maximum": 120, "default": 5, "description": "Extra minutes added to the current attempt deadline"}}},
+        "ParticipantStateRequest": {
+            "type": "object", "minProperties": 1,
+            "properties": {"is_muted": {"type": "boolean"}, "is_video_on": {"type": "boolean"}, "hand_raised": {"type": "boolean"}},
+            "description": "Provide at least one of is_muted, is_video_on or hand_raised.",
+        },
         "LiveSessionRequest": {
             "type": "object", "required": ["course_id", "title", "start_at", "end_at"],
             "properties": {"course_id": {"type": "integer"}, "title": {"type": "string"}, "description": {"type": "string"},
@@ -350,12 +370,12 @@ spec = {
     "openapi": "3.0.3",
     "info": {
         "title": "StarClass Learning Platform API",
-        "version": "1.0.0",
-        "description": "RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with courses, question bank, timed exams, manual grading and live sessions. All protected endpoints require `Authorization: Bearer <JWT>`. Every response uses the unified envelope `{code, message, data}` where `code = 0` means success.",
+        "version": "1.1.0",
+        "description": "RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with courses, question bank, timed exams with server autosave and teacher-controlled monitoring / result release, live sessions with synchronized mic, camera and hand-raise state, and global role-aware search. All protected endpoints require `Authorization: Bearer <JWT>`. Every response uses the unified envelope `{code, message, data}` where `code = 0` means success.",
     },
     "servers": [{"url": "http://127.0.0.1:5050", "description": "Local development server"}],
     "tags": [
-        {"name": "Public", "description": "Health, landing overview, metadata and dashboard feeds"},
+        {"name": "Public", "description": "Health, landing overview, metadata, global search and dashboard feeds"},
         {"name": "Auth", "description": "Registration, login, profile and password"},
         {"name": "Courses", "description": "Courses, enrollment, chapters, announcements and discussions"},
         {"name": "Questions", "description": "Reusable question bank"},

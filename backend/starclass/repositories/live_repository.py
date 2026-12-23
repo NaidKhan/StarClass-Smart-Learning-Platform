@@ -1,6 +1,6 @@
 """Data-access methods for live sessions and live chat messages."""
 from ..extensions import db
-from ..models import Course, Enrollment, LiveMessage, LiveSession
+from ..models import Course, Enrollment, LiveMessage, LiveParticipantState, LiveSession
 from .base import paginate_statement
 
 
@@ -67,6 +67,20 @@ class LiveRepository:
     def add_message(message):
         db.session.add(message)
         return message
+
+    @staticmethod
+    def get_participant_state(session_id, user_id):
+        return db.session.scalar(
+            db.select(LiveParticipantState).where(
+                LiveParticipantState.session_id == session_id,
+                LiveParticipantState.user_id == user_id,
+            )
+        )
+
+    @staticmethod
+    def add_participant_state(state):
+        db.session.add(state)
+        return state
 
     @staticmethod
     def count_live():

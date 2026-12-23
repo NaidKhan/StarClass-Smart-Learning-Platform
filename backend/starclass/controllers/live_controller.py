@@ -67,3 +67,27 @@ def post_message(session_id):
         LiveService.post_message(g.current_user, session_id, json_body()),
         "Message sent.", 201,
     )
+
+
+@live_bp.put("/live-sessions/<int:session_id>/me/state")
+@login_required()
+def update_my_state(session_id):
+    return success(
+        LiveService.update_my_state(g.current_user, session_id, json_body()),
+        "Audio/video state updated.",
+    )
+
+
+@live_bp.put("/live-sessions/<int:session_id>/participants/<int:user_id>/state")
+@login_required("teacher", "admin")
+def update_participant_state(session_id, user_id):
+    return success(
+        LiveService.update_participant_state(g.current_user, session_id, user_id, json_body()),
+        "Participant state updated.",
+    )
+
+
+@live_bp.post("/live-sessions/<int:session_id>/mute-all")
+@login_required("teacher", "admin")
+def mute_all(session_id):
+    return success(LiveService.mute_all_participants(g.current_user, session_id), "All students muted.")

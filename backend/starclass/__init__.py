@@ -67,7 +67,7 @@ def create_app(config_overrides=None):
             "message": "StarClass API is running.",
             "data": {
                 "service": "StarClass Learning Platform API",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "docs": "/api/docs/",
                 "health": "/api/health",
             },

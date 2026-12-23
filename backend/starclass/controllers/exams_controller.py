@@ -80,6 +80,27 @@ def start_exam(exam_id):
     return success(ExamService.start_exam(g.current_user, exam_id), "Exam started. Good luck!")
 
 
+@exams_bp.put("/exams/<int:exam_id>/autosave")
+@login_required("student")
+def autosave_exam(exam_id):
+    return success(ExamService.autosave_exam(g.current_user, exam_id, json_body()),
+                   "Draft answers saved.")
+
+
+@exams_bp.get("/exams/<int:exam_id>/attempt-state")
+@login_required("student")
+def attempt_state(exam_id):
+    return success(ExamService.get_attempt_state(g.current_user, exam_id))
+
+
+@exams_bp.post("/exams/<int:exam_id>/release-results")
+@login_required("teacher", "admin")
+def release_results(exam_id):
+    data = ExamService.release_results(g.current_user, exam_id, json_body())
+    message = "Results released to students." if data["results_released"] else "Results withheld from students."
+    return success(data, message)
+
+
 @exams_bp.post("/exams/<int:exam_id>/submit")
 @login_required("student")
 def submit_exam(exam_id):
@@ -109,3 +130,17 @@ def get_attempt(attempt_id):
 def grade_attempt(attempt_id):
     return success(ExamService.grade_attempt(g.current_user, attempt_id, json_body()),
                    "Attempt graded successfully.")
+
+
+@exams_bp.post("/attempts/<int:attempt_id>/extend")
+@login_required("teacher", "admin")
+def extend_attempt(attempt_id):
+    data = ExamService.extend_attempt(g.current_user, attempt_id, json_body())
+    return success(data, f"Added {data['added_minutes']} minutes to the attempt.")
+
+
+@exams_bp.post("/attempts/<int:attempt_id>/force-submit")
+@login_required("teacher", "admin")
+def force_submit_attempt(attempt_id):
+    return success(ExamService.force_submit_attempt(g.current_user, attempt_id),
+                   "Attempt force-submitted using saved answers.")

@@ -77,11 +77,12 @@ def _question(course, teacher, qtype, difficulty, stem, options=None, correct=No
 
 
 def _exam(course, title, start_at, end_at, duration, pass_score, status, show_answers, question_specs,
-          description="", shuffle=False):
+          description="", shuffle=False, results_released=True):
     exam = Exam(
         course_id=course.id, teacher_id=course.teacher_id, title=title, description=description,
         start_at=start_at, end_at=end_at, duration_minutes=duration, pass_score=pass_score,
-        status=status, show_answers=show_answers, shuffle_questions=shuffle, created_at=start_at - timedelta(days=3),
+        status=status, show_answers=show_answers, shuffle_questions=shuffle,
+        results_released=results_released, created_at=start_at - timedelta(days=3),
     )
     db.session.add(exam)
     db.session.flush()
@@ -207,6 +208,10 @@ def seed_database():
     sophia = _user(
         "sophia.bennett@starclass.edu", "Sophia Bennett", "teacher", "Teacher@123", avatar_color="rose",
         bio="Communication coach and business educator with 12 years of experience in higher education.",
+    )
+    rachel = _user(
+        "rachel.green@starclass.edu", "Rachel Green", "teacher", "Teacher@123", avatar_color="emerald",
+        bio="Computer science educator specialising in introductory computing, networks and cybersecurity fundamentals.", 
     )
 
     student_specs = [
@@ -362,6 +367,111 @@ def seed_database():
             ("Week 1 · Project Scoping", "Team formation, problem framing, architecture sketch and risk register.", ""),
         ],
     )
+    swe301 = _course(
+        "SWE301", "Software Engineering", daniel, "Computer Science", "teal",
+        "Learn how real software teams turn user needs into reliable products. Cover requirements engineering, agile planning, architecture, design patterns, testing strategy, DevOps and software maintenance across the full lifecycle.",
+        chapters=[
+            ("Week 1 · The Software Lifecycle & Agile Values",
+             "Waterfall versus iterative delivery, the Agile Manifesto, Scrum roles, sprints, product and sprint backlogs, and definition of done.",
+             "https://agilemanifesto.org/"),
+            ("Week 2 · Requirements Engineering",
+             "Eliciting stakeholder needs, writing testable functional and non-functional requirements, use cases, user stories with acceptance criteria and traceability matrices.",
+             ""),
+            ("Week 3 · Software Architecture & Design",
+             "Layered and three-tier architectures, separation of concerns, MVC, design patterns (Factory, Strategy, Observer, Repository) and documenting design decisions with diagrams.",
+             ""),
+            ("Week 4 · Quality Assurance & Testing",
+             "Verification versus validation, unit, integration, system and acceptance testing, test pyramids, test-driven development, code review and continuous integration.",
+             ""),
+            ("Week 5 · DevOps, Release & Maintenance",
+             "Version control workflows, semantic versioning, CI/CD pipelines, monitoring, technical debt, refactoring, legacy evolution and post-release maintenance.",
+             ""),
+        ],
+    )
+    dl310 = _course(
+        "DL310", "Deep Learning", mei, "Data Science", "violet",
+        "Go beyond classical machine learning to neural networks. Build intuition for backpropagation and optimisation, then train CNNs, sequence models and transformers with modern regularisation and honest evaluation.",
+        chapters=[
+            ("Week 1 · Neural Networks & Backpropagation",
+             "Perceptrons, multilayer networks, activation functions, loss functions and the chain rule behind gradient-based learning.",
+             "https://pytorch.org/tutorials/beginner/basics/intro.html"),
+            ("Week 2 · Training Deep Networks",
+             "Stochastic gradient descent, momentum, Adam, learning-rate schedules, batch normalisation, dropout and early stopping.",
+             ""),
+            ("Week 3 · Convolutional Neural Networks",
+             "Convolution, pooling, receptive fields, classic CNN architectures, data augmentation and transfer learning for vision tasks.",
+             ""),
+            ("Week 4 · Sequence Models & Attention",
+             "Recurrent networks, LSTMs, encoder–decoder models and the attention mechanism that led to transformers.",
+             ""),
+            ("Week 5 · Transformers, Evaluation & Ethics",
+             "Self-attention, transfer learning with pre-trained models, evaluation metrics, data leakage, bias, explainability and responsible deployment.",
+             ""),
+        ],
+    )
+    cs101 = _course(
+        "CS101", "Introduction to Computer Science", rachel, "Computer Science", "indigo",
+        "A friendly first course in computing for every major. Discover how computers represent and process information, how the web works, and how to think algorithmically while writing your first programs responsibly.",
+        chapters=[
+            ("Week 1 · What Is a Computer?",
+             "Hardware versus software, CPU, memory, storage, input/output devices and the fetch–execute cycle explained with everyday analogies.",
+             "https://edu.gcfglobal.org/en/computerbasics/"),
+            ("Week 2 · Data, Binary & Digital Representation",
+             "Bits and bytes, binary numbers, text encoding, images, sound, compression and why data representation affects file size and quality.",
+             ""),
+            ("Week 3 · Networks & the Internet",
+             "Packets, IP addresses, DNS, HTTP, the client–server model, the web browser and basic online safety.",
+             ""),
+            ("Week 4 · Algorithms & Programming Basics",
+             "Sequence, selection and iteration, variables, conditionals, loops, functions and tracing simple programs step by step.",
+             ""),
+            ("Week 5 · Data, Databases & Responsible Computing",
+             "What a database is, tables and keys, privacy, digital footprints, accessibility and using AI tools honestly.",
+             ""),
+        ],
+    )
+    db230 = _course(
+        "DB230", "Database Systems", daniel, "Computer Science", "amber",
+        "Design databases that stay correct as applications grow. Move from ER modelling to normalisation, SQL queries, indexes, transactions and concurrency control, and connect a real application through an ORM.",
+        chapters=[
+            ("Week 1 · Database Concepts & ER Modelling",
+             "Entities, attributes, relationships, cardinality, primary and foreign keys, and translating an ER diagram into relation schemas.",
+             "https://dev.mysql.com/doc/refman/8.0/en/tutorial.html"),
+            ("Week 2 · Relational Model & Normalisation",
+             "Functional dependencies, 1NF, 2NF, 3NF and BCNF, anomalies, lossless decomposition and when denormalisation is justified.",
+             ""),
+            ("Week 3 · SQL Queries & Joins",
+             "SELECT, WHERE, ORDER BY, GROUP BY, HAVING, inner and outer joins, subqueries and views with practical business questions.",
+             ""),
+            ("Week 4 · Indexes, Transactions & Concurrency",
+             "B-trees, composite indexes, ACID properties, isolation levels, locking, deadlocks and optimistic versus pessimistic concurrency.",
+             ""),
+            ("Week 5 · Application Integration & Security",
+             "Constraints, triggers, stored procedures, parameterised queries, least-privilege accounts, backups and ORM mapping.",
+             ""),
+        ],
+    )
+    cyb220 = _course(
+        "CYB220", "Cybersecurity Fundamentals", rachel, "Computer Science", "rose",
+        "Understand how attackers think and how defenders respond. Explore the CIA triad, authentication, network threats, web security, cryptography basics and incident response through practical scenarios.",
+        chapters=[
+            ("Week 1 · Security Mindset & the CIA Triad",
+             "Confidentiality, integrity and availability, threats, vulnerabilities, risk, attackers and defence in depth.",
+             ""),
+            ("Week 2 · Authentication & Access Control",
+             "Passwords and hashing, multi-factor authentication, least privilege, role-based access control and secure session management.",
+             ""),
+            ("Week 3 · Network & Web Security",
+             "Phishing, malware, firewalls, HTTPS, common web attacks (XSS, SQL injection, CSRF) and secure coding defences.",
+             ""),
+            ("Week 4 · Cryptography in Practice",
+             "Symmetric and asymmetric encryption, digital signatures, certificates, TLS and the difference between hashing and encryption.",
+             ""),
+            ("Week 5 · Incident Response & Digital Safety",
+             "Preparation, detection, containment, recovery and lessons learned; backups, phishing reporting and responsible disclosure.",
+             "https://www.cisa.gov/topics/cybersecurity-best-practices"),
+        ],
+    )
 
     # ------------------------------------------------------------------
     # 3. Enrollments
@@ -374,6 +484,11 @@ def seed_database():
         lang101: [elena, aisha, sofia, chloe, fatima, maya, omar],
         bus150: [aisha, sofia, chloe, fatima, grace, omar],
         ai220: [liam, aisha, noah, arjun, kenji, lucas, grace],
+        swe301: [elena, liam, aisha, noah, arjun, chloe, kenji, grace],
+        dl310: [elena, liam, aisha, kenji, arjun, maya, grace],
+        cs101: [elena, noah, sofia, chloe, fatima, maya, omar, lucas],
+        db230: [liam, aisha, arjun, kenji, grace, lucas, omar],
+        cyb220: [liam, noah, arjun, kenji, lucas, grace],
     }
     for course, enrolled in enroll_map.items():
         for index, student in enumerate(enrolled):
@@ -390,6 +505,11 @@ def seed_database():
         lang101: lambda i: i % 5 == 0,
         bus150: lambda i: i % 6 == 0,
         ai220: lambda i: i % 3 == 1,
+        swe301: lambda i: i % 2 == 0,
+        dl310: lambda i: i % 3 == 1,
+        cs101: lambda i: i % 2 == 1,
+        db230: lambda i: i % 4 == 0,
+        cyb220: lambda i: i % 4 == 1,
     }
     for course, predicate in extra_course_map.items():
         for index, student in enumerate(extra_students):
@@ -648,6 +768,167 @@ def seed_database():
        ("Remove the validation set.", False), ("Add more irrelevant features.", False)],
       explanation="The large train–validation gap signals overfitting (high variance). Regularisation and reduced complexity improve generalisation.")
 
+    # SWE301 Software Engineering (7)
+    q("swe_q1", swe301, daniel, "single_choice", "easy",
+      "Which software development approach delivers working software in short, iterative sprints with continuous feedback?",
+      [("Agile / Scrum", True), ("Waterfall", False), ("Big Bang", False), ("V-Model", False)],
+      explanation="Agile teams plan and deliver in short sprints, review working software with stakeholders and adapt the backlog continuously.")
+    q("swe_q2", swe301, daniel, "multiple_choice", "medium",
+      "Which of the following are characteristics of a good software requirement? (Select all that apply.)",
+      [("It is testable and verifiable.", True), ("It is unambiguous and specific.", True),
+       ("It relies on vague words such as “fast” or “nice”.", False), ("It can be traced to design and tests.", True)],
+      explanation="Good requirements are specific, testable, unambiguous and traceable. Vague words make acceptance impossible to verify.")
+    q("swe_q3", swe301, daniel, "single_choice", "medium",
+      "In Scrum, what is the main purpose of the daily stand-up meeting?",
+      [("Synchronise the team, inspect progress and surface blockers for the sprint.", True),
+       ("Approve the annual budget.", False), ("Write the final user manual.", False), ("Assign permanent salaries.", False)],
+      explanation="The daily scrum is a short planning and synchronisation event focused on progress toward the sprint goal and any impediments.")
+    q("swe_q4", swe301, daniel, "true_false", "medium",
+      "A unit test verifies a small, isolated piece of code such as a single function or class.", correct="true",
+      explanation="Unit tests are fast, isolated checks of individual functions or classes, forming the wide base of the test pyramid.")
+    q("swe_q5", swe301, daniel, "single_choice", "medium",
+      "Which design pattern hides data-access logic behind a collection-like interface used by business services?",
+      [("Repository pattern", True), ("Observer pattern", False), ("Factory pattern", False), ("Adapter pattern", False)],
+      explanation="A repository encapsulates persistence queries and returns domain objects, keeping controllers and services independent of SQL details.")
+    q("swe_q6", swe301, daniel, "short_answer", "medium",
+      "Explain the difference between verification and validation in software testing.",
+      correct="Verification checks that the product is built correctly against its specifications (“Are we building the product right?”), while validation checks that the right product is built for user needs (“Are we building the right product?”).",
+      explanation="Look for the distinction between conformance to specification (verification) and fitness for user purpose (validation).")
+    q("swe_q7", swe301, daniel, "single_choice", "hard",
+      "A small change in one module frequently breaks unrelated modules. Which design principle most directly addresses this problem?",
+      [("High cohesion and low coupling", True), ("Hard-coding dependencies between modules", False),
+       ("Combining all logic into one module", False), ("Skipping regression tests", False)],
+      explanation="Loose coupling limits the ripple effect of a change; high cohesion keeps related responsibilities together within a module.")
+
+    # DL310 Deep Learning (7)
+    q("dl_q1", dl310, mei, "single_choice", "easy",
+      "Which algorithm trains neural networks by propagating errors backwards through the layers?",
+      [("Backpropagation", True), ("K-means clustering", False), ("Bubble sort", False), ("Binary search", False)],
+      explanation="Backpropagation applies the chain rule to compute gradients of the loss with respect to each weight, layer by layer.")
+    q("dl_q2", dl310, mei, "true_false", "easy",
+      "Dropout randomly disables a fraction of neurons during training to reduce overfitting.", correct="true",
+      explanation="By sampling different sub-networks each step, dropout prevents neurons from co-adapting too strongly and improves generalisation.")
+    q("dl_q3", dl310, mei, "single_choice", "medium",
+      "Which activation function is widely used in hidden layers because it helps mitigate vanishing gradients for positive inputs?",
+      [("ReLU (Rectified Linear Unit)", True), ("Step function", False), ("Sign function", False), ("Identity function only", False)],
+      explanation="ReLU has a constant gradient of 1 for positive inputs, which reduces vanishing gradients compared with saturating sigmoid/tanh units.")
+    q("dl_q4", dl310, mei, "multiple_choice", "medium",
+      "Which techniques help reduce overfitting in deep neural networks? (Select all that apply.)",
+      [("Dropout", True), ("Data augmentation", True), ("L2 weight decay (regularisation)", True),
+       ("Training for many more epochs on a tiny dataset", False)],
+      explanation="Dropout, augmentation and weight decay constrain the model or enrich the data. Longer training on a tiny dataset usually increases overfitting.")
+    q("dl_q5", dl310, mei, "single_choice", "medium",
+      "What is the main role of a convolutional layer in an image model?",
+      [("Detect local spatial patterns using shared filters.", True), ("Store the ground-truth labels.", False),
+       ("Compute the final softmax loss only.", False), ("Randomly shuffle image pixels.", False)],
+      explanation="Small learnable kernels slide across the image to detect local features such as edges, corners and textures with far fewer parameters than dense layers.")
+    q("dl_q6", dl310, mei, "short_answer", "medium",
+      "Explain why a validation set is used when training a deep learning model.",
+      correct="The validation set is used to tune hyperparameters and compare model architectures without touching the test set. It helps detect overfitting and select a model that generalises to unseen data.",
+      explanation="Look for tuning/selection without test-set leakage, overfitting detection and generalisation.")
+    q("dl_q7", dl310, mei, "single_choice", "hard",
+      "What makes the self-attention mechanism in a Transformer different from a recurrent network?",
+      [("Each token can directly attend to all other tokens and weigh their relevance in parallel.", True),
+       ("It can only look at the immediately previous token.", False),
+       ("It removes the need for any training data.", False),
+       ("It processes tokens strictly one at a time without parallelism.", False)],
+      explanation="Self-attention computes pairwise relevance scores between all tokens, enabling long-range dependencies and parallel processing across the sequence.")
+
+    # CS101 Introduction to Computer Science (7)
+    q("cs101_q1", cs101, rachel, "single_choice", "easy",
+      "Which component of a computer performs most arithmetic and logical operations?",
+      [("CPU (Central Processing Unit)", True), ("RAM", False), ("Hard disk drive", False), ("Monitor", False)],
+      explanation="The CPU's arithmetic logic unit executes calculations and comparisons, while RAM, disks and monitors store or display data.")
+    q("cs101_q2", cs101, rachel, "single_choice", "easy",
+      "What is the binary representation of the decimal number 5?",
+      [("101", True), ("110", False), ("011", False), ("100", False)],
+      explanation="5 = 4 + 1 = 1×2² + 0×2¹ + 1×2⁰, which is 101 in binary.")
+    q("cs101_q3", cs101, rachel, "true_false", "easy",
+      "RAM is volatile memory, which means its contents are lost when the computer is powered off.", correct="true",
+      explanation="RAM needs power to maintain its state; storage such as an SSD or hard drive is non-volatile and keeps data without power.")
+    q("cs101_q4", cs101, rachel, "multiple_choice", "medium",
+      "Which of the following are examples of input devices? (Select all that apply.)",
+      [("Keyboard", True), ("Mouse", True), ("Microphone", True), ("Printer", False)],
+      explanation="Keyboards, mice and microphones send data into the computer; a printer is an output device.")
+    q("cs101_q5", cs101, rachel, "single_choice", "medium",
+      "In programming, which control structure repeats a block of code while a condition is true?",
+      [("A loop", True), ("A variable", False), ("A comment", False), ("A file extension", False)],
+      explanation="Loops such as while and for repeat statements until a condition becomes false or a collection is exhausted.")
+    q("cs101_q6", cs101, rachel, "short_answer", "medium",
+      "Describe what an algorithm is and give one example from everyday life.",
+      correct="An algorithm is a finite, ordered sequence of unambiguous steps that solves a problem. For example, a recipe lists steps to prepare a dish, or a route plan lists turns needed to reach a destination.",
+      explanation="Look for finite ordered steps, unambiguity and a concrete everyday example.")
+    q("cs101_q7", cs101, rachel, "single_choice", "hard",
+      "Which statement best describes how data travels across the internet?",
+      [("It is split into packets that are routed independently and reassembled at the destination.", True),
+       ("It travels as one continuous signal from sender to receiver with no splitting.", False),
+       ("It is sent as one email attachment regardless of size.", False),
+       ("It never leaves the sender's computer.", False)],
+      explanation="Packet switching breaks messages into packets that may take different routes and are reassembled in order by the receiving device.")
+
+    # DB230 Database Systems (7)
+    q("db_q1", db230, daniel, "single_choice", "easy",
+      "Which key uniquely identifies each row in a relational table?",
+      [("Primary key", True), ("Foreign key", False), ("Table alias", False), ("Data type", False)],
+      explanation="A primary key is a column or set of columns whose values are unique and non-null for every row.")
+    q("db_q2", db230, daniel, "multiple_choice", "medium",
+      "Which of the following are properties of a database transaction (ACID)? (Select all that apply.)",
+      [("Atomicity", True), ("Consistency", True), ("Isolation", True), ("Duplication", False)],
+      explanation="ACID stands for Atomicity, Consistency, Isolation and Durability; duplication is not a transaction property.")
+    q("db_q3", db230, daniel, "single_choice", "medium",
+      "A table is in 2NF but contains a non-key column that depends on another non-key column. Which normal form does it violate?",
+      [("Third Normal Form (3NF)", True), ("First Normal Form (1NF)", False), ("Second Normal Form (2NF)", False), ("None — it is already 3NF", False)],
+      explanation="A transitive dependency (non-key → non-key) violates 3NF. Such a column should move to a separate table referenced by a foreign key.")
+    q("db_q4", db230, daniel, "true_false", "easy",
+      "A foreign key in a child table references the primary key of a parent table to enforce referential integrity.", correct="true",
+      explanation="Foreign keys ensure every child row points to an existing parent row and control what happens on parent update or delete.")
+    q("db_q5", db230, daniel, "single_choice", "medium",
+      "Which SQL clause filters groups created by GROUP BY?",
+      [("HAVING", True), ("WHERE", False), ("ORDER BY", False), ("FROM", False)],
+      explanation="WHERE filters rows before grouping; HAVING filters aggregated groups after GROUP BY.")
+    q("db_q6", db230, daniel, "short_answer", "medium",
+      "Explain what a foreign key is and why it is useful.",
+      correct="A foreign key is a column or set of columns in one table that references the primary key of another table. It enforces referential integrity by ensuring child rows refer to existing parent rows and models relationships between tables.",
+      explanation="Look for reference to a parent primary key, referential integrity and relationship modelling.")
+    q("db_q7", db230, daniel, "single_choice", "hard",
+      "A database index is created on a frequently filtered column in a large table. What is the main trade-off?",
+      [("Faster reads, but extra storage and slower writes.", True), ("Faster writes, but slower reads.", False),
+       ("No effect on performance or storage.", False), ("It removes the need for a primary key.", False)],
+      explanation="Indexes speed up lookups and joins but must be maintained on INSERT/UPDATE/DELETE and consume additional disk space.")
+
+    # CYB220 Cybersecurity Fundamentals (7)
+    q("cyb_q1", cyb220, rachel, "single_choice", "easy",
+      "What does the “C” in the CIA triad stand for?",
+      [("Confidentiality", True), ("Control", False), ("Certification", False), ("Continuity", False)],
+      explanation="The CIA triad is Confidentiality, Integrity and Availability — the three core goals of information security.")
+    q("cyb_q2", cyb220, rachel, "true_false", "easy",
+      "Multi-factor authentication requires two or more different types of evidence to verify a user's identity.", correct="true",
+      explanation="MFA combines factors such as something you know (password), something you have (phone/token) or something you are (biometrics).")
+    q("cyb_q3", cyb220, rachel, "single_choice", "medium",
+      "Which practice best protects user passwords stored in a database?",
+      [("Hashing them with a salted algorithm such as bcrypt.", True), ("Storing them in plaintext for support staff.", False),
+       ("Emailing each user's password to the administrator.", False), ("Writing them on a shared spreadsheet.", False)],
+      explanation="Salted bcrypt hashes are one-way and unique per password, so a database leak does not reveal the original passwords.")
+    q("cyb_q4", cyb220, rachel, "multiple_choice", "medium",
+      "Which of the following are common signs of a phishing email? (Select all that apply.)",
+      [("An urgent threat demanding immediate action.", True),
+       ("A sender domain that imitates a trusted organisation.", True),
+       ("An unexpected attachment or login link.", True),
+       ("The message always uses the exact official domain and never requests credentials.", False)],
+      explanation="Phishing messages create urgency, spoof trusted senders and lure users into clicking links, opening attachments or revealing credentials.")
+    q("cyb_q5", cyb220, rachel, "single_choice", "medium",
+      "Which protocol encrypts web traffic between a browser and a server?",
+      [("HTTPS (HTTP over TLS)", True), ("HTTP", False), ("FTP", False), ("Telnet", False)],
+      explanation="HTTPS wraps HTTP in TLS, providing encryption, integrity and server authentication.")
+    q("cyb_q6", cyb220, rachel, "short_answer", "medium",
+      "Explain the difference between hashing and encryption.",
+      correct="Hashing is a one-way function that produces a fixed-length digest and is used to verify integrity or store passwords; it cannot be reversed. Encryption is reversible with a key and protects confidentiality so authorised parties can decrypt the data.",
+      explanation="Look for one-way vs reversible and the different security goals (integrity/passwords vs confidentiality).")
+    q("cyb_q7", cyb220, rachel, "single_choice", "hard",
+      "An attacker tricks a logged-in user's browser into sending an unwanted state-changing request to a banking site. What is this attack called?",
+      [("Cross-Site Request Forgery (CSRF)", True), ("SQL injection", False), ("Denial of service", False), ("Brute-force password guessing", False)],
+      explanation="CSRF abuses the browser's automatically attached credentials (such as cookies) to submit an unintended request; anti-CSRF tokens or SameSite cookies mitigate it.")
+
     db.session.flush()
 
     # ------------------------------------------------------------------
@@ -665,12 +946,14 @@ def seed_database():
         [(questions["cs201_q1"], 5), (questions["cs201_q4"], 5), (questions["cs201_q6"], 5),
          (questions["cs201_q7"], 10), (questions["cs201_q8"], 10), (questions["cs201_q9"], 5), (questions["cs201_q10"], 5)],
         description="Covers weeks 1–5: complexity, linear structures, hash tables, trees, graphs and sorting. Includes one short-answer question graded by your instructor.",
+        results_released=False,
     )
     cs201_final = _exam(
-        cs201, "Final Exam: Algorithms in Practice (Draft)", now + timedelta(days=12), now + timedelta(days=12, hours=2),
-        90, 60, "draft", True,
-        [(questions["cs201_q4"], 10), (questions["cs201_q8"], 15), (questions["cs201_q9"], 10)],
-        description="Cumulative final exam. This draft is still being assembled.",
+        cs201, "Final Exam: Algorithms in Practice", now + timedelta(days=6), now + timedelta(days=6, hours=2),
+        90, 60, "published", True,
+        [(questions["cs201_q2"], 5), (questions["cs201_q3"], 10), (questions["cs201_q5"], 5),
+         (questions["cs201_q6"], 5), (questions["cs201_q8"], 10), (questions["cs201_q9"], 5), (questions["cs201_q10"], 5)],
+        description="Cumulative final exam covering stacks, linked lists, hashing, trees, graphs and sorting, with one short-answer design question.",
     )
     cs305_test = _exam(
         cs305, "HTTP & REST Fundamentals Test", now - timedelta(days=1), now + timedelta(days=6),
@@ -700,25 +983,158 @@ def seed_database():
         description="Short quiz on limits, continuity, differentiation rules and even/odd functions.",
     )
     lang_checkpoint = _exam(
-        lang101, "Academic Writing Checkpoint", now - timedelta(hours=6), now + timedelta(days=3),
+        lang101, "Midterm: Academic Writing Checkpoint", now - timedelta(hours=6), now + timedelta(days=3),
         40, 60, "published", True,
         [(questions["lang_q1"], 5), (questions["lang_q2"], 10), (questions["lang_q3"], 5),
          (questions["lang_q4"], 5), (questions["lang_q5"], 10), (questions["lang_q6"], 5)],
         description="Assess your understanding of thesis statements, paragraph cohesion, academic style and ethical source use.",
     )
     bus_quiz = _exam(
-        bus150, "Marketing Foundations Quiz", now - timedelta(hours=9), now + timedelta(days=4),
+        bus150, "Midterm: Marketing Foundations", now - timedelta(hours=9), now + timedelta(days=4),
         30, 60, "published", False,
         [(questions["bus_q1"], 5), (questions["bus_q2"], 10), (questions["bus_q3"], 5),
          (questions["bus_q4"], 5), (questions["bus_q5"], 5), (questions["bus_q6"], 10)],
         description="Covers the marketing mix, SEO, funnel metrics and the AIDA framework. Correct answers are hidden until the window closes.",
     )
     ai_quiz = _exam(
-        ai220, "Machine Learning Fundamentals Quiz", now - timedelta(days=1), now + timedelta(days=5),
+        ai220, "Midterm: Machine Learning Fundamentals", now - timedelta(days=1), now + timedelta(days=5),
         35, 65, "published", True,
         [(questions["ai_q1"], 5), (questions["ai_q2"], 5), (questions["ai_q3"], 5),
          (questions["ai_q4"], 10), (questions["ai_q5"], 5), (questions["ai_q7"], 5)],
         description="Covers learning paradigms, evaluation metrics, the validation split and overfitting.",
+    )
+    # ---- Midterm & Final exams for every other published course ----------
+    cs305_midterm = _exam(
+        cs305, "Midterm Exam: Full-Stack Architecture & APIs", now - timedelta(days=2), now + timedelta(days=5),
+        45, 60, "published", True,
+        [(questions["cs305_q1"], 5), (questions["cs305_q2"], 5), (questions["cs305_q3"], 5),
+         (questions["cs305_q4"], 10), (questions["cs305_q5"], 5), (questions["cs305_q6"], 10)],
+        description="Midterm covering HTTP/REST, JWT authentication, password hashing, React hooks and the difference between authentication and authorization.",
+    )
+    cs305_final = _exam(
+        cs305, "Final Exam: Full-Stack Capstone", now + timedelta(days=9), now + timedelta(days=9, hours=2),
+        60, 60, "published", True,
+        [(questions["cs305_q2"], 5), (questions["cs305_q3"], 5), (questions["cs305_q4"], 10),
+         (questions["cs305_q5"], 5), (questions["cs305_q6"], 10), (questions["cs305_q7"], 5)],
+        description="Final exam covering status codes, JWT handling, password storage, React hooks and list reconciliation.",
+    )
+    ds210_final = _exam(
+        ds210, "Final Exam: Data Science", now + timedelta(days=8), now + timedelta(days=8, hours=2),
+        50, 60, "published", True,
+        [(questions["ds210_q1"], 5), (questions["ds210_q2"], 5), (questions["ds210_q4"], 5),
+         (questions["ds210_q5"], 5), (questions["ds210_q6"], 10), (questions["ds210_q7"], 5)],
+        description="Final exam covering pandas DataFrames, missing values, data splitting and visualisation of skewed data.",
+    )
+    ma110_midterm = _exam(
+        ma110, "Midterm Exam: Calculus I", now - timedelta(hours=3), now + timedelta(days=5),
+        45, 60, "published", True,
+        [(questions["ma110_q1"], 5), (questions["ma110_q2"], 5), (questions["ma110_q3"], 5),
+         (questions["ma110_q4"], 5), (questions["ma110_q5"], 10), (questions["ma110_q6"], 10)],
+        description="Midterm on limits, continuity, basic derivative rules and the chain rule.",
+    )
+    ma110_final = _exam(
+        ma110, "Final Exam: Calculus I", now + timedelta(days=10), now + timedelta(days=10, hours=2),
+        60, 60, "published", True,
+        [(questions["ma110_q1"], 5), (questions["ma110_q3"], 5), (questions["ma110_q4"], 5),
+         (questions["ma110_q5"], 10), (questions["ma110_q6"], 10), (questions["ma110_q7"], 5)],
+        description="Cumulative final covering differentiation, even functions, the chain rule and definite integrals.",
+    )
+    lang_final = _exam(
+        lang101, "Final Exam: Academic Writing", now + timedelta(days=7), now + timedelta(days=7, hours=2),
+        50, 60, "published", True,
+        [(questions["lang_q1"], 5), (questions["lang_q2"], 10), (questions["lang_q3"], 5),
+         (questions["lang_q4"], 5), (questions["lang_q5"], 10), (questions["lang_q6"], 5)],
+        description="Final exam assessing thesis statements, academic style, citation ethics, paraphrasing and paragraph cohesion.",
+    )
+    bus_final = _exam(
+        bus150, "Final Exam: Digital Marketing Strategy", now + timedelta(days=9), now + timedelta(days=9, hours=2),
+        45, 60, "published", True,
+        [(questions["bus_q1"], 5), (questions["bus_q2"], 10), (questions["bus_q3"], 5),
+         (questions["bus_q4"], 5), (questions["bus_q5"], 5), (questions["bus_q6"], 10)],
+        description="Final exam covering the marketing mix, campaign metrics, SEO, AIDA and content marketing.",
+    )
+    ai_final = _exam(
+        ai220, "Final Exam: Applied Machine Learning", now + timedelta(days=8), now + timedelta(days=8, hours=2),
+        45, 60, "published", True,
+        [(questions["ai_q1"], 5), (questions["ai_q2"], 5), (questions["ai_q3"], 5),
+         (questions["ai_q4"], 10), (questions["ai_q5"], 5), (questions["ai_q7"], 5)],
+        description="Final exam covering supervised and unsupervised learning, validation, overfitting and regularisation.",
+    )
+    swe_midterm = _exam(
+        swe301, "Midterm Exam: Software Engineering", now - timedelta(days=1), now + timedelta(days=5),
+        50, 60, "published", True,
+        [(questions["swe_q1"], 5), (questions["swe_q2"], 10), (questions["swe_q3"], 5),
+         (questions["swe_q4"], 5), (questions["swe_q5"], 5), (questions["swe_q6"], 10)],
+        description="Midterm covering agile delivery, requirements quality, Scrum events, unit testing, the repository pattern and verification versus validation.",
+    )
+    swe_final = _exam(
+        swe301, "Final Exam: Software Engineering", now + timedelta(days=9), now + timedelta(days=9, hours=2),
+        60, 60, "published", True,
+        [(questions["swe_q1"], 5), (questions["swe_q2"], 10), (questions["swe_q3"], 5),
+         (questions["swe_q4"], 5), (questions["swe_q6"], 10), (questions["swe_q7"], 5)],
+        description="Final exam covering agile values, testable requirements, Scrum, unit testing, verification/validation and coupling/cohesion.",
+    )
+    swe_draft = _exam(
+        swe301, "SWE301 Project Defence (Draft)", now + timedelta(days=14), now + timedelta(days=14, hours=2),
+        45, 60, "draft", True,
+        [(questions["swe_q4"], 5), (questions["swe_q6"], 10)],
+        description="Draft assessment for the team project defence. Add more questions from the bank and publish when the rubric is finalized.",
+    )
+    dl_midterm = _exam(
+        dl310, "Midterm Exam: Deep Learning", now - timedelta(hours=5), now + timedelta(days=6),
+        50, 60, "published", True,
+        [(questions["dl_q1"], 5), (questions["dl_q2"], 5), (questions["dl_q3"], 5),
+         (questions["dl_q4"], 10), (questions["dl_q5"], 5), (questions["dl_q6"], 10)],
+        description="Midterm on backpropagation, dropout, activation functions, regularisation, convolutions and validation sets.",
+    )
+    dl_final = _exam(
+        dl310, "Final Exam: Deep Learning", now + timedelta(days=10), now + timedelta(days=10, hours=2),
+        60, 60, "published", True,
+        [(questions["dl_q1"], 5), (questions["dl_q2"], 5), (questions["dl_q4"], 10),
+         (questions["dl_q5"], 5), (questions["dl_q6"], 10), (questions["dl_q7"], 5)],
+        description="Final exam on training deep networks, regularisation, CNNs, validation and self-attention in Transformers.",
+    )
+    cs101_midterm = _exam(
+        cs101, "Midterm Exam: Introduction to Computer Science", now - timedelta(days=2), now + timedelta(days=5),
+        40, 60, "published", True,
+        [(questions["cs101_q1"], 5), (questions["cs101_q2"], 5), (questions["cs101_q3"], 5),
+         (questions["cs101_q4"], 10), (questions["cs101_q5"], 5), (questions["cs101_q6"], 10)],
+        description="Midterm on computer hardware, binary numbers, volatile memory, input devices, loops and algorithms.",
+    )
+    cs101_final = _exam(
+        cs101, "Final Exam: Introduction to Computer Science", now + timedelta(days=8), now + timedelta(days=8, hours=2),
+        45, 60, "published", True,
+        [(questions["cs101_q1"], 5), (questions["cs101_q2"], 5), (questions["cs101_q3"], 5),
+         (questions["cs101_q4"], 10), (questions["cs101_q6"], 10), (questions["cs101_q7"], 5)],
+        description="Final exam covering CPU and memory, binary representation, input devices, algorithms and how data travels across the internet.",
+    )
+    db_midterm = _exam(
+        db230, "Midterm Exam: Database Systems", now - timedelta(days=1), now + timedelta(days=5),
+        45, 60, "published", True,
+        [(questions["db_q1"], 5), (questions["db_q2"], 10), (questions["db_q3"], 5),
+         (questions["db_q4"], 5), (questions["db_q5"], 5), (questions["db_q6"], 10)],
+        description="Midterm on keys, ACID transactions, normalisation, foreign keys, HAVING and referential integrity.",
+    )
+    db_final = _exam(
+        db230, "Final Exam: Database Systems", now + timedelta(days=9), now + timedelta(days=9, hours=2),
+        50, 60, "published", True,
+        [(questions["db_q1"], 5), (questions["db_q2"], 10), (questions["db_q3"], 5),
+         (questions["db_q4"], 5), (questions["db_q6"], 10), (questions["db_q7"], 5)],
+        description="Final exam covering primary keys, ACID, 3NF, foreign keys, index trade-offs and referential integrity.",
+    )
+    cyb_midterm = _exam(
+        cyb220, "Midterm Exam: Cybersecurity Fundamentals", now - timedelta(hours=4), now + timedelta(days=6),
+        40, 60, "published", True,
+        [(questions["cyb_q1"], 5), (questions["cyb_q2"], 5), (questions["cyb_q3"], 5),
+         (questions["cyb_q4"], 10), (questions["cyb_q5"], 5), (questions["cyb_q6"], 10)],
+        description="Midterm on the CIA triad, MFA, password hashing, phishing indicators, HTTPS/TLS and hashing versus encryption.",
+    )
+    cyb_final = _exam(
+        cyb220, "Final Exam: Cybersecurity Fundamentals", now + timedelta(days=10), now + timedelta(days=10, hours=2),
+        45, 60, "published", True,
+        [(questions["cyb_q1"], 5), (questions["cyb_q2"], 5), (questions["cyb_q3"], 5),
+         (questions["cyb_q4"], 10), (questions["cyb_q6"], 10), (questions["cyb_q7"], 5)],
+        description="Final exam covering security goals, authentication, secure password storage, phishing, hashing and CSRF.",
     )
     db.session.flush()
 
@@ -1017,6 +1433,31 @@ def seed_database():
     _live(ai220, "Model Evaluation Q&A", now + timedelta(days=5), now + timedelta(days=5, hours=1),
           "scheduled", "SC-1N6X3K", "Open Q&A on train/validation/test splits, cross-validation, precision/recall and regularisation.")
 
+    live_swe = _live(
+        swe301, "Live Workshop: Agile Requirements & User Stories", now - timedelta(minutes=20), now + timedelta(minutes=80),
+        "live", "SC-4AG1LE", "Turn a vague product idea into testable user stories with acceptance criteria. Bring your project backlog!",
+    )
+    for offset, user, content, kind in [
+        (19, daniel, "Welcome to the Software Engineering workshop! We will rewrite vague requirements into testable user stories together.", "chat"),
+        (16, daniel, "Warm-up: turn “the app should be fast” into a measurable non-functional requirement.", "question"),
+        (14, elena, "Search results should load in under 2 seconds for 95% of requests with 100 concurrent users.", "chat"),
+        (12, arjun, "Is that a performance requirement or a constraint?", "question"),
+        (11, daniel, "It is a non-functional performance requirement — and it is testable because we can measure it.", "answer"),
+        (8, grace, "Our group wrote acceptance criteria with Given/When/Then and it made the story much clearer.", "chat"),
+        (5, noah, "Should every user story have at least one acceptance criterion?", "question"),
+        (4, daniel, "Yes — if we cannot verify it, it is not ready for the sprint. We will review examples in a moment.", "answer"),
+    ]:
+        _msg(live_swe, user, content, kind, now - timedelta(minutes=offset))
+
+    _live(dl310, "Live Lab: Building Your First Neural Network", now + timedelta(days=1), now + timedelta(days=1, hours=2),
+          "scheduled", "SC-8DL2NN", "Code along in PyTorch: load a dataset, define a two-layer network, train with Adam and inspect the loss curve.")
+    _live(cs101, "Live Tutorial: How Computers Represent Data", now + timedelta(days=2), now + timedelta(days=2, hours=1),
+          "scheduled", "SC-5CS1B1", "Binary numbers, text encoding and image pixels explained with live demonstrations and Q&A.")
+    _live(db230, "Live Clinic: Database Schema Design & 3NF", now + timedelta(days=3), now + timedelta(days=3, hours=1),
+          "scheduled", "SC-6DB3NF", "Bring an ER diagram from your project and we will normalise it together to Third Normal Form.")
+    _live(cyb220, "Security Case Study: Anatomy of a Phishing Attack", now + timedelta(days=4), now + timedelta(days=4, hours=1),
+          "scheduled", "SC-2CYB4U", "Walk through a realistic phishing email, identify the red flags and discuss reporting and response.")
+
     # ------------------------------------------------------------------
     # 8. Announcements
     # ------------------------------------------------------------------
@@ -1065,6 +1506,36 @@ def seed_database():
     _ann(ai220, mei, "Notebook 3 and quiz reminder",
          "Notebook 3 on model evaluation is posted. Remember to keep the test set untouched until your final evaluation, and complete the fundamentals quiz before the weekend.",
          now - timedelta(days=1))
+    _ann(swe301, daniel, "Welcome to Software Engineering",
+         "This course follows the full software lifecycle. Start with the week 1 chapter on agile values, then read the requirements engineering notes before our first live workshop.",
+         now - timedelta(days=7))
+    _ann(swe301, daniel, "Midterm window is open + live workshop today",
+         "The Software Engineering midterm is now open for five days. Join today's live workshop on turning vague requirements into testable user stories before you attempt it.",
+         now - timedelta(hours=5))
+    _ann(dl310, mei, "Deep Learning midterm is live",
+         "The Deep Learning midterm covers backpropagation, regularisation, convolutions and validation. It closes in six days; review weeks 1–3 and bring questions to the live lab.",
+         now - timedelta(hours=6))
+    _ann(dl310, mei, "PyTorch setup before the live lab",
+         "Please install PyTorch and Jupyter before the live lab. The week 1 chapter links to the official beginner tutorial — run the first example so we can start coding together.",
+         now - timedelta(days=2))
+    _ann(cs101, rachel, "Welcome to Introduction to Computer Science",
+         "No prior programming experience is needed. Read the week 1 material on computer hardware and try the binary practice in week 2 before the midterm.",
+         now - timedelta(days=8))
+    _ann(cs101, rachel, "Midterm is open — study guide posted",
+         "The midterm is open for five days and covers hardware, binary representation, input devices, loops and algorithms. The week 1–3 chapters are your study guide.",
+         now - timedelta(days=1))
+    _ann(db230, daniel, "Database Systems midterm is now open",
+         "The midterm covers keys, ACID, normalisation, foreign keys and SQL grouping. Work through the MySQL tutorial linked in week 1 if you want extra practice.",
+         now - timedelta(days=1))
+    _ann(db230, daniel, "Live clinic: bring your ER diagram",
+         "Our next live session is a schema clinic. Post your ER diagram in the discussion board beforehand and we will normalise one or two examples live.",
+         now - timedelta(hours=8))
+    _ann(cyb220, rachel, "Cybersecurity midterm is open",
+         "The midterm covers the CIA triad, MFA, password hashing, phishing signs, HTTPS and the difference between hashing and encryption. It closes in six days.",
+         now - timedelta(hours=7))
+    _ann(cyb220, rachel, "Phishing awareness week",
+         "If you receive a suspicious email on campus, report it instead of clicking. Our live case study session will walk through a realistic phishing message step by step.",
+         now - timedelta(days=2))
 
     # ------------------------------------------------------------------
     # 9. Discussions + replies
@@ -1150,6 +1621,39 @@ def seed_database():
           "Is a single validation split enough, or should we always use k-fold cross-validation?",
           now - timedelta(days=1, hours=3), [
               (mei, "A single validation split is a reasonable start when data is plentiful. k-fold gives a more reliable estimate on small datasets at the cost of training k models. Never use the test set for either.", now - timedelta(days=1, hours=2)),
+          ])
+    _disc(swe301, elena, "How detailed should acceptance criteria be?",
+          "Our team is writing user stories for the course project. How many acceptance criteria should one story have, and how specific should they be?",
+          now - timedelta(hours=8), [
+              (daniel, "Aim for the smallest set that makes the story verifiable. Each criterion should describe an observable behaviour — Given a context, When an action happens, Then a measurable outcome occurs.", now - timedelta(hours=7)),
+              (arjun, "We also add one negative case per story, such as an invalid input returning a clear error message. It catches edge cases early.", now - timedelta(hours=6)),
+          ])
+    _disc(swe301, liam, "Kanban vs Scrum for a two-person project?",
+          "Does a two-person course team need full Scrum ceremonies, or is a simple Kanban board enough?",
+          now - timedelta(days=1, hours=2), [
+              (daniel, "Use the principles rather than the ceremony count: a visible backlog, short iterations, a definition of done and a short weekly review. A simple Kanban board with a clear WIP limit works well for two people.", now - timedelta(days=1, hours=1)),
+          ])
+    _disc(dl310, kenji, "Why does ReLU reduce vanishing gradients?",
+          "I understand that sigmoid squashes values, but why is ReLU's gradient better for deep networks?",
+          now - timedelta(hours=10), [
+              (mei, "For positive inputs ReLU's local gradient is exactly 1, so gradients do not shrink at every layer the way they do through sigmoid's derivative (at most 0.25). The trade-off is that negative units can become inactive; LeakyReLU or GELU address that.", now - timedelta(hours=9)),
+              (maya, "Visualising the gradient magnitude per layer in the notebook made this click for me.", now - timedelta(hours=8)),
+          ])
+    _disc(cs101, sofia, "Binary numbers still confusing",
+          "Could someone explain how to convert a decimal number to binary in a simple way? The place-value table in the chapter helped a little.",
+          now - timedelta(hours=12), [
+              (rachel, "Use repeated division by 2 and read the remainders bottom-to-top, or subtract the largest power of 2 that fits. For example 13 = 8 + 4 + 1 = 1101.", now - timedelta(hours=11)),
+              (noah, "The largest-power method is fastest for me: write the powers 8,4,2,1 and mark which ones add up to your number.", now - timedelta(hours=10)),
+          ])
+    _disc(db230, aisha, "When is denormalisation acceptable?",
+          "We normalised our project schema to 3NF. Our teacher mentioned denormalisation — when would we intentionally break 3NF?",
+          now - timedelta(hours=9), [
+              (daniel, "When a measured read-performance need justifies the redundancy and you can keep copies consistent in one transaction. Typical examples are reporting snapshots or a cached aggregate column. Document the reason and add tests to prevent drift.", now - timedelta(hours=8)),
+          ])
+    _disc(cyb220, lucas, "Hashing vs encryption in one example",
+          "If a website stores my password and also sends my payment details, which technique protects each one?",
+          now - timedelta(hours=11), [
+              (rachel, "The password is hashed with a salt (one-way) because the site only needs to verify it. Payment details must be encrypted in transit with TLS and at rest, because the system needs to read them later — and only authorised services hold the key.", now - timedelta(hours=10)),
           ])
 
     # ------------------------------------------------------------------

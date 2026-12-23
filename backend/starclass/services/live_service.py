@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from ..errors import ApiError
 from ..extensions import db
-from ..models import LiveMessage, LiveSession
+from ..models import LiveMessage, LiveParticipantState, LiveSession
 from ..repositories import CourseRepository, LiveRepository
 from ..serializers import serialize_live_message, serialize_live_session
 from ..utils import (
@@ -12,9 +12,11 @@ from ..utils import (
     LIVE_STATUSES,
     choice,
     optional_text,
+    parse_bool,
     parse_datetime,
     parse_int,
     required_text,
+    to_iso,
     utcnow,
 )
 from .common import record_audit
@@ -221,3 +223,85 @@ class LiveService:
         LiveRepository.add_message(message)
         db.session.commit()
         return serialize_live_message(message)
+
+    # ---- Microphone / camera / hand-raise state ----------------------
+    @staticmethod
+    def _state_dict(state):
+        return {
+            "session_id": state.session_id,
+            "user_id": state.user_id,
+            "is_muted": bool(state.is_muted),
+            "is_video_on": bool(state.is_video_on),
+            "hand_raised": bool(state.hand_raised),
+            "updated_at": to_iso(state.updated_at),
+        }
+
+    @staticmethod
+    def _get_or_create_state(session_id, user_id):
+        state = LiveRepository.get_participant_state(session_id, user_id)
+        if state is None:
+            state = LiveParticipantState(session_id=session_id, user_id=user_id)
+            LiveRepository.add_participant_state(state)
+        return state
+
+    @staticmethod
+    def _parse_state_patch(data):
+        patch = {}
+        for field in ("is_muted", "is_video_on", "hand_raised"):
+            if field in data:
+                if not isinstance(data[field], bool):
+                    raise ApiError(f"{field} must be true or false.", 400)
+                patch[field] = data[field]
+        if not patch:
+            raise ApiError("Provide at least one of is_muted, is_video_on or hand_raised.", 400)
+        return patch
+
+    @staticmethod
+    def update_my_state(user, session_id, data):
+        """A participant toggles their own microphone, camera or hand-raise state."""
+        session = _get_session_or_404(session_id)
+        ensure_live_access(user, session)
+        if not (user.role == "student" or session.teacher_id == user.id):
+            raise ApiError("Only session participants can update their own audio/video state.", 403, 40301)
+        if session.status != "live":
+            raise ApiError("Audio and video controls are only available while the session is live.", 409, 40915)
+        patch = LiveService._parse_state_patch(data)
+        state = LiveService._get_or_create_state(session.id, user.id)
+        for field, value in patch.items():
+            setattr(state, field, value)
+        db.session.commit()
+        return LiveService._state_dict(state)
+
+    @staticmethod
+    def update_participant_state(user, session_id, target_user_id, data):
+        """The host (or an admin) can mute or disable the camera of a participant."""
+        session = _get_session_or_404(session_id)
+        _ensure_host(user, session)
+        if session.status != "live":
+            raise ApiError("Audio and video controls are only available while the session is live.", 409, 40915)
+        is_participant = target_user_id == session.teacher_id or CourseRepository.get_enrollment(session.course_id, target_user_id)
+        if not is_participant:
+            raise ApiError("Participant not found in this live session.", 404, 40415)
+        patch = LiveService._parse_state_patch(data)
+        state = LiveService._get_or_create_state(session.id, target_user_id)
+        for field, value in patch.items():
+            setattr(state, field, value)
+        action = "muted" if patch.get("is_muted") is True else ("camera disabled" if patch.get("is_video_on") is False else "state updated")
+        record_audit(user, "live.participant_updated", "live_session", session.id, f"Host {action} for participant {target_user_id}")
+        db.session.commit()
+        return LiveService._state_dict(state)
+
+    @staticmethod
+    def mute_all_participants(user, session_id):
+        """Host control: mute every enrolled student in the live session."""
+        session = _get_session_or_404(session_id)
+        _ensure_host(user, session)
+        if session.status != "live":
+            raise ApiError("Audio and video controls are only available while the session is live.", 409, 40915)
+        students = [enrollment.student_id for enrollment in session.course.enrollments]
+        for student_id in students:
+            state = LiveService._get_or_create_state(session.id, student_id)
+            state.is_muted = True
+        record_audit(user, "live.muted_all", "live_session", session.id, f"Muted all {len(students)} students")
+        db.session.commit()
+        return {"muted_count": len(students)}

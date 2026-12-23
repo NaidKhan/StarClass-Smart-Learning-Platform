@@ -120,6 +120,7 @@ CREATE TABLE exams (
   status           ENUM('draft','published','closed') NOT NULL DEFAULT 'draft',
   shuffle_questions TINYINT(1)  NOT NULL DEFAULT 0,
   show_answers     TINYINT(1)   NOT NULL DEFAULT 1,
+  results_released TINYINT(1)   NOT NULL DEFAULT 0,
   created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_exams_course (course_id),
@@ -276,4 +277,20 @@ CREATE TABLE audit_logs (
   KEY idx_audit_logs_action (action),
   KEY idx_audit_logs_created (created_at),
   CONSTRAINT fk_audit_logs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 17. Live participant states (mic / camera / hand-raise per session + user) --
+CREATE TABLE live_participant_states (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  session_id  INT        NOT NULL,
+  user_id     INT        NOT NULL,
+  is_muted    TINYINT(1) NOT NULL DEFAULT 0,
+  is_video_on TINYINT(1) NOT NULL DEFAULT 1,
+  hand_raised TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at  DATETIME   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_live_participant_states_session_user (session_id, user_id),
+  KEY idx_live_participant_states_session (session_id),
+  KEY idx_live_participant_states_user (user_id),
+  CONSTRAINT fk_live_participant_states_session FOREIGN KEY (session_id) REFERENCES live_sessions(id) ON DELETE CASCADE,
+  CONSTRAINT fk_live_participant_states_user    FOREIGN KEY (user_id)    REFERENCES users(id)         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

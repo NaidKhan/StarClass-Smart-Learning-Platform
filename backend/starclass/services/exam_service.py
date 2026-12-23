@@ -145,8 +145,14 @@ def _attempt_payload(attempt, exam):
             "pass_score": exam.pass_score,
             "show_answers": bool(exam.show_answers),
             "shuffle_questions": bool(exam.shuffle_questions),
+            "results_released": bool(exam.results_released),
             "total_points": exam_total_points(exam),
             "course": {"id": exam.course.id, "title": exam.course.title, "code": exam.course.code},
+        },
+        "saved_answers": {
+            answer.question_id: answer.answer_text
+            for answer in attempt.answers
+            if answer.answer_text not in (None, "")
         },
         "questions": questions,
     }
@@ -233,7 +239,7 @@ class ExamService:
             start_at=parsed["start_at"], end_at=parsed["end_at"],
             duration_minutes=parsed["duration_minutes"], pass_score=parsed["pass_score"],
             shuffle_questions=parsed["shuffle_questions"], show_answers=parsed["show_answers"],
-            status="draft",
+            status="draft", results_released=False,
         )
         ExamRepository.add(exam)
         db.session.flush()
@@ -392,6 +398,126 @@ class ExamService:
         return _attempt_payload(attempt, exam)
 
     @staticmethod
+    def _parse_answer_map(raw_answers):
+        if not isinstance(raw_answers, list):
+            raise ApiError("answers must be a list of {question_id, answer} objects.", 400)
+        answer_map = {}
+        for item in raw_answers:
+            if not isinstance(item, dict):
+                raise ApiError("Each answer must be an object with question_id and answer.", 400)
+            qid = parse_int(item.get("question_id"), "question_id", 1)
+            answer_map[qid] = item.get("answer")
+        return answer_map
+
+    @staticmethod
+    def _finalize_attempt(attempt, exam, answer_map, tab_switch_count=None):
+        """Grade the supplied answers and finalize an in-progress attempt."""
+        for eq in exam.exam_questions:
+            question = eq.question
+            normalized, is_correct, _ = grade_objective(question, answer_map.get(question.id))
+            if is_objective(question.type):
+                points_awarded = float(eq.points) if is_correct else 0.0
+                graded = True
+            else:
+                points_awarded = 0.0
+                graded = False
+            existing = next((row for row in attempt.answers if row.question_id == question.id), None)
+            if existing is None:
+                attempt.answers.append(AttemptAnswer(
+                    question_id=question.id, answer_text=normalized, is_correct=is_correct,
+                    points_awarded=points_awarded, graded=graded, teacher_feedback="",
+                ))
+            else:
+                existing.answer_text = normalized
+                existing.is_correct = is_correct
+                existing.points_awarded = points_awarded
+                existing.graded = graded
+                existing.teacher_feedback = ""
+
+        has_short_answer = any(not is_objective(eq.question.type) for eq in exam.exam_questions)
+        objective_score = 0.0
+        for eq in exam.exam_questions:
+            if is_objective(eq.question.type):
+                row = next((a for a in attempt.answers if a.question_id == eq.question.id), None)
+                if row and row.is_correct:
+                    objective_score += float(eq.points)
+        now = utcnow()
+        attempt.objective_score = objective_score
+        attempt.subjective_score = 0.0
+        attempt.score = objective_score
+        if tab_switch_count is not None:
+            attempt.tab_switch_count = tab_switch_count
+        attempt.submitted_at = now
+        if has_short_answer:
+            attempt.status = "submitted"
+        else:
+            attempt.status = "graded"
+            attempt.graded_at = now
+        return attempt
+
+    @staticmethod
+    def autosave_exam(user, exam_id, data):
+        """Persist in-progress answers server-side so teachers can monitor and force-submit."""
+        exam = _get_exam_or_404(exam_id)
+        if user.role != "student":
+            raise ApiError("Only students can autosave exam answers.", 403, 40301)
+        attempt = ExamRepository.get_attempt_for_student(exam.id, user.id)
+        if attempt is None:
+            raise ApiError("You have not started this exam.", 400)
+        if attempt.status != "in_progress":
+            raise ApiError("This exam has already been submitted.", 409, 40909)
+        answer_map = ExamService._parse_answer_map(data.get("answers", []))
+        if "tab_switch_count" in data and data.get("tab_switch_count") is not None:
+            attempt.tab_switch_count = parse_int(data.get("tab_switch_count"), "tab_switch_count", 0, 1000)
+
+        allowed_questions = {eq.question.id: eq.question for eq in exam.exam_questions}
+        saved = 0
+        for question_id, raw_answer in answer_map.items():
+            question = allowed_questions.get(question_id)
+            if question is None:
+                continue
+            normalized, _, _ = grade_objective(question, raw_answer)
+            if normalized in (None, ""):
+                normalized = None
+            else:
+                saved += 1
+            row = next((a for a in attempt.answers if a.question_id == question_id), None)
+            if row is None:
+                attempt.answers.append(AttemptAnswer(
+                    question_id=question_id, answer_text=normalized, is_correct=None,
+                    points_awarded=0.0, graded=False, teacher_feedback="",
+                ))
+            else:
+                row.answer_text = normalized
+                row.is_correct = None
+                row.points_awarded = 0.0
+                row.graded = False
+                row.teacher_feedback = ""
+        db.session.commit()
+        return {"saved_count": saved, "saved_at": to_iso(utcnow()), "tab_switch_count": attempt.tab_switch_count}
+
+    @staticmethod
+    def get_attempt_state(user, exam_id):
+        """Lightweight state poll for the exam-taking page (deadline extensions / force submit)."""
+        exam = _get_exam_or_404(exam_id)
+        if user.role != "student":
+            raise ApiError("Only students can check their attempt state.", 403, 40301)
+        attempt = ExamRepository.get_attempt_for_student(exam.id, user.id)
+        if attempt is None:
+            raise ApiError("No attempt found for this exam.", 404, 40411)
+        return {
+            "attempt": {
+                "id": attempt.id,
+                "status": attempt.status,
+                "expires_at": to_iso(attempt.expires_at),
+                "submitted_at": to_iso(attempt.submitted_at),
+                "tab_switch_count": attempt.tab_switch_count,
+            },
+            "server_now": to_iso(utcnow()),
+            "saved_count": sum(1 for row in attempt.answers if row.answer_text not in (None, "")),
+        }
+
+    @staticmethod
     def submit_exam(user, exam_id, data):
         exam = _get_exam_or_404(exam_id)
         if user.role != "student":
@@ -402,57 +528,20 @@ class ExamService:
         if attempt.status != "in_progress":
             raise ApiError("This exam has already been submitted.", 409, 40909)
 
-        raw_answers = data.get("answers", [])
-        if not isinstance(raw_answers, list):
-            raise ApiError("answers must be a list of {question_id, answer} objects.", 400)
-        answer_map = {}
-        for item in raw_answers:
-            if not isinstance(item, dict):
-                raise ApiError("Each answer must be an object with question_id and answer.", 400)
-            qid = parse_int(item.get("question_id"), "question_id", 1)
-            answer_map[qid] = item.get("answer")
-        tab_switch_count = parse_int(data.get("tab_switch_count", 0), "tab_switch_count", 0, 1000)
-
-        objective_score = 0.0
-        has_short_answer = False
-        new_answers = []
-        for eq in exam.exam_questions:
-            question = eq.question
-            normalized, is_correct, _ = grade_objective(question, answer_map.get(question.id))
-            if is_objective(question.type):
-                points_awarded = float(eq.points) if is_correct else 0.0
-                graded = True
-                objective_score += points_awarded
-            else:
-                has_short_answer = True
-                points_awarded = 0.0
-                graded = False
-            new_answers.append(AttemptAnswer(
-                question_id=question.id, answer_text=normalized, is_correct=is_correct,
-                points_awarded=points_awarded, graded=graded, teacher_feedback="",
-            ))
-
-        for answer in new_answers:
-            attempt.answers.append(answer)
-        now = utcnow()
-        attempt.objective_score = objective_score
-        attempt.subjective_score = 0.0
-        attempt.score = objective_score
-        attempt.tab_switch_count = tab_switch_count
-        attempt.submitted_at = now
-        if has_short_answer:
-            attempt.status = "submitted"
-        else:
-            attempt.status = "graded"
-            attempt.graded_at = now
+        answer_map = ExamService._parse_answer_map(data.get("answers", []))
+        tab_switch_count = parse_int(data.get("tab_switch_count", attempt.tab_switch_count or 0),
+                                     "tab_switch_count", 0, 1000)
+        ExamService._finalize_attempt(attempt, exam, answer_map, tab_switch_count)
         db.session.commit()
-        return serialize_attempt_detail(attempt, reveal_answers=bool(exam.show_answers))
+        return serialize_attempt_detail(
+            attempt, reveal_answers=bool(exam.show_answers), hide_unreleased=True
+        )
 
     # ---- Results and grading ----------------------------------------
     @staticmethod
     def list_my_attempts(user):
         attempts = ExamRepository.list_attempts_for_student(user.id)
-        return [serialize_attempt_summary(attempt) for attempt in attempts]
+        return [serialize_attempt_summary(attempt, hide_unreleased=True) for attempt in attempts]
 
     @staticmethod
     def get_attempt(user, attempt_id):
@@ -464,17 +553,89 @@ class ExamService:
         if not is_staff and attempt.student_id != user.id:
             raise ApiError("You do not have permission to view this attempt.", 403, 40301)
         reveal = is_staff or (bool(exam.show_answers) and attempt.status != "in_progress")
-        return serialize_attempt_detail(attempt, reveal_answers=reveal)
+        return serialize_attempt_detail(
+            attempt, reveal_answers=reveal, hide_unreleased=not is_staff
+        )
+
+    @staticmethod
+    def extend_attempt(user, attempt_id, data):
+        """Teacher control: grant extra minutes to an in-progress attempt."""
+        attempt = ExamRepository.get_attempt(attempt_id)
+        if attempt is None:
+            raise ApiError("Attempt not found.", 404, 40411)
+        exam = attempt.exam
+        _ensure_exam_manager(user, exam)
+        if attempt.status != "in_progress":
+            raise ApiError("Only an in-progress attempt can be extended.", 409, 40911)
+        minutes = parse_int(data.get("minutes", 5), "minutes", 1, 120)
+        from datetime import timedelta
+
+        now = utcnow()
+        base = max(attempt.expires_at, now)
+        attempt.expires_at = base + timedelta(minutes=minutes)
+        record_audit(
+            user, "attempt.extended", "attempt", attempt.id,
+            f"Extended {attempt.student.full_name}'s attempt for '{exam.title}' by {minutes} min",
+        )
+        db.session.commit()
+        return {
+            "attempt": serialize_attempt_summary(attempt),
+            "added_minutes": minutes,
+            "expires_at": to_iso(attempt.expires_at),
+        }
+
+    @staticmethod
+    def force_submit_attempt(user, attempt_id):
+        """Teacher control: finalize an in-progress attempt from its autosaved answers."""
+        attempt = ExamRepository.get_attempt(attempt_id)
+        if attempt is None:
+            raise ApiError("Attempt not found.", 404, 40411)
+        exam = attempt.exam
+        _ensure_exam_manager(user, exam)
+        if attempt.status != "in_progress":
+            raise ApiError("Only an in-progress attempt can be force-submitted.", 409, 40911)
+        answer_map = {
+            row.question_id: row.answer_text
+            for row in attempt.answers
+            if row.answer_text not in (None, "")
+        }
+        ExamService._finalize_attempt(attempt, exam, answer_map)
+        record_audit(
+            user, "attempt.force_submitted", "attempt", attempt.id,
+            f"Force-submitted {attempt.student.full_name}'s attempt for '{exam.title}'",
+        )
+        db.session.commit()
+        return serialize_attempt_detail(attempt, reveal_answers=True)
+
+    @staticmethod
+    def release_results(user, exam_id, data):
+        """Teacher control: release or withhold exam results for students."""
+        exam = _get_exam_or_404(exam_id)
+        _ensure_exam_manager(user, exam)
+        if "released" not in data or not isinstance(data.get("released"), bool):
+            raise ApiError("released must be true or false.", 400)
+        exam.results_released = data["released"]
+        action = "exam.results_released" if exam.results_released else "exam.results_withheld"
+        state = "released" if exam.results_released else "withheld"
+        record_audit(user, action, "exam", exam.id, f"Results {state} for exam '{exam.title}'")
+        db.session.commit()
+        return ExamService.get_exam(user, exam.id)
 
     @staticmethod
     def list_exam_attempts(user, exam_id):
         exam = _get_exam_or_404(exam_id)
         _ensure_exam_manager(user, exam)
-        attempts = sorted(
-            exam.attempts,
-            key=lambda a: (a.submitted_at is not None, a.submitted_at or a.started_at, a.id),
+        in_progress = sorted(
+            [a for a in exam.attempts if a.status == "in_progress"],
+            key=lambda a: (a.started_at or a.expires_at, a.id),
             reverse=True,
         )
+        completed = sorted(
+            [a for a in exam.attempts if a.status != "in_progress"],
+            key=lambda a: (a.submitted_at is not None, a.submitted_at or a.started_at or a.expires_at, a.id),
+            reverse=True,
+        )
+        attempts = in_progress + completed
         return {
             "exam": serialize_exam_summary(exam),
             "analytics": _exam_analytics(exam),

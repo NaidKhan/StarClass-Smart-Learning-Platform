@@ -129,18 +129,20 @@ def serialize_exam_question(exam_question, include_answer=True):
     }
 
 
-def attempt_my_summary(attempt, exam=None):
+def attempt_my_summary(attempt, exam=None, hide_unreleased=True):
     """Compact attempt summary attached to exam cards for students."""
     if attempt is None:
         return None
     exam = exam or attempt.exam
     total = exam_total_points(exam)
     percentage = round((attempt.score / total) * 100, 1) if total else 0.0
+    unreleased = bool(hide_unreleased and not exam.results_released and attempt.status != "in_progress")
     return {
         "id": attempt.id,
         "status": attempt.status,
-        "score": round(attempt.score, 2),
-        "percentage": percentage,
+        "score": None if unreleased else round(attempt.score, 2),
+        "percentage": None if unreleased else percentage,
+        "results_released": bool(exam.results_released),
         "started_at": to_iso(attempt.started_at),
         "submitted_at": to_iso(attempt.submitted_at),
         "expires_at": to_iso(attempt.expires_at),
@@ -165,10 +167,12 @@ def serialize_exam_summary(exam, my_attempt=None):
         "status": exam.status,
         "shuffle_questions": bool(exam.shuffle_questions),
         "show_answers": bool(exam.show_answers),
+        "results_released": bool(exam.results_released),
         "questions_count": len(exam.exam_questions),
         "total_points": total_points,
         "attempts_count": len(attempts),
         "pending_grading_count": len([a for a in attempts if a.status == "submitted"]),
+        "in_progress_count": len([a for a in attempts if a.status == "in_progress"]),
         "created_at": to_iso(exam.created_at),
         "updated_at": to_iso(exam.updated_at),
     }
@@ -186,10 +190,14 @@ def serialize_exam_detail(exam, include_questions=True, include_answer=True):
     return data
 
 
-def serialize_attempt_summary(attempt):
+def serialize_attempt_summary(attempt, hide_unreleased=False):
     exam = attempt.exam
     total_points = exam_total_points(exam)
     percentage = round((attempt.score / total_points) * 100, 1) if total_points else 0.0
+    unreleased = bool(hide_unreleased and not exam.results_released and attempt.status != "in_progress")
+    answer_activity = [answer.updated_at for answer in attempt.answers if answer.updated_at is not None]
+    answered_count = sum(1 for answer in attempt.answers if answer.answer_text not in (None, ""))
+    last_activity = max(answer_activity) if answer_activity else attempt.started_at
     return {
         "id": attempt.id,
         "exam_id": exam.id,
@@ -199,13 +207,17 @@ def serialize_attempt_summary(attempt):
         if exam.course else None,
         "student": user_brief(attempt.student),
         "status": attempt.status,
-        "score": round(attempt.score, 2),
-        "objective_score": round(attempt.objective_score, 2),
-        "subjective_score": round(attempt.subjective_score, 2),
+        "results_released": bool(exam.results_released),
+        "score": None if unreleased else round(attempt.score, 2),
+        "objective_score": None if unreleased else round(attempt.objective_score, 2),
+        "subjective_score": None if unreleased else round(attempt.subjective_score, 2),
         "total_points": total_points,
-        "percentage": percentage,
+        "percentage": None if unreleased else percentage,
         "pass_score": exam.pass_score,
-        "passed": percentage >= exam.pass_score if attempt.status == "graded" else None,
+        "passed": (percentage >= exam.pass_score) if (attempt.status == "graded" and not unreleased) else None,
+        "questions_count": len(exam.exam_questions),
+        "answered_count": answered_count,
+        "last_activity_at": to_iso(last_activity),
         "started_at": to_iso(attempt.started_at),
         "expires_at": to_iso(attempt.expires_at),
         "submitted_at": to_iso(attempt.submitted_at),
@@ -216,10 +228,19 @@ def serialize_attempt_summary(attempt):
     }
 
 
-def serialize_attempt_detail(attempt, reveal_answers=True):
-    """Detailed attempt with per-question answers for result pages and grading."""
+def serialize_attempt_detail(attempt, reveal_answers=True, hide_unreleased=False):
+    """Detailed attempt with per-question answers for result pages and grading.
+
+    When results are withheld by the teacher and the viewer is a student,
+    scores and answers are omitted until the teacher releases results.
+    """
     exam = attempt.exam
-    data = serialize_attempt_summary(attempt)
+    data = serialize_attempt_summary(attempt, hide_unreleased=hide_unreleased)
+    unreleased = bool(hide_unreleased and not exam.results_released and attempt.status != "in_progress")
+    if unreleased:
+        data["answers"] = []
+        data["reveal_answers"] = False
+        return data
     eq_by_question = {item.question_id: item for item in exam.exam_questions}
     answers_by_question = {answer.question_id: answer for answer in attempt.answers}
     answer_rows = []
@@ -270,11 +291,21 @@ def serialize_live_message(message):
 
 def serialize_live_session(session, include_messages=False):
     enrolled_students = [e.student for e in session.course.enrollments if e.student is not None] if session.course else []
+    state_map = {state.user_id: state for state in getattr(session, "participant_states", [])}
+
+    def state_for(user_id):
+        state = state_map.get(user_id)
+        return {
+            "is_muted": bool(state.is_muted) if state else False,
+            "is_video_on": bool(state.is_video_on) if state else True,
+            "hand_raised": bool(state.hand_raised) if state else False,
+        }
+
     participants = []
     if session.teacher is not None:
-        participants.append({**user_brief(session.teacher), "is_host": True})
+        participants.append({**user_brief(session.teacher), "is_host": True, **state_for(session.teacher.id)})
     for student in sorted(enrolled_students, key=lambda item: item.full_name):
-        participants.append({**user_brief(student), "is_host": False})
+        participants.append({**user_brief(student), "is_host": False, **state_for(student.id)})
     data = {
         "id": session.id,
         "course_id": session.course_id,
@@ -289,6 +320,9 @@ def serialize_live_session(session, include_messages=False):
         "status": session.status,
         "participant_count": len(participants),
         "participants": participants,
+        "muted_count": sum(1 for item in participants if item["is_muted"]),
+        "camera_off_count": sum(1 for item in participants if not item["is_video_on"]),
+        "hand_raised_count": sum(1 for item in participants if item["hand_raised"]),
         "messages_count": len(session.messages),
         "created_at": to_iso(session.created_at),
         "updated_at": to_iso(session.updated_at),

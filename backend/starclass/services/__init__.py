@@ -7,6 +7,7 @@ from .exam_service import ExamService
 from .live_service import LiveService
 from .public_service import PublicService
 from .question_service import QuestionService
+from .search_service import SearchService
 
 __all__ = [
     "AdminService",
@@ -17,4 +18,5 @@ __all__ = [
     "LiveService",
     "PublicService",
     "QuestionService",
+    "SearchService",
 ]

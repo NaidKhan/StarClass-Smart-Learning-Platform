@@ -168,6 +168,7 @@ class Exam(db.Model):
     status = db.Column(db.String(20), nullable=False, default="draft", index=True)
     shuffle_questions = db.Column(db.Boolean, nullable=False, default=False)
     show_answers = db.Column(db.Boolean, nullable=False, default=True)
+    results_released = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
@@ -292,6 +293,33 @@ class LiveSession(db.Model):
         "LiveMessage", back_populates="session", cascade="all, delete-orphan",
         order_by="LiveMessage.id",
     )
+    participant_states = db.relationship(
+        "LiveParticipantState", back_populates="session", cascade="all, delete-orphan",
+    )
+
+
+class LiveParticipantState(db.Model):
+    """Per-session microphone/camera/hand state for a participant (student or host)."""
+
+    __tablename__ = "live_participant_states"
+    __table_args__ = (
+        db.UniqueConstraint("session_id", "user_id", name="uq_live_participant_states_session_user"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    session_id = db.Column(
+        db.Integer, db.ForeignKey("live_sessions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    is_muted = db.Column(db.Boolean, nullable=False, default=False)
+    is_video_on = db.Column(db.Boolean, nullable=False, default=True)
+    hand_raised = db.Column(db.Boolean, nullable=False, default=False)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+    session = db.relationship("LiveSession", back_populates="participant_states")
+    user = db.relationship("User", foreign_keys=[user_id], lazy="joined")
 
 
 class LiveMessage(db.Model):

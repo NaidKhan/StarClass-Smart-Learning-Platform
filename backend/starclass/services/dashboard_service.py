@@ -112,7 +112,10 @@ class DashboardService:
 
         completed_attempts = [a for a in my_attempts if a.status in ("submitted", "graded")]
         completed_attempts.sort(key=lambda a: a.submitted_at or a.started_at, reverse=True)
-        recent_results = [serialize_attempt_summary(attempt) for attempt in completed_attempts[:4]]
+        recent_results = [
+            serialize_attempt_summary(attempt, hide_unreleased=True)
+            for attempt in completed_attempts[:4]
+        ]
 
         announcements = []
         for course in courses:
@@ -120,7 +123,7 @@ class DashboardService:
         announcements.sort(key=lambda item: item.created_at, reverse=True)
         recent_announcements = [serialize_announcement(item) for item in announcements[:5]]
 
-        graded_attempts = [a for a in my_attempts if a.status == "graded"]
+        graded_attempts = [a for a in my_attempts if a.status == "graded" and a.exam.results_released]
         percentages = [_graded_percentage(a) for a in graded_attempts]
         live_now = len([s for s in sessions if s.status == "live"])
         stats = {
@@ -322,10 +325,15 @@ class DashboardService:
                         announcement.created_at, f"/app/courses/{course.id}", 30)
             for attempt in ExamRepository.list_attempts_for_student(user.id):
                 if attempt.status == "graded":
-                    percentage = _graded_percentage(attempt)
-                    add("result", f"Result ready: {attempt.exam.title}",
-                        f"Score {round(attempt.score, 1)}/{exam_total_points(attempt.exam)} ({round(percentage, 1)}%). Tap to review your answers.",
-                        attempt.graded_at or attempt.submitted_at, f"/app/results/{attempt.id}", 50)
+                    if attempt.exam.results_released:
+                        percentage = _graded_percentage(attempt)
+                        add("result", f"Result ready: {attempt.exam.title}",
+                            f"Score {round(attempt.score, 1)}/{exam_total_points(attempt.exam)} ({round(percentage, 1)}%). Tap to review your answers.",
+                            attempt.graded_at or attempt.submitted_at, f"/app/results/{attempt.id}", 50)
+                    else:
+                        add("result", f"Submission recorded: {attempt.exam.title}",
+                            "Your teacher has not released the results for this exam yet. You will be notified when they are available.",
+                            attempt.submitted_at, f"/app/results/{attempt.id}", 40)
         elif user.role == "teacher":
             courses = CourseRepository.list_by_teacher(user.id)
             for course in courses:

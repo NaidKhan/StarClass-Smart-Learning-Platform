@@ -113,6 +113,7 @@ CREATE TABLE exams (
 	status VARCHAR(20) NOT NULL, 
 	shuffle_questions BOOLEAN NOT NULL, 
 	show_answers BOOLEAN NOT NULL, 
+	results_released BOOLEAN NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
@@ -262,6 +263,21 @@ CREATE TABLE attempt_answers (
 	FOREIGN KEY(question_id) REFERENCES questions (id) ON DELETE CASCADE
 );
 
+-- TABLE: live_participant_states
+CREATE TABLE live_participant_states (
+	id INTEGER NOT NULL, 
+	session_id INTEGER NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	is_muted BOOLEAN NOT NULL, 
+	is_video_on BOOLEAN NOT NULL, 
+	hand_raised BOOLEAN NOT NULL, 
+	updated_at DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_live_participant_states_session_user UNIQUE (session_id, user_id), 
+	FOREIGN KEY(session_id) REFERENCES live_sessions (id) ON DELETE CASCADE, 
+	FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 -- INDEX: ix_users_role
 CREATE INDEX ix_users_role ON users (role);
 
@@ -384,3 +400,9 @@ CREATE INDEX ix_attempt_answers_attempt_id ON attempt_answers (attempt_id);
 
 -- INDEX: ix_attempt_answers_question_id
 CREATE INDEX ix_attempt_answers_question_id ON attempt_answers (question_id);
+
+-- INDEX: ix_live_participant_states_session_id
+CREATE INDEX ix_live_participant_states_session_id ON live_participant_states (session_id);
+
+-- INDEX: ix_live_participant_states_user_id
+CREATE INDEX ix_live_participant_states_user_id ON live_participant_states (user_id);

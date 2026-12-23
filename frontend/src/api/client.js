@@ -5,8 +5,21 @@ export const USER_KEY = 'starclass_user'
 
 // Centralised API base URL. All requests go through this Axios instance so the
 // JWT interceptor and unified error handling apply everywhere.
+// When VITE_API_BASE_URL is not set, derive the API host from the current page so
+// the same build works on a laptop (127.0.0.1) and on phones/tablets over Wi-Fi/LAN.
+function resolveApiBaseUrl() {
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim()
+  if (configured) return configured.replace(/\/$/, '')
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    return `${window.location.protocol}//${window.location.hostname}:5050/api`
+  }
+  return 'http://127.0.0.1:5050/api'
+}
+
+export const API_BASE_URL = resolveApiBaseUrl()
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5050/api',
+  baseURL: API_BASE_URL,
   timeout: 25000,
   headers: { 'Content-Type': 'application/json' },
 })

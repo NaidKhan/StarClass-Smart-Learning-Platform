@@ -17,6 +17,7 @@ import { toast } from '../utils/feedback'
 const DEMO_ACCOUNTS = {
   student: { role: 'Student', email: 'student@starclass.edu', password: 'Student@123', icon: <ReadOutlined />, tone: 'indigo' },
   teacher: { role: 'Teacher', email: 'teacher@starclass.edu', password: 'Teacher@123', icon: <TeamOutlined />, tone: 'teal' },
+  alex: { role: 'New Teacher · Alex', email: 'alex.morgan@starclass.edu', password: 'Teacher@123', icon: <TeamOutlined />, tone: 'blue' },
   admin: { role: 'Administrator', email: 'admin@starclass.edu', password: 'Admin@12345', icon: <SafetyCertificateOutlined />, tone: 'amber' },
 }
 

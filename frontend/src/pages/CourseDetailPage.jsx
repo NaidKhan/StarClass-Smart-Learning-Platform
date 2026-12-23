@@ -11,6 +11,8 @@ import {
   DeleteOutlined,
   EditOutlined,
   FileDoneOutlined,
+  FilePptOutlined,
+  DownloadOutlined,
   LinkOutlined,
   LockOutlined,
   MessageOutlined,
@@ -357,7 +359,9 @@ export default function CourseDetailPage() {
                     <button type="button" className="syllabus-row" key={chapter.id} onClick={() => setTab('chapters')}>
                       <span className="syllabus-num">{String(index + 1).padStart(2, '0')}</span>
                       <span className="syllabus-title">{chapter.title}</span>
-                      <span className="syllabus-meta">{chapter.resource_url ? 'Includes resource' : 'Reading'}</span>
+                      <span className="syllabus-meta">
+                        {[chapter.material_url ? 'PPT slides' : null, chapter.resource_url ? 'Resource link' : null].filter(Boolean).join(' · ') || 'Reading'}
+                      </span>
                       <ArrowRightOutlined className="syllabus-arrow" />
                     </button>
                   ))}
@@ -451,11 +455,18 @@ export default function CourseDetailPage() {
                     <span className="muted">Chapter {index + 1} of {course.chapters.length}</span>
                   </div>
                   <p className="detail-prose">{chapter.content || 'No written notes have been added for this chapter yet.'}</p>
-                  {chapter.resource_url ? (
-                    <a className="chapter-resource" href={chapter.resource_url} target="_blank" rel="noreferrer">
-                      <LinkOutlined /> Open learning resource <ArrowRightOutlined />
-                    </a>
-                  ) : null}
+                  <div className="chapter-material-row">
+                    {chapter.material_url ? (
+                      <a className="chapter-material" href={chapter.material_url} download>
+                        <FilePptOutlined /> {chapter.material_title || 'Lecture slides (PPTX)'} <DownloadOutlined />
+                      </a>
+                    ) : null}
+                    {chapter.resource_url ? (
+                      <a className="chapter-resource" href={chapter.resource_url} target="_blank" rel="noreferrer">
+                        <LinkOutlined /> Open learning resource <ArrowRightOutlined />
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             ))

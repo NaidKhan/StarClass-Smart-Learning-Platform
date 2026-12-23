@@ -7,6 +7,7 @@ import {
   EditOutlined,
   EyeOutlined,
   FileDoneOutlined,
+  FilePptOutlined,
   LinkOutlined,
   MessageOutlined,
   PlusOutlined,
@@ -354,11 +355,18 @@ export default function ManageCoursePage() {
                       <span className="pill pill-slate">Order {chapter.order_index}</span>
                     </div>
                     <p>{truncate(chapter.content || 'No notes yet.', 190)}</p>
-                    {chapter.resource_url ? (
-                      <a href={chapter.resource_url} target="_blank" rel="noreferrer" className="chapter-resource chapter-resource-sm">
-                        <LinkOutlined /> {truncate(chapter.resource_url, 56)}
-                      </a>
-                    ) : null}
+                    <div className="chapter-material-row">
+                      {chapter.material_url ? (
+                        <a href={chapter.material_url} download className="chapter-material chapter-material-sm">
+                          <FilePptOutlined /> {chapter.material_title || 'Lecture slides (PPTX)'}
+                        </a>
+                      ) : null}
+                      {chapter.resource_url ? (
+                        <a href={chapter.resource_url} target="_blank" rel="noreferrer" className="chapter-resource chapter-resource-sm">
+                          <LinkOutlined /> {truncate(chapter.resource_url, 56)}
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="manage-item-actions">
                     <Tooltip title="Edit chapter">

@@ -1,11 +1,12 @@
 openapi: 3.0.3
 info:
   title: StarClass Learning Platform API
-  version: 1.1.0
-  description: 'RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with courses, question bank, timed
-    exams with server autosave and teacher-controlled monitoring / result release, live sessions with synchronized mic, camera
-    and hand-raise state, and global role-aware search. All protected endpoints require `Authorization: Bearer <JWT>`. Every
-    response uses the unified envelope `{code, message, data}` where `code = 0` means success.'
+  version: 1.2.0
+  description: 'RESTful JSON API for StarClass — a Chaoxing-inspired learning platform with 13 courses (12 published, 5 complete
+    new courses with downloadable PPT slide decks), question bank, timed exams with server autosave and teacher-controlled
+    monitoring / extend / force-submit / result release, live sessions with synchronised mic, camera and hand-raise state
+    + host moderation, global role-aware search and admin controls. All protected endpoints require `Authorization: Bearer
+    <JWT>`. Every response uses the unified envelope `{code, message, data}` where `code = 0` means success.'
 servers:
 - url: http://127.0.0.1:5050
   description: Local development server
@@ -2205,6 +2206,11 @@ components:
         resource_url:
           type: string
           format: uri
+        material_file:
+          type: string
+          description: Optional PPTX/PDF filename from frontend/public/course_materials
+        material_title:
+          type: string
         order_index:
           type: integer
     AnnouncementRequest:

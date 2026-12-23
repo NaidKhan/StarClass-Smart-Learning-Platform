@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | **Deliverable** | D-3 — Test Plan, Functional Cases, Unit/API/E2E Results & Bug Log |
-| **Version tested** | v1.1-test (code freeze tag: `v1.1-test`) |
+| **Version tested** | v1.2-test (code freeze tag: `v1.2-test`) |
 | **Test dates** | December 22–23, 2026 (final regression: December 23, 2026) |
 | **Environment** | Windows 11 · Python 3.11.5 · Node.js 20.18.1 · Google Chrome 159 (Playwright headless) |
 | **Application under test** | Backend `http://127.0.0.1:5050` · Frontend `http://127.0.0.1:5173` |
@@ -40,16 +40,16 @@
 | Level | Tool | Scope | Count |
 |---|---|---|---|
 | **Unit tests** | pytest 9.0.2 | Pure functions: grading/normalisation, question serialisation, datetime/validators, bcrypt hashing, JWT encode/decode/expiry/tamper | **16** |
-| **API / integration tests** | pytest + Flask test client | All REST modules against a fresh seeded in-memory SQLite database per test (`PRAGMA foreign_keys=ON`), including search, new-course completeness, autosave/monitor/extend/force-submit, withheld/released results, live state & moderation | **53** |
+| **API / integration tests** | pytest + Flask test client | All REST modules against a fresh seeded in-memory SQLite database per test (`PRAGMA foreign_keys=ON`), including search, new-course completeness, 56 PPT material files, new teacher Alex Morgan, fresh-student empty dashboard, autosave/monitor/extend/force-submit, withheld/released results, live state & moderation | **56** |
 | **End-to-end UI tests** | Playwright 1.65.3 + Chrome 159 | Real browser flows across all three roles, two-browser live chat and live state sync, downloads, guards | **21** |
 | **Functional test cases** | Manual + automated evidence | 32 documented cases (six-field template) covering normal and abnormal paths for all roles | **32** |
 | **API exploration** | Swagger UI (`/api/docs/`), Postman collection (88 requests, 7 folders) | Contract documentation and manual "try it out" checks | 79 ops documented |
-| **Automated total** | — | 69 pytest tests + 21 Playwright tests | **90 automated checks** (plus 32 functional cases documented in §3) |
+| **Automated total** | — | 72 pytest tests + 21 Playwright tests | **93 automated checks** (plus 32 functional cases documented in §3) |
 
 ### 1.4 Environment and test data
 
-- **Fresh seed database** before test runs: 46 accounts (40 students, 5 teachers including new teacher Rachel Green, 1 admin), 13 courses (12 published + 1 draft CS499; the new SWE301, DL310, CS101, DB230 and CYB220 each have five chapters, seven questions, a Midterm and a Final), 85 questions, 29 exams, 14 live sessions (3 live now), 49 seeded attempts plus the attempts created by tests, 219 enrollments, 23 announcements, 18 discussions with replies, 56 chapters and audit logs. All exam/live dates are generated relative to the seeding time so windows are always open/upcoming/ended as intended.
-- Demo accounts: `student@starclass.edu / Student@123` (Elena Petrova), `teacher@starclass.edu / Teacher@123` (Daniel Chen), `mei.lin@starclass.edu / Teacher@123` (Mei Lin), `james.wilson@starclass.edu / Teacher@123`, `sophia.bennett@starclass.edu / Teacher@123`, `rachel.green@starclass.edu / Teacher@123` (Rachel Green), `admin@starclass.edu / Admin@12345`. Student numbers `SC2026001`–`SC2026040`.
+- **Fresh seed database** before test runs: **47 accounts** (40 students, **6 teachers** including Rachel Green and new teacher **Alex Morgan**, 1 admin), 13 courses (12 published + 1 draft CS499; the new SWE301, DL310, CS101, DB230 and CYB220 each have five chapters, seven questions, a Midterm and a Final; CS305 and DB230 are taught by Alex Morgan), 85 questions, 29 exams, 14 live sessions (3 live now), 49 seeded attempts plus the attempts created by tests, 219 enrollments, 23 announcements, 18 discussions with replies, 56 chapters each with a generated 5-slide PPTX course-material deck, and audit logs. All exam/live dates are generated relative to the seeding time so windows are always open/upcoming/ended as intended.
+- Demo accounts: `student@starclass.edu / Student@123` (Elena Petrova), `teacher@starclass.edu / Teacher@123` (Daniel Chen), `mei.lin@starclass.edu / Teacher@123` (Mei Lin), `james.wilson@starclass.edu / Teacher@123`, `sophia.bennett@starclass.edu / Teacher@123`, `rachel.green@starclass.edu / Teacher@123` (Rachel Green), **`alex.morgan@starclass.edu / Teacher@123` (Alex Morgan — CS305 + DB230)**, `admin@starclass.edu / Admin@12345`. Student numbers `SC2026001`–`SC2026040`.
 - Each pytest test gets a **new in-memory database** (`sqlite:///:memory:`, bcrypt cost 4 for speed) so tests are independent and order-insensitive.
 - E2E tests run against the real SQLite file on a fresh seed and reset afterwards.
 
@@ -59,11 +59,11 @@
 |---|---|---|
 | Unit & API | Backend code, new seed data and 5 new courses complete | 100 % of pytest tests pass; no critical defects open |
 | E2E | Backend 5050 + frontend 5173 running on a fresh seed | All planned E2E flows pass; screenshots captured |
-| Code freeze | All Critical/Major bugs fixed; regression suite green; docs updated | Tag `v1.1-test`; no new features after freeze |
+| Code freeze | All Critical/Major bugs fixed; regression suite green; docs updated | Tag `v1.2-test`; no new features after freeze |
 
 ### 1.6 Roles and responsibilities
-- **Member A (Backend/Database):** authored pytest unit/API tests (including autosave, teacher controls, withheld results, live state, search and new-course coverage), reviewed security boundaries, performed API exploration with Swagger.
-- **Member B (Frontend/UX):** authored Playwright E2E scripts (including monitor controls, result release, live state sync, global search), captured the evidence screenshots, performed responsive and accessibility sanity checks.
+- **Member A (Backend/Database):** authored pytest unit/API tests (including autosave, teacher controls, withheld results, live state, search, new-course coverage, chapter PPT material files, new teacher activity and fresh-student onboarding), reviewed security boundaries, performed API exploration with Swagger.
+- **Member B (Frontend/UX):** authored Playwright E2E scripts (including monitor controls, result release, live state sync, global search), captured the 62 evidence screenshots (incl. new teacher, chapter PPTs and fresh empty dashboard), performed responsive and accessibility sanity checks.
 - **Both members:** cross-tested each other's modules and ran the final regression together.
 
 ---
@@ -73,15 +73,15 @@
 | Test type | Planned | Executed | Passed | Failed | Pass rate |
 |---|---|---|---|---|---|
 | Unit tests (pytest) | 16 | 16 | 16 | 0 | 100 % |
-| API / integration tests (pytest) | 53 | 53 | 53 | 0 | 100 % |
-| **pytest total** | **69** | **69** | **69** | **0** | **100 %** |
+| API / integration tests (pytest) | 56 | 56 | 56 | 0 | 100 % |
+| **pytest total** | **72** | **72** | **72** | **0** | **100 %** |
 | End-to-end UI tests (Playwright) | 21 | 21 | 21 | 0 | 100 % |
 | Documented functional cases (F-01…F-32) | 32 | 32 | 32 | 0 | 100 % |
-| **Automated checks total (pytest + Playwright)** | **90** | **90** | **90** | **0** | **100 %** |
+| **Automated checks total (pytest + Playwright)** | **93** | **93** | **93** | **0** | **100 %** |
 
-- Final pytest run: `69 passed in 32.73s` — full log: [`test-evidence/pytest_results.txt`](test-evidence/pytest_results.txt).
+- Final pytest run: `72 passed in 75.66s` — full log: [`test-evidence/pytest_results.txt`](test-evidence/pytest_results.txt).
 - Final E2E run: `21/21 passed (100.0%)` on 2026-12-23 — machine-readable results: [`test-evidence/e2e_results.json`](test-evidence/e2e_results.json), summary: [`test-evidence/e2e_results.txt`](test-evidence/e2e_results.txt), CSV download evidence: `test-evidence/course_report_export.csv`.
-- Frontend production build succeeded (Vite 5.4.21); Swagger UI rendered all 79 operations across 57 paths; 57 PNG screenshots were captured from the running system (see §8).
+- Frontend production build succeeded (Vite 5.4.21); Swagger UI rendered all 79 operations across 57 paths; 62 PNG screenshots were captured from the running system (see §8).
 
 > **Honest note:** failures *were* found during development (see the bug log in §5). The table above reports the **final regression after all fixes**, not the first exploratory run. All failed cases were fixed, re-tested and verified before the code freeze.
 
@@ -89,7 +89,7 @@
 
 ## 3. Functional Test Cases (32 cases)
 
-The six-field template required by the course is used: **Case ID, Preconditions, Steps, Expected Result, Actual Result (evidence/date), Pass/Fail**; the linked requirement is included in the last column. All cases were executed on **2026-12-23** against v1.1-test. "Pytest" refers to the test files listed in §4; "E2E" refers to `scripts/e2e_evidence.py`; "Screenshot" refers to `docs/screenshots/`.
+The six-field template required by the course is used: **Case ID, Preconditions, Steps, Expected Result, Actual Result (evidence/date), Pass/Fail**; the linked requirement is included in the last column. All cases were executed on **2026-12-23** against v1.2-test. "Pytest" refers to the test files listed in §4; "E2E" refers to `scripts/e2e_evidence.py`; "Screenshot" refers to `docs/screenshots/`.
 
 | ID | Preconditions | Steps | Expected Result | Actual Result (evidence, 2026-12-23) | Result | Req. |
 |---|---|---|---|---|---|---|
@@ -116,14 +116,14 @@ The six-field template required by the course is used: **Case ID, Preconditions,
 | **F-21** | CS201 live session is live; student Elena + host Daniel in separate browsers | Student sends chat; host receives without reload; host posts Q&A answer; student receives without reload | Student POST 201; host sees message within polling interval (~2.2 s); host answer POST 201; student sees answer within ~2.2 s | E2E-13 PASS (both directions); `test_live_session_lifecycle_and_realtime_chat` PASS; screenshots `15_live_room_student.png`, `31_live_room_host.png` | **Pass** | FR-LIVE-04..07 |
 | **F-22** | Scheduled live session; non-host student; unenrolled student | Host starts (waiting → live stage), then ends; non-host tries `answer`/start/end; unenrolled student opens live room | Start 200 live; end 200 ended + read-only; forbidden actions 403; unenrolled 403 | E2E-14 PASS; `test_live_session_access_for_unenrolled_student`, `test_student_cannot_modify_live_session`, lifecycle test PASS; screenshot `32_live_room_waiting_host.png` | **Pass** | FR-LIVE-02/03/04 |
 | **F-23** | Admin logged in | Create user → duplicate 409 → block → unblock → reset password/role → delete; try to block/demote/delete self; try to delete teacher with courses | CRUD works; duplicate 409; self-protection 400; teacher with courses 409 | E2E-17 PASS; `test_admin_user_management_full_lifecycle`, `test_admin_protects_self_last_admin_and_teachers_with_courses` PASS; screenshots `41_admin_users.png`, `42_admin_user_modal.png` | **Pass** | FR-ADM-01..04 |
-| **F-24** | Admin | Open Reports, load overview, export CSV, request audit logs | 200; summary 46 users/13 courses/219 enrollments; top students sorted; CSV has 14 lines incl. header, CS201 and new courses; audit list non-empty | E2E-18 PASS (download 14 rows, headers, CS201, SWE301, CYB220); `test_admin_reports_and_audit_logs` PASS; screenshot `43_admin_reports.png`; file `test-evidence/course_report_export.csv` | **Pass** | FR-ADM-05/06 |
+| **F-24** | Admin | Open Reports, load overview, export CSV, request audit logs | 200; summary 47 users (6 teachers)/13 courses/219 enrollments; top students sorted; CSV has 14 lines incl. header, CS201 and new courses; audit list non-empty | E2E-18 PASS (download 14 rows, headers, CS201, SWE301, CYB220); `test_admin_reports_and_audit_logs` PASS; screenshot `43_admin_reports.png`; file `test-evidence/course_report_export.csv` | **Pass** | FR-ADM-05/06 |
 | **F-25** | Logged in as each role | Load Dashboards and Notifications; student filters notifications and updates bio; reload profile | 200 dashboards with role-specific stats; notifications non-empty role-aware; bio persists after reload | Pytest dashboard/notification tests PASS; E2E-19 PASS; screenshots `04_student_dashboard.png`, `20_teacher_dashboard.png`, `40_admin_dashboard.png`, `16_notifications_student.png`, `17_profile.png` | **Pass** | FR-DASH-01..04, FR-AUTH-08 |
 | **F-26** | Backend and frontend running | Open Swagger UI `/api/docs/`; open API `/api/openapi.json`; build frontend | Swagger renders 79 operations; spec is valid OpenAPI 3.0.3; build succeeds | E2E-21 PASS (79 `.opblock`s); spec `paths=57`, 79 operations; screenshot `45_swagger_docs.png` | **Pass** | FR-SYS-01..04 |
 | **F-27** | Student starts CS201 Midterm; teacher owns the exam | Student autosaves 3 draft answers; reopens `start`; teacher views attempts, extends +5 min, force-submits; student tries to extend/autosave after closing | Autosave 200 (`saved_count=3`); resume returns `saved_answers`; monitor row shows `3/7 answered`, progress and last activity; extend 200 moves deadline and state poll reflects it; force-submit 200 grades draft (objective 10 pts) and closes attempt with 409 afterwards | `test_autosave_resume_extend_and_force_submit` PASS; E2E-11 PASS (row showed 2/7 then 3/7 via 6 s refresh, +5 min 200, force-submit 200 objective 15 pts for 3 correct); screenshot `28b_exam_attempts_monitor.png` | **Pass** | FR-EXM-22..25 |
 | **F-28** | CS201 Midterm seeded `results_released=false`; student has a graded/submitted attempt | Student opens Results/detail before release; teacher releases results (`released=true`); student reloads; teacher withholds again | Before release: score/percentage/answers null/empty, locked status page, dashboard hides score; after release: score, 100 %, answers and feedback visible; withholding hides them again; non-owner release → 403 | `test_withheld_results_hide_scores_and_release_reveals_them` PASS; E2E-06 (locked 200) and E2E-12 (release 200 → 45/45 100 %) PASS; screenshots `50_result_withheld.png`, `28_exam_attempts.png` | **Pass** | FR-EXM-26, NFR-SEC-07 |
 | **F-29** | SWE301 live session 10 is live; Elena enrolled, Daniel host, Mei non-host | Student toggles mic/camera/hand via UI/API; host opens People tab; host clicks Mute all; host unmutes Elena individually; scheduled/ended sessions and non-participants try toggling | Student state persists (200) and appears to host within 3 s as Muted/Camera off/Hand raised; Mute all 200 ≥ 8 students; per-student unmute 200 restores Mic on for student within one poll; 409 for scheduled/ended, 403 for non-participants/non-host | `test_live_audio_video_and_hand_state_with_host_moderation` PASS; E2E-15 PASS (both browsers + host moderation); screenshots `15d_live_room_controls.png`, `31b_live_room_host_people.png` | **Pass** | FR-LIVE-08..11 |
 | **F-30** | Logged in as student, teacher and admin | Type "Agile", "Database", "Rachel" in header search; inspect groups and click results | Student gets only Courses/Exams/Live sessions in scope (no drafts, no questions/users; "Database" only matches catalog course); teacher also gets own Question bank; admin also gets Users and navigates to `/app/admin/users`; short query returns empty groups | `test_global_search_requires_auth...`, `test_global_search_is_role_aware`, `test_global_search_does_not_leak_draft_courses` PASS; E2E-16 PASS; screenshots `48_global_search_student.png`, `49_global_search_teacher.png`, `49b_global_search_admin.png` | **Pass** | FR-SYS-06 |
-| **F-31** | Fresh seed data | Check SWE301, DL310, CS101, DB230, CYB220 via API and UI: chapters/materials, questions, Midterm, Final, teacher ownership, enrollment | Each new course is published, has 5 chapters, ≥7 questions across types, a published Midterm and Final with ≥6 questions, and the assigned teacher (Daniel: SWE301 + DB230; Mei: DL310; Rachel: CS101 + CYB220); catalog shows 12 published courses | 5 parametrised course tests + `test_daniel_has_two_new_courses...` PASS; `test_new_courses...`; screenshots `05_course_catalog.png`, `21_teacher_courses.png`, `26_teacher_exams.png` | **Pass** | FR-CRS, FR-QB, FR-EXM, FR-SYS-05 |
+| **F-31** | Fresh seed data | Check SWE301, DL310, CS101, DB230, CYB220 via API and UI: chapters/materials, downloadable PPT decks, questions, Midterm, Final, teacher ownership, enrollment | Each new course is published, has 5 chapters each with notes and a downloadable 5-slide PPTX deck, 7 questions across types, a published Midterm and Final, and the assigned teacher (Daniel: SWE301; **Alex Morgan: DB230 + CS305**; Mei: DL310; Rachel: CS101 + CYB220); catalog shows 12 published courses | 5 parametrised course tests, `test_course_materials_ppts_exist_for_every_chapter`, `test_daniel_has_new_course...`, `test_new_teacher_alex_owns_cs305_and_has_ongoing_activity`, `test_registered_fresh_student_starts_empty_while_seeded_student_is_active` PASS; screenshots `05_course_catalog.png`, `06c_course_detail_chapters_ppt.png`, `51_course_materials_ppts.png`, `52_new_teacher_dashboard.png`, `53_fresh_student_empty.png` | **Pass** | FR-CRS, FR-QB, FR-EXM, FR-SYS-05 |
 | **F-32** | Mixed roles and resources | Attempt owner/admin-only actions as wrong roles: student release-results; other teacher extend/force-submit/release; student or non-host mute-all/moderate; unenrolled student me/state; admin (non-participant) me/state | Every attempt returns 403 without modifying data; missing/invalid payloads return 400; unknown attempts/participants return 404 | `test_autosave...extend...`, `test_withheld_results...`, `test_live_audio_video...`, `test_hidden_answer_key...` PASS (403/400/404 assertions) | **Pass** | NFR-SEC-02/03/07, FR-EXM-25/26, FR-LIVE-09/10 |
 
 **Functional case result: 32 / 32 Passed (100 %), 0 Failed, 0 Blocked.**
@@ -139,20 +139,20 @@ The six-field template required by the course is used: **Case ID, Preconditions,
 | `tests/test_unit_grading.py` | 10 | ISO-8601 `Z`/offset parsing → naive UTC; invalid date → ApiError 400; true/false variants (`true`, `YES`, `0`, invalid); choice key normalisation/dedup/sorting; single-choice grading & canonical answer; multiple-choice all-or-nothing (subset/superset fail); true/false grading; short answer returns `None` (manual) and strips whitespace; public question dict strips answer keys. | **10/10 Pass** |
 | `tests/test_unit_security.py` | 6 | bcrypt hashes are unique per call, start with `$2`, never contain plaintext; verification accepts correct password and rejects wrong/malformed hashes; JWT claims contain `sub`, `role`, expiry and no password fields; expired token → 401 code 40102; tampered signature → 401; RBAC decorator rejects unauthenticated requests. | **6/6 Pass** |
 
-### 4.2 API / integration tests (53/53 passed)
+### 4.2 API / integration tests (56/56 passed)
 
 | Test file | Tests | Coverage summary | Result |
 |---|---|---|---|
 | `tests/test_api_auth.py` | 7 | Register (201, hashed, token), validation/duplicate, login success/failure, `/auth/me` token checks, profile update & password change, blocked account login/token, logout auth. | **7/7 Pass** |
 | `tests/test_api_rbac.py` | 6 | Unauthenticated 401 across modules; student blocked from teacher/admin routes; teacher blocked from admin routes; cross-teacher ownership 403; draft course access; unenrolled student blocked from exams/live/discussions. | **6/6 Pass** |
-| `tests/test_api_courses.py` | 6 | Role-aware catalog (12 published, 13 admin, 5 for Daniel incl. new SWE301/DB230), search & category filter; detail and enroll/un-enroll flow + progress; teacher course CRUD + validation + admin teacher assignment; chapters & announcements CRUD; discussions/replies permissions; unpublished course enrollment. | **6/6 Pass** |
-| `tests/test_api_questions.py` | 5 | Listing/filters/search/ownership (Daniel 31, Mei 21 questions); create-update-delete with answer derivation; validation matrix; true/false & short answer creation; used-question protection & safe edit. | **5/5 Pass** |
+| `tests/test_api_courses.py` | 6 | Role-aware catalog (12 published, 13 admin, 3 for Daniel: CS201, CS499, SWE301; CS305 & DB230 now owned by Alex Morgan), search & category filter; detail and enroll/un-enroll flow + progress; teacher course CRUD + validation + admin teacher assignment; chapters & announcements CRUD; discussions/replies permissions; unpublished course enrollment. | **6/6 Pass** |
+| `tests/test_api_questions.py` | 5 | Listing/filters/search/ownership (Daniel 17, Alex 14, Mei 21 questions); create-update-delete with answer derivation; validation matrix; true/false & short answer creation; used-question protection & safe edit. | **5/5 Pass** |
 | `tests/test_api_exams.py` | 7 | Exam authoring lifecycle (new exams default `results_released=false`); past-window/schedule validation; delivery + payload secrecy + resume + withheld submission + release + analytics + manual grading + lock; out-of-window/closed/enrollment rules; hidden answer key & non-owner isolation; **autosave/resume/extend/force-submit**; **withheld results hide scores and release reveals them**. | **7/7 Pass** |
-| `tests/test_api_live_admin.py` | 7 | Live lifecycle + chat/Q&A + polling `after_id` + host-only answer + ended read-only + delete rules; unenrolled/outsider access; **mic/camera/hand state sync + host moderation + mute-all + non-participant/scheduled/ended guards**; admin user CRUD/block/unblock/reset/delete (5 teacher accounts); self/last-admin/teacher-with-courses protection; reports (46 users, 13 courses)/audit logs; student cannot manage live. | **7/7 Pass** |
-| `tests/test_api_dashboard.py` | 6 | Public overview & health (40 students/5 teachers/12 courses/28 exams/3 live now); student/teacher/admin dashboards against new counts (7 enrolled courses, 14 pending, 219 enrollments, 85 questions); notifications; `/api/meta` (6 assignable teachers). | **6/6 Pass** |
-| `tests/test_api_search_and_catalog.py` | 9 | Global search auth + short query, role-aware groups/links/scoping (student enrollment scope, teacher own question bank, admin users + manage links, draft hidden), and parametrised completeness of the five new courses (materials, questions, Midterm/Final, teacher ownership) + SWE301 draft defence exam. | **9/9 Pass** |
+| `tests/test_api_live_admin.py` | 7 | Live lifecycle + chat/Q&A + polling `after_id` + host-only answer + ended read-only + delete rules; unenrolled/outsider access; **mic/camera/hand state sync + host moderation + mute-all + non-participant/scheduled/ended guards**; admin user CRUD/block/unblock/reset/delete (6 teacher accounts); self/last-admin/teacher-with-courses protection; reports (47 users, 6 teachers, 13 courses)/audit logs; student cannot manage live. | **7/7 Pass** |
+| `tests/test_api_dashboard.py` | 6 | Public overview & health (40 students/6 teachers/12 courses/28 exams/3 live now); student/teacher/admin dashboards against counts (Daniel 3 courses/17 questions; Alex 2 courses/14 questions); notifications; `/api/meta` (7 assignable teachers). | **6/6 Pass** |
+| `tests/test_api_search_and_catalog.py` | 12 | Global search auth + short query, role-aware groups/links/scoping (student enrollment scope, teacher own question bank, admin users + manage links, draft hidden), parametrised completeness of the five new courses (materials, questions, Midterm/Final, teacher ownership), SWE301 draft defence exam, **56 PPTX chapter material files + safe material API validation**, **new teacher Alex Morgan CS305 + DB230 activity**, and **fresh registered student empty dashboard vs Elena's 7-course ongoing activity**. | **12/12 Pass** |
 
-Full verbose output with every test name: `docs/test-evidence/pytest_results.txt` (69 passed in 32.73 s).
+Full verbose output with every test name: `docs/test-evidence/pytest_results.txt` (72 passed in 75.66 s).
 
 ### 4.3 End-to-end UI tests (21/21 passed)
 
@@ -163,7 +163,7 @@ Executed by `scripts/e2e_evidence.py` on Chrome 159 (Playwright headless), 1440�
 | E2E-01 | Register new student → empty dashboard | Pass | HTTP 201, dashboard greeting, empty-state message |
 | E2E-02 | Login + restore session after reload | Pass | Elena dashboard persists after full reload |
 | E2E-03 | Student enrolls in AI220 then leaves from detail page | Pass | POST 201, visible in My Courses, DELETE 200, Enroll button returns |
-| E2E-04 | Course detail tabs for CS201 | Pass | 6 chapters, 3 announcements, 2 exams, 2 live sessions, 4+ discussions |
+| E2E-04 | Course detail tabs for CS201 | Pass | 6 chapters each with a PPTX slide-deck link, 3 announcements, 2 exams, 2 live sessions, 4+ discussions |
 | E2E-05 | Create discussion, reply, delete discussion | Pass | POST 201, reply visible, DELETE 200, removed |
 | E2E-06 | Timed exam: answer 7/7, submit, results withheld | Pass | 200, `results_released=false`, score null, answers [], locked result page with teacher-controlled release notice |
 | E2E-07 | Teacher creates and deletes a question | Pass | 201 with answer key A, deleted 200, row removed |
@@ -177,7 +177,7 @@ Executed by `scripts/e2e_evidence.py` on Chrome 159 (Playwright headless), 1440�
 | E2E-15 | Live mic/camera/hand state sync + host moderation | Pass | PUT me/state 200 ×3; host sees Hand raised/Muted/Camera off via 3 s poll; Mute all 200; per-student unmute 200; student recovers Mic on |
 | E2E-16 | Global header search role-aware | Pass | Student: Courses/Exams/Live sessions; scope check ("Database" catalog only); teacher adds Question bank; admin finds Rachel Green and opens User Management |
 | E2E-17 | Admin creates, blocks, deletes a user | Pass | 201, row shows Blocked, DELETE 200, row removed |
-| E2E-18 | Admin exports course report CSV | Pass | `starclass-course-report-2026-12-23.csv`, 14 rows, contains CS201, SWE301, CYB220 |
+| E2E-18 | Admin exports course report CSV | Pass | `starclass-course-report-2026-12-23.csv`, 14 rows, contains CS201, SWE301, DB230 (Alex Morgan), CYB220 |
 | E2E-19 | Notifications filter + profile bio persists | Pass | Timed-live filter works; bio saved (PUT 200) and shown after reload |
 | E2E-20 | Student opening admin URL is redirected | Pass | Redirect to `/app/forbidden` with 403 page |
 | E2E-21 | Swagger UI renders contract | Pass | 79 operation blocks, OpenAPI 3.0.3 |
@@ -229,10 +229,10 @@ All Must-have functional requirements and all non-functional requirements in D-1
 ### 7.1 Regression strategy
 After every bug fix, the affected test file plus related API/E2E cases were re-run. After the final changes (new courses, autosave/teacher controls/results release, live state sync, global search, BUG-011/012 and UI additions), the complete suite was executed again:
 
-1. `python -m pytest -o addopts="" -v` → **69 passed in 32.73 s**.
+1. `python -m pytest -o addopts="" -v` → **72 passed in 75.66 s**.
 2. `npm run build` → **Vite production build succeeded** (bundle emitted to `frontend/dist/`).
 3. `python scripts/e2e_evidence.py` on a fresh seed → **21/21 passed**.
-4. `python scripts/capture_screenshots.py` → final gallery of **57 screenshots** regenerated on a fresh seed.
+4. `python scripts/capture_screenshots.py` → final gallery of **62 screenshots** regenerated on a fresh seed (incl. 06c chapters PPT, 51 materials, 52 new teacher, 53/53b fresh student).
 5. Demo database reset with `python -m starclass.seed --reset` so the delivered workspace starts from clean demonstration data.
 
 ### 7.2 Freeze checklist
@@ -240,7 +240,7 @@ After every bug fix, the affected test file plus related API/E2E cases were re-r
 | Item | Status |
 |---|---|
 | All Critical / Major bugs closed and verified | ✅ (BUG-001…004, 008, 011 fixed; 0 open) |
-| All 69 pytest tests green | ✅ |
+| All 72 pytest tests green | ✅ |
 | All 21 E2E flows green | ✅ |
 | Functional cases 32/32 passed with actual results and evidence | ✅ |
 | New courses (SWE301, DL310, CS101, DB230, CYB220) with materials, questions, Midterm & Final | ✅ |
@@ -250,7 +250,8 @@ After every bug fix, the affected test file plus related API/E2E cases were re-r
 | README, SRS, Design and Test Report updated (17 tables, 57 paths / 79 operations) | ✅ |
 | Swagger UI and Postman collection (88 requests) available | ✅ |
 | Frontend production build succeeds | ✅ |
-| Git commit history ≥ 20 commits, both members, meaningful messages; tag `v1.1-test` | ✅ (see README for placeholder author note) |
+| Git commit history ≥ 20 commits, both members, meaningful messages; tag `v1.1-test` + `v1.2-test` | ✅ (see README for placeholder author note) |
+| 56 chapter PPT decks; new teacher Alex Morgan (CS305 + DB230); fresh student empty dashboard | ✅ |
 | No new features after freeze | ✅ |
 
 ---
@@ -259,14 +260,14 @@ After every bug fix, the affected test file plus related API/E2E cases were re-r
 
 | Evidence | Path |
 |---|---|
-| Full pytest verbose output (69 tests) | `docs/test-evidence/pytest_results.txt` |
+| Full pytest verbose output (72 tests) | `docs/test-evidence/pytest_results.txt` |
 | E2E results (JSON + readable, 21 flows) | `docs/test-evidence/e2e_results.json`, `docs/test-evidence/e2e_results.txt` |
 | CSV exported by E2E test (14 rows) | `docs/test-evidence/course_report_export.csv` |
-| Test source code | `backend/tests/` (10 files: 8 API + 2 unit), `scripts/e2e_evidence.py` |
-| Screenshot gallery (57 images incl. withheld result, live controls, search, monitor) | `docs/screenshots/` — see README §Screenshots |
+| Test source code | `backend/tests/` (10 files: 8 API + 2 unit, 72 tests), `scripts/e2e_evidence.py`, `scripts/generate_course_materials.py` |
+| Screenshot gallery (62 images incl. course PPTs, new teacher, fresh student, withheld result, live controls, search, monitor) | `docs/screenshots/` — see README §Screenshots |
 | Swagger UI evidence (79 operations) | `docs/screenshots/45_swagger_docs.png` |
 | Postman collection & environment | `docs/api/StarClass.postman_collection.json`, `docs/api/StarClass.postman_environment.json` |
 | OpenAPI contract | `backend/starclass/openapi.yaml` |
 | Diagrams (architecture, ER 17 tables, use cases, user flow, wireframes) | `docs/diagrams/` |
 
-*End of D-3 Test Report — StarClass v1.1-test.*
+*End of D-3 Test Report — StarClass v1.2-test.*

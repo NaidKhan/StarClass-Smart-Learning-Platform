@@ -5,7 +5,7 @@
 |---|---|
 | **Deliverable** | D-2 — System Design & Development Report |
 | **Course** | Software Project Development Training |
-| **Version** | 1.1 (adds teacher exam controls, synchronised live state, global search and the expanded course catalog) |
+| **Version** | 1.2 (adds new teacher Alex Morgan, 56 downloadable chapter PPT packs, LAN/phone access; builds on 1.1 exam controls, live state sync and global search) |
 | **Date** | December 23, 2026 |
 | **Team** | StudentID1 — Member A (Backend, Database, Testing) · StudentID2 — Member B (Frontend, UX, Documentation) *(placeholders — replace before submission)* |
 
@@ -17,7 +17,7 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 
 1. **Three-tier architecture** — separated presentation, business-logic and data-access layers.
 2. **Relational database** — **17 tables** in Third Normal Form (3NF) with enforced foreign keys, documented by an ER diagram and `database/schema.sql` (+ MySQL reference DDL). Release 1.1 adds the `live_participant_states` table and `exams.results_released`.
-3. **REST API contract** — **57 resource paths and 79 documented operations** with a uniform JSON envelope, JWT security and OpenAPI 3.0 + Postman artefacts.
+3. **REST API contract** — **57 resource paths and 79 documented operations** with a uniform JSON envelope, JWT security and OpenAPI 3.0 + Postman artefacts (v1.2.0).
 4. **User experience design** — wireframes, a cross-workspace user flow, a component library (including the new header global search) and a design system, implemented as a responsive React 18 SPA.
 
 ### 1.1 Build order and key decisions
@@ -34,7 +34,9 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 | Live participant state | Dedicated `live_participant_states` table (UNIQUE session+user) | Keeps boolean flags atomic, auditable and cascaded with the session/user; avoids JSON blobs in `live_sessions`. |
 | Global search | Single `GET /api/search` service composing role-scoped repository queries | Reuses existing pagination/search filters, enforces role/enrolment scope server-side, no extra index infrastructure needed for the demo dataset. |
 | Ports | Frontend **5173**, backend **5050** | 5050 avoids conflicts with a pre-existing local service found on port 5000 during development. |
-| Testing | **pytest** (69 automated unit/API tests) + **Playwright** (21 E2E flows) + Swagger UI/Postman | Covers all layers and roles; evidence saved under `docs/test-evidence/`. |
+| Testing | **pytest** (72 automated unit/API tests) + **Playwright** (21 E2E flows) + Swagger UI/Postman | Covers all layers and roles; evidence saved under `docs/test-evidence/`. |
+| Teacher & materials (1.2) | New teacher **Alex Morgan** owns CS305 + DB230; every one of 56 chapters has a generated 5-slide PPTX deck under `frontend/public/course_materials/` | Rich ongoing teacher workspace and real downloadable course materials for laptop/phone users. |
+| Mobile access (1.2) | Flask and Vite bind `0.0.0.0`; Axios derives API host from the opened page hostname; CORS allows private LAN origins | Same build works at `127.0.0.1` on the laptop and `http://<LAN-IP>:5173` on phones/classmates on the same Wi-Fi (no hard-coded localhost in production URL). |
 
 ---
 
@@ -49,7 +51,9 @@ StarClass follows the software engineering lifecycle: the SRS (D-1) defines **wh
 - **Routing:** React Router 6 with nested routes, role-protected route wrappers (`ProtectedRoute`) and focused layouts for exam-taking and the live classroom.
 - **UI library:** Ant Design 5 (theme tokens configured in `src/main.jsx`), custom design-system CSS (6 stylesheets: base, landing, shell, academics, exam, live), `@ant-design/icons`, Recharts charts.
 - **Global chrome:** `AppLayout` hosts the sidebar, notification bell, role pill and the **GlobalSearch** component (`components/GlobalSearch.jsx`), which debounces ~260 ms, calls `GET /api/search?q=…` and renders grouped, clickable results without leaving the current page until a result is chosen.
-- **HTTP:** a single Axios instance (`src/api/client.js`) with a base URL from `VITE_API_BASE_URL`, a request interceptor that attaches `Authorization: Bearer <token>`, and a response interceptor that unwraps the envelope, normalises errors and redirects to `/login?expired=1` on 401.
+- **HTTP:** a single Axios instance (`src/api/client.js`) derives its base URL from `VITE_API_BASE_URL` when set, otherwise from `window.location` (`http://<current-hostname>:5050/api`) so laptop and phone share one build. A request interceptor attaches `Authorization: Bearer <token>`; a response interceptor unwraps the envelope, normalises errors and redirects to `/login?expired=1` on 401.
+- **Media assets:** Vite serves `frontend/public/course_materials/*.pptx`; each chapter card shows a green **Download PPTX** button from `material_url` (e.g. `/course_materials/CS201_Chapter_01_Slides.pptx`).
+- **Phone/laptop access:** `vite.config.js` and `run.py` bind `0.0.0.0`; CORS default allows localhost plus private LAN IPs on ports 5173/4173. Open `http://<computer-LAN-IP>:5173` on any device on the same Wi-Fi.
 - **State:** `AuthContext` stores the JWT and user, validates the session with `/auth/me` on load, and exposes `login`, `register`, `logout`, `refreshUser` and `updateUser`. Page data is fetched per view with explicit loading, error and empty states.
 - **No server-side rendering:** Flask never renders HTML templates for the app; it only serves JSON and the self-hosted Swagger UI.
 
@@ -76,7 +80,7 @@ Backend package structure (`backend/starclass/`):
 | `__init__.py` | Application factory, SQLite FK pragma listener, CORS, blueprint registration, error handlers, docs |
 | `config.py` | Environment-driven config (JWT secret/expiry, DB URI, CORS origins, bcrypt rounds); testing overrides |
 | `extensions.py` | `db = SQLAlchemy()` |
-| `models.py` | 17 SQLAlchemy models with check constraints, unique constraints and relationships (incl. `Exam.results_released` and `LiveParticipantState`) |
+| `models.py` | 17 SQLAlchemy models with check constraints, unique constraints and relationships (incl. `Exam.results_released`, `LiveParticipantState` and `Chapter.material_file` / `material_title`) |
 | `security.py` | bcrypt hash/verify, JWT create/decode, `login_required(*roles)`, ownership helper |
 | `grading.py` | Pure functions for answer normalisation, objective grading and safe question serialisation |
 | `serializers.py` | Role-aware JSON serialisers for users, courses, questions, exams, attempts, live sessions; masks scores/answers while results are withheld and emits participant audio/video/hand state |
@@ -85,9 +89,9 @@ Backend package structure (`backend/starclass/`):
 | `controllers/` | 7 blueprints: `auth`, `courses`, `questions`, `exams`, `live`, `admin`, `public` (includes `/api/search`) |
 | `services/` | 8 services: `auth`, `course`, `question`, `exam`, `live`, `dashboard`, `admin`, `public` + `search` |
 | `repositories/` | 6 repositories: `user`, `course`, `question`, `exam`, `live`, `admin` — all ORM queries live here |
-| `seed.py` | Idempotent demo seeder: 46 users (40 students, 5 teachers incl. Rachel Green, 1 admin), 13 courses (12 published incl. the five new courses + CS499 draft), 85 questions, 29 exams, 14 live sessions, 49 attempts, 219 enrollments, announcements, discussions and audit logs |
+| `seed.py` | Idempotent demo seeder: **47 users** (40 students, **6 teachers** incl. Rachel Green and new teacher **Alex Morgan**, 1 admin), 13 courses (12 published incl. the five complete new courses + CS499 draft), 85 questions, 29 exams, 14 live sessions, 56 chapters each with a PPTX material file, 49 attempts, 219 enrollments, announcements, discussions and audit logs |
 | `docs.py`, `openapi.yaml` | Self-hosted Swagger UI at `/api/docs/`, spec at `/api/openapi.yaml` and `/api/openapi.json` |
-| `run.py` | Development entry point (ensures seed data, runs on port 5050) |
+| `run.py` | Development entry point (ensures seed data, binds `0.0.0.0:5050` so LAN devices can reach the API) |
 
 ### 2.3 Data-access layer
 
@@ -105,7 +109,9 @@ Backend package structure (`backend/starclass/`):
 | React SPA (dev or preview) | `http://127.0.0.1:5173` | `cd frontend && npm run dev` (or `npm run preview` after `npm run build`) |
 | Database | `backend/instance/starclass.db` (SQLite) | created/seeded automatically on first run |
 
-Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECRET_KEY`, `JWT_EXPIRES_HOURS` (24), `DATABASE_URL`, `CORS_ORIGINS`, `BCRYPT_ROUNDS` (10), `PORT` (5050) and frontend `VITE_API_BASE_URL`.
+Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECRET_KEY`, `JWT_EXPIRES_HOURS` (24), `DATABASE_URL`, `CORS_ORIGINS` (default includes localhost + private LAN regex), `BCRYPT_ROUNDS` (10), `HOST` (`0.0.0.0`), `PORT` (5050) and optional frontend `VITE_API_BASE_URL`.
+
+> **Phone / laptop access (same Wi-Fi):** both servers bind all interfaces; open `http://<your-computer-LAN-IP>:5173` from a phone or another laptop. The SPA automatically calls `http://<same-IP>:5050/api`. Run `ipconfig` for the IPv4 address and allow ports 5050/5173 through the OS firewall if prompted.
 
 ---
 
@@ -127,7 +133,7 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 | Backend | PyJWT | 2.15.1 | HS256 JWT issuing/validation |
 | Backend | Flasgger | 0.9.7.1 | Self-hosted Swagger UI |
 | Database | SQLite (default) / MySQL 8 DDL | — | Relational storage with FK enforcement |
-| Testing | pytest | 9.0.2 | 69 unit + API/integration tests |
+| Testing | pytest | 9.0.2 | 72 unit + API/integration tests |
 | Testing | Playwright (system Chrome 159) | 1.65.3 | 21 end-to-end UI flows and screenshot evidence |
 | Tooling | Git / GitHub-ready repository | — | ≥ 20 meaningful commits by both members |
 
@@ -139,7 +145,7 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 
 1. **Conceptual:** identified **17 entities** from the SRS: users, courses, enrollments, chapters, questions, question options, exams, exam questions, exam attempts, attempt answers, live sessions, live participant states, live messages, announcements, discussions, discussion replies and audit logs.
 2. **Logical:** defined primary keys, foreign keys and cardinalities; resolved many-to-many relationships with join tables (`enrollments`, `exam_questions`); represented choice options as rows (`question_options`) to satisfy 1NF. Per-session microphone/camera/hand flags are modelled as `live_participant_states` rows (one per session+user) rather than repeating groups on `live_sessions`.
-3. **Physical:** wrote `database/schema.sql` (exported from SQLAlchemy metadata, **17 tables + indexes**) and equivalent `database/schema_mysql.sql` (InnoDB, `ENUM`, `AUTO_INCREMENT`, FK actions, indexes). Release 1.1 adds `exams.results_released BOOLEAN NOT NULL DEFAULT false`.
+3. **Physical:** wrote `database/schema.sql` (exported from SQLAlchemy metadata, **17 tables + indexes**) and equivalent `database/schema_mysql.sql` (InnoDB, `ENUM`, `AUTO_INCREMENT`, FK actions, indexes). Release 1.1 added `exams.results_released` + `live_participant_states`; release 1.2 adds `chapters.material_file` and `chapters.material_title` for downloadable PPTX/PDF packs.
 
 ### 4.2 ER diagram
 
@@ -153,7 +159,7 @@ Configuration is supplied through environment variables: `SECRET_KEY`, `JWT_SECR
 users(id PK, email UQ, password_hash, full_name, role, status, student_no UQ, bio, avatar_color, created_at, updated_at)
 courses(id PK, title, code UQ, description, category, cover_color, teacher_id FK→users, status, created_at, updated_at)
 enrollments(id PK, course_id FK→courses, student_id FK→users, enrolled_at)  UNIQUE(course_id, student_id)
-chapters(id PK, course_id FK→courses, title, content, resource_url, order_index, created_at, updated_at)
+chapters(id PK, course_id FK→courses, title, content, resource_url, material_file, material_title, order_index, created_at, updated_at)
 questions(id PK, course_id FK→courses, teacher_id FK→users, type, difficulty, stem, correct_answer, explanation, timestamps)
 question_options(id PK, question_id FK→questions, option_key, option_text, is_correct)  UNIQUE(question_id, option_key)
 exams(id PK, course_id FK→courses, teacher_id FK→users, title, description, start_at, end_at, duration_minutes, pass_score, status, shuffle_questions, show_answers, results_released, timestamps)
@@ -230,6 +236,8 @@ audit_logs(id PK, user_id FK→users SET NULL, action, entity_type, entity_id, d
 | `title` | VARCHAR(160) | NOT NULL |
 | `content` | TEXT | NOT NULL, default `''` |
 | `resource_url` | VARCHAR(500) | NOT NULL, default `''`; must start with http:// or https:// |
+| `material_file` | VARCHAR(255) | NOT NULL, default `''`; optional PPTX/PDF filename from `frontend/public/course_materials/` (safe regex + existence checked when set via API) |
+| `material_title` | VARCHAR(160) | NOT NULL, default `''`; display label for the download button |
 | `order_index` | INTEGER | NOT NULL, default 0 |
 | `created_at` / `updated_at` | DATETIME | NOT NULL |
 
@@ -803,7 +811,7 @@ src/
 | `/app/dashboard` | `DashboardPage` (Student/Teacher/Admin) | All logged-in | Role-specific dashboard |
 | `/app/courses` | `CourseCatalog` | Student | Published courses, search, category filter, pagination, enroll action |
 | `/app/my-courses` | `MyCourses` | Student | Enrolled courses with exam progress |
-| `/app/courses/:id` | `CourseDetailPage` | All logged-in (visibility rules) | Tabs: Overview, Chapters, Announcements, Exams, Live Sessions, Discussions |
+| `/app/courses/:id` | `CourseDetailPage` | All logged-in (visibility rules) | Tabs: Overview, Chapters (notes + downloadable **PPTX** slide deck per chapter), Announcements, Exams, Live Sessions, Discussions |
 | `/app/exams` | `ExamCenterPage` | Student | Exam cards by phase (Open now / Upcoming / Ended) with search/filter; shows scores once released and a locked "results withheld" state otherwise |
 | `/app/exams/:id/take` | `TakeExamPage` | Student | Focused timed exam (countdown, navigator, flagging, server autosave status, integrity warnings, teacher-extension & force-submit polling, submit modal) |
 | `/app/results` | `ResultsPage` | Student | My results list with summary stats and filters; withheld rows show a lock badge and "Awaiting teacher release" |
@@ -811,7 +819,7 @@ src/
 | `/app/live` | `LiveListPage` | Student | Live session cards with tabs, search, course filter |
 | `/app/live/:id/room` | `LiveRoomPage` | Host/admin/enrolled student | Waiting room, live stage with real mic/camera/hand controls, state chips, chat/Q&A/People tabs (badges + host moderation, Mute all) |
 | `/app/manage/courses` | `ManageCoursesPage` | Teacher/Admin | Course table + create/edit modal + delete |
-| `/app/manage/courses/:id` | `ManageCoursePage` | Owner/Admin | Chapters, announcements, enrolled students, discussion moderation |
+| `/app/manage/courses/:id` | `ManageCoursePage` | Owner/Admin | Chapters (with PPT material links), announcements, enrolled students, discussion moderation |
 | `/app/questions` | `QuestionBankPage` | Teacher/Admin | Question table, filters, dynamic option editor drawer |
 | `/app/manage/exams` | `ManageExamsPage` | Teacher/Admin | Exam table, create/edit modal, publish/close/reopen, delete |
 | `/app/manage/exams/:id` | `ExamBuilderPage` | Owner/Admin | Question list (points, reorder, remove) + bank picker + publish/close + **Release / Withhold results** toggle |
@@ -846,6 +854,8 @@ src/
 | Exam modification safety vs. teacher flexibility | Lock exam settings/questions once an attempt exists; allow stem/option edits to used questions but block type change/delete | Allow all edits anytime | Prevents corrupting in-progress attempts and historical totals. |
 | Live state storage | `live_participant_states` rows (session+user) | JSON blob on `live_sessions` / in-memory map | Relational 1NF, survives restarts, cascades with session/user, supports per-participant and bulk host updates. |
 | Global search | Grouped `LIKE` queries scoped by role in `SearchService` | External search engine / client-side filtering | No extra infrastructure; security enforced server-side; can move to FTS later. |
+| Course PPT materials | One generated 5-slide PPTX per chapter in `frontend/public/course_materials/`, referenced by `chapters.material_file` | Database BLOB / external object storage | Static delivery by the web tier, simple download links on phone/laptop, zero storage load on SQLite; regenerate with `scripts/generate_course_materials.py`. |
+| Phone/laptop access | Bind both servers to `0.0.0.0`, derive API host from page hostname, LAN CORS regex | Hard-coded `127.0.0.1` + tunnel only | Works on classroom Wi-Fi with no extra service; still restricts CORS to private LAN/localhost origins. |
 | Question options storage | Separate `question_options` rows | JSON column | 1NF compliance, enforceable unique key, easy grading. |
 | Manual grading correctness | Require every short-answer row in one atomic request | Grade one answer at a time | Avoids half-graded attempts; simpler status semantics (`submitted → graded`). |
 | Database | SQLite for demo, MySQL DDL provided | MySQL/PostgreSQL only | Zero setup for live defense; FK enforcement enabled; SQLAlchemy keeps migration path simple. |
@@ -867,7 +877,9 @@ src/
 | MySQL schema | `database/schema_mysql.sql` |
 | OpenAPI 3.0 contract (57 paths, 79 operations) | `backend/starclass/openapi.yaml` (+ Swagger UI `/api/docs/`) |
 | Postman collection (88 requests, 7 folders) | `docs/api/StarClass.postman_collection.json` |
-| Implementation screenshots (57 PNG) | `docs/screenshots/` |
-| Test evidence (69 pytest + 21 Playwright E2E + CSV export) | `docs/test-evidence/` and D-3 |
+| Implementation screenshots (62 PNG incl. course PPTs, new teacher & fresh student) | `docs/screenshots/` |
+| Test evidence (72 pytest + 21 Playwright E2E + CSV export) | `docs/test-evidence/` and D-3 |
+| Course slide decks (56 PPTX lecture packs) | `frontend/public/course_materials/` served at `/course_materials/` |
+| Extra presentation assets (phase report + 10-min deck + speaking script PDF) | `docs/Project_Phase_Report.pptx`, `docs/10min_Representation.pptx`, `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
 
-*End of D-2 System Design & Development Report — StarClass v1.1.*
+*End of D-2 System Design & Development Report — StarClass v1.2.*

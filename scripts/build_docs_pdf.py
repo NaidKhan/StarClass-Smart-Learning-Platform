@@ -11,10 +11,11 @@ OUT = DOCS / "pdf"
 OUT.mkdir(parents=True, exist_ok=True)
 
 DOCS_TO_BUILD = [
-    ("D-1_SRS.md", "D-1_SRS.pdf", "D-1 · Software Requirements Specification", "Requirements baseline — SRS, use cases, data dictionary & glossary"),
-    ("D-2_System_Design.md", "D-2_System_Design.pdf", "D-2 · System Design & Development Report", "Three-tier architecture, ER diagram, 3NF data dictionary, REST API contract, wireframes & security design"),
-    ("D-3_Test_Report.md", "D-3_Test_Report.pdf", "D-3 · Test Report", "Test plan, 26 functional cases, 57 pytest + 17 E2E results, bug log & code-freeze checklist"),
-    ("VIVA_QA.md", "Viva_QA_Guide.pdf", "Viva & Defense Q&A Guide", "40 questions and model answers covering every part of the project"),
+    ("D-1_SRS.md", "D-1_SRS.pdf", "D-1 · Software Requirements Specification", "Requirements baseline — 81 functional + 24 non-functional requirements, use cases, data dictionary & glossary"),
+    ("D-2_System_Design.md", "D-2_System_Design.pdf", "D-2 · System Design & Development Report", "Three-tier architecture, 17-table ER diagram, 3NF data dictionary, REST API contract (79 operations), wireframes & security design"),
+    ("D-3_Test_Report.md", "D-3_Test_Report.pdf", "D-3 · Test Report", "Test plan, 32 functional cases, 72 pytest + 21 E2E results, 12-bug log & code-freeze checklist"),
+    ("VIVA_QA.md", "Viva_QA_Guide.pdf", "Viva & Defense Q&A Guide", "45 questions and model answers covering every part of the project, including release 1.2 additions"),
+    ("10min_Speaking_Script_and_QA.md", "10min_Speaking_Script_and_QA.pdf", "10-Minute Representation Guide", "Exact slide-by-slide speaking script, demo logins, phone/laptop LAN access and 8 classmate questions with answers"),
 ]
 
 CSS = """
@@ -98,7 +99,7 @@ def build_html(md_path, doc_title, doc_subtitle):
           <div><b>Course</b>Software Project Development Training (32 hours · 16 sessions)</div>
           <div><b>Topic</b>T-08 Online Quiz &amp; Self-Assessment — extended to a Chaoxing-style platform</div>
           <div><b>Team</b>StudentID1 — Member A (Backend, DB, Testing) · StudentID2 — Member B (Frontend, UX, Docs)</div>
-          <div><b>Version / Date</b>v1.0 · December 23, 2026</div>
+          <div><b>Version / Date</b>v1.2 · December 23, 2026</div>
         </div>
       </div>
       <div class="foot"><span>React 18 · Ant Design · Flask REST API · SQLAlchemy · SQLite 3NF · JWT + bcrypt</span><span>English</span></div>
@@ -130,7 +131,7 @@ def main():
                 print_background=True,
                 display_header_footer=True,
                 header_template='<div></div>',
-                footer_template='<div style="font-family:Segoe UI,Arial,sans-serif;font-size:7.5px;color:#98a2b3;width:100%;padding:0 14mm;display:flex;justify-content:space-between;"><span>StarClass · Software Project Training · D-1/D-2/D-3/Viva</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>',
+                footer_template='<div style="font-family:Segoe UI,Arial,sans-serif;font-size:7.5px;color:#98a2b3;width:100%;padding:0 14mm;display:flex;justify-content:space-between;"><span>StarClass v1.2 · Software Project Development Training · D-1 / D-2 / D-3 / Viva / 10-min Guide</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>',
                 margin={"top": "14mm", "bottom": "16mm", "left": "13mm", "right": "13mm"},
             )
             page.close()

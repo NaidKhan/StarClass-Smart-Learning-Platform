@@ -7,7 +7,7 @@
 | **Course** | Software Project Development Training (32 academic hours · 16 sessions) |
 | **Topic** | T-08 Online Quiz & Self-Assessment Tool — extended to a Chaoxing-style learning platform |
 | **Project name** | StarClass — Smart Learning Platform |
-| **Version** | 1.1 (Requirements baseline — expanded courses, teacher exam controls, live state sync, global search) |
+| **Version** | 1.2 (Release 1.2 — adds new teacher Alex Morgan, downloadable chapter PPT packs and LAN/phone access) |
 | **Date** | December 23, 2026 |
 | **Team** | StudentID1 — Member A (Backend, Database, Testing) · StudentID2 — Member B (Frontend, UX, Documentation) *(replace placeholders with your real names and IDs before submission)* |
 | **Language** | English |
@@ -50,8 +50,10 @@ The benchmark for this project is **Chaoxing (超星学习通 / SuperStar Learni
 - **SWE301 Software Engineering** (Daniel Chen) — also has a draft project-defence exam for the exam-builder demo;
 - **DL310 Deep Learning** (Mei Lin);
 - **CS101 Introduction to Computer Science** (Rachel Green);
-- **DB230 Database Systems** (Daniel Chen);
+- **DB230 Database Systems** (Alex Morgan — new teacher in release 1.2, teaches CS305 and DB230);
 - **CYB220 Cybersecurity Fundamentals** (Rachel Green).
+
+**New in release 1.2:** a new teacher account **Alex Morgan** (`alex.morgan@starclass.edu`) teaches **CS305 Full-Stack Web Development** and **DB230 Database Systems**, both with chapters, PPT decks, question banks, active Midterm/Final exams, announcements, discussions and live sessions. Every chapter in every course (56 chapters across 13 courses) has a downloadable **5-slide 16:9 PowerPoint lecture deck** plus written notes and optional curated links (`chapters.material_file` / `material_title` / `material_url`). The web app runs on all interfaces so phones/laptops on the same Wi-Fi can open `http://<host-IP>:5173` and derive the API host automatically; newly registered students start with a clean empty dashboard while seeded accounts show ongoing activity.
 
 **Out of scope for this release:**
 
@@ -146,7 +148,7 @@ Priority uses MoSCoW: **M** = Must have, **S** = Should have. All requirements b
 | FR-CRS-04 | M | A student shall be able to enroll in a published course and leave it later. Duplicate enrollment shall return HTTP 409; enrollment in an unpublished course shall return HTTP 400. |
 | FR-CRS-05 | M | Course detail shall show teacher profile, category, status, enrollment state, chapter list, announcements, exam list (role-filtered), live sessions and discussions. Non-participants shall not receive exam or live-session content. |
 | FR-CRS-06 | M | Course owners/administrators shall be able to list enrolled students with exam progress and average percentage, and remove a student from the course. |
-| FR-CRS-07 | M | Course owners/administrators shall be able to create, update and delete **chapters** with title, notes, optional resource URL (http/https only) and order index. |
+| FR-CRS-07 | M | Course owners/administrators shall be able to create, update and delete **chapters** with title, notes, optional resource URL (http/https only), optional safe `material_file` (a PPTX/PDF from the course-materials library) + `material_title`, and order index. Seeded chapters include a downloadable lecture PPTX. |
 | FR-CRS-08 | M | Course owners/administrators shall be able to post, update and delete **announcements** (title and content); students can read announcements in courses they can access. |
 | FR-CRS-09 | S | Enrolled students, the course teacher and administrators shall be able to start discussions and reply. Authors, the course teacher and administrators may delete discussions/replies. |
 | FR-CRS-10 | S | Each student course card shall show **exam progress** (completed published exams / total published exams). |
@@ -235,7 +237,7 @@ Priority uses MoSCoW: **M** = Must have, **S** = Should have. All requirements b
 | FR-SYS-02 | M | `GET /api/health` shall return the API status, service name and version without authentication. |
 | FR-SYS-03 | M | All success and error responses shall use the unified JSON envelope `{code, message, data}`; success has `code = 0`; errors have a non-zero numeric code, a human-readable message and `data = null` (or validation details). |
 | FR-SYS-04 | M | The API shall be documented with an OpenAPI 3.0 contract (57 paths, 79 operations in release 1.1) served in a local Swagger UI at `/api/docs/` and as raw YAML at `/api/openapi.yaml`. |
-| FR-SYS-05 | S | The project shall include a seed script that creates realistic demo data (46 accounts, 12 published + 1 draft courses including the five new courses, 85 questions, 29 exams, 14 live sessions, 49+ attempts, 219 enrollments, announcements, discussions and audit logs) with dates relative to the current time. |
+| FR-SYS-05 | S | The project shall include a seed script that creates realistic demo data (47 accounts: 40 students, 6 teachers and 1 admin; 12 published + 1 draft courses including the five new courses; 85 questions; 29 exams; 14 live sessions; 56 chapters each with a downloadable 5-slide PPTX lecture deck; 49+ attempts; 219 enrollments; announcements, discussions and audit logs) with dates relative to the current time. |
 | FR-SYS-06 | M | The authenticated header shall provide a **global search** (`GET /api/search?q=…`, minimum 2 characters) returning grouped, linked results: courses, exams, live sessions, question bank (teachers/administrators only) and users (administrators only). Students only see published courses plus exams/live sessions from enrolled courses and never draft courses, question-bank or user entries; teachers only see their own courses/exams/live sessions and their own questions; administrators see platform-wide results. |
 
 ---
@@ -256,7 +258,7 @@ Priority uses MoSCoW: **M** = Must have, **S** = Should have. All requirements b
 | NFR-UX-02 | Usability | Every asynchronous view shall show loading states, friendly error messages and empty states with a clear next action; forms shall validate before submission and keep user input on error. | UI review + screenshots; Playwright E2E. |
 | NFR-UX-03 | Usability | Destructive actions (delete, close/end, leave course, block, force-submit, mute all, withhold results) shall require a confirmation dialog; primary navigation shall be available for every role. | UI review; screenshots. |
 | NFR-UX-04 | Usability | Live mic/camera/hand controls and host moderation shall show immediate feedback on the acting client and become visible to other participants within one polling cycle (≤ 4 s); autosave state and withheld-result status shall be clearly indicated in the UI. | Playwright E2E-06/11/12/15; manual checks. |
-| NFR-PERF-01 | Performance | API responses for the seeded dataset (46 accounts, 85 questions, 29 exams, 219 enrollments) should complete well under 2 seconds on localhost; the initial landing overview should load within 2 seconds locally. | Manual timing and browser network panel. |
+| NFR-PERF-01 | Performance | API responses for the seeded dataset (47 accounts, 85 questions, 29 exams, 219 enrollments) should complete well under 2 seconds on localhost; the initial landing overview should load within 2 seconds locally. | Manual timing and browser network panel. |
 | NFR-PERF-02 | Performance | List endpoints shall be paginated (default 12 items, max 100 per page) to keep responses bounded as data grows. | API parameter validation and tests. |
 | NFR-REL-01 | Reliability | Database foreign keys shall be enforced (`PRAGMA foreign_keys=ON` for SQLite); referential actions shall prevent orphan rows. | Schema review; ER diagram; DB inspection. |
 | NFR-REL-02 | Reliability | Grading and exam finalisation shall be atomic; invalid/incomplete grading requests shall not partially modify answers. | API tests (missing/extra/invalid grades); transaction handling. |
@@ -264,7 +266,7 @@ Priority uses MoSCoW: **M** = Must have, **S** = Should have. All requirements b
 | NFR-REL-04 | Reliability | Autosaved in-progress answer rows (`graded=false`, `is_correct=NULL`) shall never be counted as scores or leak into analytics; final submission/force-submit shall overwrite them atomically into graded rows. | API tests in `test_api_exams.py`; manual monitor checks. |
 | NFR-MAINT-01 | Maintainability | The backend shall follow a layered structure (controllers → services → repositories → models) with meaningful English names and comments; configuration shall be environment-driven. | Code review; folder structure. |
 | NFR-MAINT-02 | Maintainability | The project shall include README, `.env.example`, schema files, seed script, OpenAPI contract, Postman collection and run scripts. | Deliverable checklist. |
-| NFR-TEST-01 | Testability | The project shall include at least 15 functional test cases executed with results and at least 5 unit tests; the implemented suite exceeds these minimums (69 automated pytest tests, 21 Playwright E2E flows and 32 functional cases — see D-3). | D-3 test report and logs. |
+| NFR-TEST-01 | Testability | The project shall include at least 15 functional test cases executed with results and at least 5 unit tests; the implemented suite exceeds these minimums (72 automated pytest tests — 16 unit + 56 API/integration — 21 Playwright E2E flows and 32 functional cases — see D-3). | D-3 test report and logs. |
 | NFR-TEST-02 | Traceability | Requirements shall be traceable to design, API endpoints, database tables and test cases. | Traceability matrix in this SRS, D-2 and D-3. |
 | NFR-DATA-01 | Data integrity | The database schema shall be in Third Normal Form (3NF) with at least 5 related tables and enforced foreign keys; the implementation uses **17 tables** (new `live_participant_states` table plus `exams.results_released`). | ER diagram, 3NF justification, `schema.sql`. |
 | NFR-GIT-01 | Process | Development shall use Git with at least 20 meaningful commits and both team members contributing. | `git log --stat` (see README for the author placeholder note). |
@@ -399,7 +401,7 @@ A complete physical data dictionary for all **17 tables** is provided in D-2 (Se
 | `users` | All accounts (student, teacher, admin) | 1:N courses (teacher), enrollments, questions, exams, live sessions, announcements, discussions, messages, audit logs |
 | `courses` | Course catalogue and ownership | FK `teacher_id → users.id`; 1:N chapters, enrollments, questions, exams, live sessions, announcements, discussions |
 | `enrollments` | Student ↔ course membership | FK `course_id → courses.id`, `student_id → users.id`; UNIQUE(course_id, student_id) |
-| `chapters` | Ordered learning material per course | FK `course_id → courses.id` |
+| `chapters` | Ordered learning material per course, incl. optional downloadable PPT/PDF material | FK `course_id → courses.id` |
 | `questions` | Reusable question bank entries | FK `course_id → courses.id`, `teacher_id → users.id`; 1:N question_options, exam_questions, attempt_answers |
 | `question_options` | One row per choice option | FK `question_id → questions.id`; UNIQUE(question_id, option_key) |
 | `exams` | Exam definition and schedule | FK `course_id → courses.id`, `teacher_id → users.id`; includes `results_released` release gate; 1:N exam_questions, exam_attempts |
@@ -540,4 +542,4 @@ The `exams` table also gains `results_released BOOLEAN NOT NULL DEFAULT false`; 
 | Team Member B — Frontend/UX | Student B (StudentID2) | ______________ | 2026-12-23 |
 | Course Instructor | ______________________ | ______________ | ______________ |
 
-*End of D-1 Software Requirements Specification — StarClass v1.1.*
+*End of D-1 Software Requirements Specification — StarClass v1.2.*

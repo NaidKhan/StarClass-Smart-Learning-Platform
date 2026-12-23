@@ -8,6 +8,7 @@ import {
   CloseCircleFilled,
   FileDoneOutlined,
   InfoCircleOutlined,
+  LockOutlined,
   MessageOutlined,
   ReadOutlined,
   SafetyCertificateOutlined,
@@ -70,6 +71,63 @@ export default function AttemptResultPage() {
   const ringPercent = Math.max(0, Math.min(100, detail.percentage || 0))
   const ringColor = isGraded ? (passed ? '#16A34A' : '#EF4444') : '#F59E0B'
   const backLink = isStaff ? `/app/manage/exams/${detail.exam_id}/attempts` : '/app/results'
+  const isWithheld = !isStaff && detail.results_released === false
+
+  if (isWithheld) {
+    return (
+      <div className="page-stack result-page">
+        <div className="detail-back-row">
+          <Link to={backLink} className="back-link"><ArrowLeftOutlined /> My Results</Link>
+          <span className="muted">/</span>
+          <span className="muted">{detail.course?.code} · {truncate(detail.exam_title, 40)}</span>
+        </div>
+
+        <section className="surface-card result-locked-hero">
+          <div className="result-lock-badge"><LockOutlined /></div>
+          <div className="result-locked-copy">
+            <div className="exam-center-tags">
+              <AttemptStatusPill status={detail.status} />
+              <Pill tone="amber" dot>Results withheld by teacher</Pill>
+              <span className="tag-soft">{detail.course?.code}</span>
+              <span className="muted">{detail.course?.title}</span>
+            </div>
+            <h1>{detail.exam_title}</h1>
+            <div className="result-hero-meta">
+              <span>Submitted {formatDateTime(detail.submitted_at)}</span>
+              {detail.graded_at ? <span>· Grading completed {formatDateTime(detail.graded_at)}</span> : null}
+              <span>· Pass mark {detail.pass_score}%</span>
+            </div>
+            <p className="result-hero-note">
+              Your submission has been recorded safely, but your teacher has not released the results for this exam yet.
+              As soon as your instructor releases them, your score, answer review and feedback will appear here.
+            </p>
+          </div>
+          <div className="result-hero-actions">
+            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/app/results')}>Back to results</Button>
+            <Button type="primary" icon={<FileDoneOutlined />} onClick={() => navigate('/app/exams')}>Exam center</Button>
+          </div>
+        </section>
+
+        <div className="result-lock-info-grid">
+          <div className="surface-card result-lock-info">
+            <CheckCircleFilled />
+            <strong>Submission received</strong>
+            <span>{detail.answered_count || 0} answers saved · {formatDateTime(detail.submitted_at)}</span>
+          </div>
+          <div className="surface-card result-lock-info">
+            <ClockCircleOutlined />
+            <strong>Teacher-controlled release</strong>
+            <span>Your instructor decides when the class can view scores and correct answers.</span>
+          </div>
+          <div className="surface-card result-lock-info">
+            <SafetyCertificateOutlined />
+            <strong>Integrity record</strong>
+            <span>{detail.tab_switch_count || 0} tab switch{detail.tab_switch_count === 1 ? '' : 'es'} recorded with this attempt.</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="page-stack result-page">

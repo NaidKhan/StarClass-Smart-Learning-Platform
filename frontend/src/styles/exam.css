@@ -686,3 +686,165 @@
     justify-content: center;
   }
 }
+
+/* ---------- Server autosave indicator on the exam page ---------- */
+.exam-footer-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.exam-autosave-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.exam-autosave-state.saving { color: #b45309; }
+.exam-autosave-state.error { color: #c81e1e; }
+.exam-autosave-state.saved { color: #12805c; }
+
+/* ---------- Exam attempts: teacher live monitor & result release ---------- */
+.attempts-control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid #fde3b0;
+  background: linear-gradient(90deg, #fff9ed 0%, #fffdf8 100%);
+}
+.attempts-control-strip.released {
+  border-color: #bfead9;
+  background: linear-gradient(90deg, #f0fbf6 0%, #f8fefb 100%);
+}
+.attempts-control-strip > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.attempts-control-strip > div > .anticon {
+  font-size: 22px;
+  color: #b45309;
+  flex: none;
+}
+.attempts-control-strip.released > div > .anticon { color: #0f8a63; }
+.attempts-control-strip strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.attempts-control-strip span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.attempts-live-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e6e9f2;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #475467;
+  white-space: nowrap;
+}
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+  animation: livePulse 1.6s ease-out infinite;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+  100% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+}
+.attempt-live-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.attempt-live-actions .ant-btn { font-size: 12px; padding: 0 9px; }
+
+/* ---------- Withheld result page ---------- */
+.result-locked-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 32px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(245, 158, 11, 0.14), transparent 46%),
+    #fff;
+}
+.result-lock-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #fff3dd, #ffe6bd);
+  color: #b45309;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex: none;
+}
+.result-locked-copy { flex: 1 1 380px; min-width: 0; }
+.result-locked-copy h1 {
+  font-size: 25px;
+  color: var(--ink);
+  margin: 10px 0 6px;
+  line-height: 1.25;
+}
+.result-hero-note {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #475467;
+  max-width: 720px;
+}
+.result-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+.result-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.result-lock-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.result-lock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px;
+}
+.result-lock-info > .anticon {
+  font-size: 20px;
+  color: #5b4bff;
+  margin-bottom: 2px;
+}
+.result-lock-info strong { font-size: 13.5px; color: var(--ink); }
+.result-lock-info span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+@media (max-width: 900px) {
+  .result-lock-info-grid { grid-template-columns: 1fr; }
+  .result-hero-actions { flex-direction: row; flex-wrap: wrap; }
+}

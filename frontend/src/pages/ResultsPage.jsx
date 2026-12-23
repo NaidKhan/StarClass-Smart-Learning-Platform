@@ -7,6 +7,7 @@ import {
   CheckCircleFilled,
   ClockCircleOutlined,
   FileDoneOutlined,
+  LockOutlined,
   ReadOutlined,
   SearchOutlined,
   TrophyOutlined,
@@ -91,7 +92,15 @@ export default function ResultsPage() {
       key: 'score',
       width: 230,
       render: (_, row) => {
-        if (row.status === 'in_progress') return <span className="muted">Attempt in progress</span>
+        if (row.status === 'in_progress') return <span className="muted">Attempt in progress · autosaving</span>
+        if (row.results_released === false && ['submitted', 'graded'].includes(row.status)) {
+          return (
+            <div className="table-two-line">
+              <strong><LockOutlined /> Awaiting teacher release</strong>
+              <span>Submitted {formatDateTime(row.submitted_at)} — score hidden until released</span>
+            </div>
+          )
+        }
         if (row.status === 'submitted') {
           return (
             <div className="table-two-line">
@@ -123,16 +132,19 @@ export default function ResultsPage() {
       title: 'Action',
       key: 'action',
       width: 140,
-      render: (_, row) => (
+      render: (_, row) => {
+        const withheld = row.results_released === false && ['submitted', 'graded'].includes(row.status)
+        return (
         <Button
-          type={row.status === 'submitted' ? 'primary' : 'default'}
+          type={row.status === 'submitted' && !withheld ? 'primary' : 'default'}
           icon={<ArrowRightOutlined />}
           iconPosition="end"
           onClick={() => navigate(row.status === 'in_progress' ? `/app/exams/${row.exam_id}/take` : `/app/results/${row.id}`)}
         >
-          {row.status === 'in_progress' ? 'Continue exam' : row.status === 'submitted' ? 'View submission' : 'View result'}
+          {row.status === 'in_progress' ? 'Continue exam' : withheld ? 'View status' : row.status === 'submitted' ? 'View submission' : 'View result'}
         </Button>
-      ),
+        )
+      },
     },
   ]
 

@@ -22,6 +22,7 @@ import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import AvatarBadge from './AvatarBadge'
 import Brand from './Brand'
+import GlobalSearch from './GlobalSearch'
 import { RolePill } from './StatusTags'
 import { ROLE_LABELS } from '../utils/format'
 
@@ -223,6 +224,7 @@ export default function AppLayout() {
             </div>
           </div>
           <div className="header-right">
+            <GlobalSearch />
             <Tooltip title="Notifications">
               <Badge count={notifCount} size="small" offset={[-2, 4]} color="#EF4444">
                 <button

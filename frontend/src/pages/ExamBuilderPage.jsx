@@ -9,6 +9,8 @@ import {
   ClockCircleOutlined,
   DeleteOutlined,
   EditOutlined,
+  EyeInvisibleOutlined,
+  EyeOutlined,
   FileDoneOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -226,6 +228,30 @@ export default function ExamBuilderPage() {
     })
   }
 
+  const handleToggleRelease = () => {
+    const releasing = !exam.results_released
+    getModal()?.confirm({
+      title: releasing ? 'Release results to students?' : 'Withhold results from students?',
+      content: releasing
+        ? 'Students will immediately be able to open their scores, answer review (when allowed) and your feedback.'
+        : 'Students will only see a locked submission status. Scores, answers and feedback will be hidden until you release results again.',
+      okText: releasing ? 'Release results' : 'Withhold results',
+      okButtonProps: releasing ? {} : { danger: true },
+      onOk: async () => {
+        setBusy(true)
+        try {
+          const res = await api.post(`/exams/${id}/release-results`, { released: releasing })
+          setExam(res.data)
+          toast.success(releasing ? 'Results released to students.' : 'Results withheld from students.')
+        } catch (err) {
+          toast.error(err.message || 'Unable to update result release.')
+        } finally {
+          setBusy(false)
+        }
+      },
+    })
+  }
+
   const handleClose = () => {
     getModal()?.confirm({
       title: 'Close this exam?',
@@ -335,7 +361,14 @@ export default function ExamBuilderPage() {
               All exams
             </Button>
             <Button icon={<CheckCircleOutlined />} onClick={() => navigate(`/app/manage/exams/${id}/attempts`)}>
-              Attempts & grading{exam.analytics?.pending_grading_count ? ` (${exam.analytics.pending_grading_count})` : ''}
+              Attempts &amp; grading{exam.analytics?.pending_grading_count ? ` (${exam.analytics.pending_grading_count})` : ''}
+            </Button>
+            <Button
+              icon={exam.results_released ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+              onClick={handleToggleRelease}
+              loading={busy}
+            >
+              {exam.results_released ? 'Withhold results' : 'Release results'}
             </Button>
             {exam.status === 'draft' || exam.status === 'closed' ? (
               <Button type="primary" icon={<RocketOutlined />} loading={busy} onClick={handlePublish}>
@@ -370,8 +403,8 @@ export default function ExamBuilderPage() {
           <strong>{exam.analytics?.submitted_count || 0} submitted · {exam.analytics?.pending_grading_count || 0} to grade</strong>
         </div>
         <div className="builder-meta-item">
-          <span>Settings</span>
-          <strong>{exam.show_answers ? 'Show answers' : 'Hide answers'} · {exam.shuffle_questions ? 'Shuffled' : 'Fixed order'}</strong>
+          <span>Settings &amp; results</span>
+          <strong>{exam.show_answers ? 'Show answers' : 'Hide answers'} · {exam.shuffle_questions ? 'Shuffled' : 'Fixed order'} · Results {exam.results_released ? 'released' : 'withheld'}</strong>
         </div>
       </section>
 

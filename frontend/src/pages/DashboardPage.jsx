@@ -10,6 +10,7 @@ import {
   ClockCircleOutlined,
   EditOutlined,
   FileDoneOutlined,
+  LockOutlined,
   PlusOutlined,
   ReadOutlined,
   RightOutlined,
@@ -300,24 +301,33 @@ export function StudentDashboard() {
               <EmptyState icon={<BarChartOutlined />} title="No results yet" description="Complete an exam to see your results here." minHeight={170} />
             ) : (
               <div className="result-mini-list">
-                {results.map((attempt) => (
+                {results.map((attempt) => {
+                  const withheld = attempt.results_released === false
+                  return (
                   <button
                     type="button"
                     className="result-mini-row"
                     key={attempt.id}
                     onClick={() => navigate(`/app/results/${attempt.id}`)}
                   >
-                    <div className={`result-score-badge ${attempt.status === 'graded' && attempt.passed ? 'pass' : attempt.status === 'graded' ? 'fail' : 'pending'}`}>
-                      <strong>{attempt.status === 'graded' ? `${formatScore(attempt.percentage)}%` : '…'}</strong>
-                      <span>{attempt.status === 'graded' ? 'Score' : 'Pending'}</span>
+                    <div className={`result-score-badge ${withheld ? 'pending' : attempt.status === 'graded' && attempt.passed ? 'pass' : attempt.status === 'graded' ? 'fail' : 'pending'}`}>
+                      <strong>{withheld ? <LockOutlined /> : attempt.status === 'graded' ? `${formatScore(attempt.percentage)}%` : '…'}</strong>
+                      <span>{withheld ? 'Held' : attempt.status === 'graded' ? 'Score' : 'Pending'}</span>
                     </div>
                     <div className="result-mini-info">
                       <h4>{attempt.exam_title}</h4>
-                      <p>{attempt.course?.code} · {attempt.status === 'graded' ? `${formatScore(attempt.score)} / ${attempt.total_points} pts` : 'Waiting for teacher review'}</p>
+                      <p>
+                        {withheld
+                          ? `${attempt.course?.code} · Waiting for your teacher to release results`
+                          : attempt.status === 'graded'
+                            ? `${attempt.course?.code} · ${formatScore(attempt.score)} / ${attempt.total_points} pts`
+                            : `${attempt.course?.code} · Waiting for teacher review`}
+                      </p>
                     </div>
                     <RightOutlined className="result-mini-arrow" />
                   </button>
-                ))}
+                  )
+                })}
               </div>
             )}
           </section>

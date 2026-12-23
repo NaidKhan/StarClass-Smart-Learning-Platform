@@ -8,11 +8,13 @@ import {
   CheckCircleOutlined,
   ClockCircleOutlined,
   CloseCircleFilled,
+  EyeInvisibleOutlined,
   EyeOutlined,
   FileDoneOutlined,
   ReloadOutlined,
   SaveOutlined,
   SearchOutlined,
+  StopOutlined,
   TrophyOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons'
@@ -20,9 +22,9 @@ import api from '../api/client'
 import PageHeader from '../components/PageHeader'
 import AvatarBadge from '../components/AvatarBadge'
 import StatCard from '../components/StatCard'
-import { AttemptStatusPill, QuestionTypePill } from '../components/StatusTags'
+import { AttemptStatusPill, Pill, QuestionTypePill } from '../components/StatusTags'
 import { EmptyState, ErrorState, LoadingBlock } from '../components/Feedback'
-import { toast } from '../utils/feedback'
+import { toast, getModal } from '../utils/feedback'
 import {
   formatDateTime,
   formatPercent,
@@ -74,6 +76,8 @@ export default function ExamAttemptsPage() {
   const [detailLoading, setDetailLoading] = useState(false)
   const [gradeDraft, setGradeDraft] = useState({})
   const [savingGrades, setSavingGrades] = useState(false)
+  const [releasing, setReleasing] = useState(false)
+  const [actingAttemptId, setActingAttemptId] = useState(null)
 
   const load = useCallback(
     (silent = false) => {
@@ -96,6 +100,73 @@ export default function ExamAttemptsPage() {
   useEffect(() => {
     load()
   }, [load])
+
+  // Live monitoring: refresh attempts every 6 s while the exam is published.
+  useEffect(() => {
+    if (data?.exam?.status !== 'published') return undefined
+    const timer = window.setInterval(() => load(true), 6000)
+    return () => window.clearInterval(timer)
+  }, [data?.exam?.status, load])
+
+  const handleExtend = async (attempt) => {
+    setActingAttemptId(`extend-${attempt.id}`)
+    try {
+      const res = await api.post(`/attempts/${attempt.id}/extend`, { minutes: 5 })
+      toast.success(`Added 5 minutes to ${attempt.student?.full_name}'s attempt — new deadline ${formatDateTime(res.data.expires_at)}.`)
+      await load(true)
+    } catch (err) {
+      toast.error(err.message || 'Unable to extend this attempt.')
+    } finally {
+      setActingAttemptId(null)
+    }
+  }
+
+  const handleForceSubmit = (attempt) => {
+    getModal()?.confirm({
+      title: `Force submit ${attempt.student?.full_name}'s attempt?`,
+      content: 'The exam closes immediately for this student. Their currently autosaved answers will be graded and they will not be able to continue.',
+      okText: 'Force submit',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        setActingAttemptId(`force-${attempt.id}`)
+        try {
+          const res = await api.post(`/attempts/${attempt.id}/force-submit`)
+          toast.success(`Attempt submitted for ${attempt.student?.full_name}. ${res.data.answered_count || 0}/${res.data.questions_count || 0} answers were saved.`)
+          await load(true)
+        } catch (err) {
+          toast.error(err.message || 'Unable to force submit this attempt.')
+        } finally {
+          setActingAttemptId(null)
+        }
+      },
+    })
+  }
+
+  const handleToggleRelease = () => {
+    if (!data?.exam) return
+    const releasingNow = !data.exam.results_released
+    getModal()?.confirm({
+      title: releasingNow ? 'Release results to students?' : 'Withhold results from students?',
+      content: releasingNow
+        ? 'Students will immediately see their scores, answer review (when the exam allows it) and your feedback.'
+        : 'Students will only see a locked submission status until you release results again.',
+      okText: releasingNow ? 'Release results' : 'Withhold results',
+      okButtonProps: releasingNow ? {} : { danger: true },
+      onOk: async () => {
+        setReleasing(true)
+        try {
+          const res = await api.post(`/exams/${id}/release-results`, { released: releasingNow })
+          setData((prev) => ({ ...prev, exam: { ...prev.exam, results_released: res.data.results_released } }))
+          toast.success(releasingNow ? 'Results released to students.' : 'Results withheld from students.')
+          await load(true)
+        } catch (err) {
+          toast.error(err.message || 'Unable to update result release.')
+        } finally {
+          setReleasing(false)
+        }
+      },
+    })
+  }
 
   const openAttempt = useCallback((attempt) => {
     setDrawerOpen(true)
@@ -205,10 +276,13 @@ export default function ExamAttemptsPage() {
     { title: 'Status', dataIndex: 'status', key: 'status', width: 140, render: (value) => <AttemptStatusPill status={value} /> },
     {
       title: 'Submitted',
-      dataIndex: 'submitted_at',
       key: 'submitted_at',
       width: 178,
-      render: (value) => (value ? <div className="table-two-line"><strong>{formatDateTime(value)}</strong><span>{fromNow(value)}</span></div> : <span className="muted">Not submitted</span>),
+      render: (_, row) => (row.submitted_at
+        ? <div className="table-two-line"><strong>{formatDateTime(row.submitted_at)}</strong><span>{fromNow(row.submitted_at)}</span></div>
+        : row.expires_at
+          ? <div className="table-two-line"><strong>Deadline {formatDateTime(row.expires_at)}</strong><span>{fromNow(row.expires_at)}</span></div>
+          : <span className="muted">Not submitted</span>),
     },
     {
       title: 'Integrity',
@@ -221,12 +295,14 @@ export default function ExamAttemptsPage() {
       key: 'score',
       width: 172,
       render: (_, row) => {
-        if (row.status === 'in_progress') return <span className="muted">In progress</span>
-        if (row.status === 'submitted') {
+        if (row.status === 'in_progress') {
+          const answered = row.answered_count || 0
+          const total = row.questions_count || 0
+          const pct = total ? Math.round((answered / total) * 100) : 0
           return (
             <div className="table-two-line">
-              <strong>{formatScore(row.score)} / {row.total_points} pts</strong>
-              <span>Awaiting short-answer review</span>
+              <strong>{answered} / {total} answered · autosaving</strong>
+              <span>{pct}% progress{row.last_activity_at ? ` · last activity ${formatDateTime(row.last_activity_at)}` : ' · not started'}</span>
             </div>
           )
         }
@@ -243,17 +319,41 @@ export default function ExamAttemptsPage() {
     {
       title: 'Action',
       key: 'action',
-      width: 144,
-      render: (_, row) => (
-        <Button
-          type={row.status === 'submitted' ? 'primary' : 'default'}
-          icon={row.status === 'submitted' ? <ClockCircleOutlined /> : <EyeOutlined />}
-          disabled={row.status === 'in_progress'}
-          onClick={() => openAttempt(row)}
-        >
-          {row.status === 'submitted' ? 'Grade now' : 'Review'}
-        </Button>
-      ),
+      width: 238,
+      render: (_, row) => {
+        if (row.status === 'in_progress') {
+          return (
+            <div className="attempt-live-actions">
+              <Button
+                size="small"
+                icon={<ClockCircleOutlined />}
+                loading={actingAttemptId === `extend-${row.id}`}
+                onClick={() => handleExtend(row)}
+              >
+                +5 min
+              </Button>
+              <Button
+                size="small"
+                danger
+                icon={<StopOutlined />}
+                loading={actingAttemptId === `force-${row.id}`}
+                onClick={() => handleForceSubmit(row)}
+              >
+                Force submit
+              </Button>
+            </div>
+          )
+        }
+        return (
+          <Button
+            type={row.status === 'submitted' ? 'primary' : 'default'}
+            icon={row.status === 'submitted' ? <ClockCircleOutlined /> : <EyeOutlined />}
+            onClick={() => openAttempt(row)}
+          >
+            {row.status === 'submitted' ? 'Grade now' : 'Review'}
+          </Button>
+        )
+      },
     },
   ]
 
@@ -273,11 +373,33 @@ export default function ExamAttemptsPage() {
         subtitle={`${exam.course?.code} · ${exam.course?.title} · Review submissions and grade short-answer responses.`}
         extra={
           <div className="builder-head-actions">
+            <Button
+              icon={exam.results_released ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+              loading={releasing}
+              onClick={handleToggleRelease}
+            >
+              {exam.results_released ? 'Withhold results' : 'Release results'}
+            </Button>
             <Button icon={<UnorderedListOutlined />} onClick={() => navigate(`/app/manage/exams/${id}`)}>Open builder</Button>
             <Button icon={<ReloadOutlined />} onClick={() => load(true)}>Refresh</Button>
           </div>
         }
       />
+
+      <section className={`attempts-control-strip ${exam.results_released ? 'released' : 'withheld'}`}>
+        <div>
+          {exam.results_released ? <EyeOutlined /> : <EyeInvisibleOutlined />}
+          <div>
+            <strong>{exam.results_released ? 'Results are released to students' : 'Results are withheld from students'}</strong>
+            <span>
+              {exam.results_released
+                ? 'Students can open their scores, feedback and answer review (when allowed for this exam).'
+                : 'Students only see a locked “awaiting teacher release” status. Release when you are ready.'}
+            </span>
+          </div>
+        </div>
+        <span className="attempts-live-hint"><span className="live-pulse-dot" /> Auto-refreshes every 6s</span>
+      </section>
 
       <section className="stats-grid stats-grid-5">
         <StatCard icon={<FileDoneOutlined />} tone="indigo" label="Submissions" value={analytics.submitted_count} hint={`${analytics.in_progress_count} in progress`} />

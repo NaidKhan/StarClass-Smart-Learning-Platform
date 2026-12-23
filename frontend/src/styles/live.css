@@ -1141,3 +1141,102 @@
     height: 560px;
   }
 }
+
+/* ---------- Live audio / video / hand-raise state controls ---------- */
+.stage-ctrl:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.stage-ctrl:not(.active):not(.raised):not(:hover) {
+  background: rgba(255, 255, 255, 0.045);
+  color: #c3cbe6;
+}
+.live-self-status {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 20px 14px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.live-self-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+.live-self-status > span.on { color: #b7f4dd; background: rgba(22, 163, 74, 0.18); }
+.live-self-status > span.off { color: #fecaca; background: rgba(239, 68, 68, 0.2); }
+.live-self-status > span.hand { color: #fde68a; background: rgba(245, 158, 11, 0.22); }
+.live-self-status > span.live-self-hint {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 500;
+  margin-left: auto;
+}
+.live-participants-head {
+  align-items: flex-start;
+}
+.live-participants-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.live-participant-tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.live-participant-tags .pill {
+  font-size: 10.5px;
+  padding: 2px 7px;
+}
+.live-hand-pill { animation: handNudge 1.4s ease-in-out infinite; }
+@keyframes handNudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+.live-host-moderate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.mod-ctrl {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #e3e7f0;
+  background: #fff;
+  color: #667085;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: all 0.14s ease;
+}
+.mod-ctrl:hover {
+  border-color: #b9b2ff;
+  color: #4f46e5;
+  background: #f6f5ff;
+}
+.mod-ctrl.on {
+  border-color: #fecaca;
+  color: #dc2626;
+  background: #fff5f5;
+}
+.mod-ctrl.off {
+  border-color: #fde3b0;
+  color: #b45309;
+  background: #fffaf0;
+}
+.mod-ctrl:disabled { opacity: 0.55; cursor: wait; }
+.live-participants-head .ant-btn { flex: none; }

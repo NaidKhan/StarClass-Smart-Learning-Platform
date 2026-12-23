@@ -5,6 +5,7 @@ import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
   CheckCircleFilled,
+  CheckCircleOutlined,
   ClockCircleOutlined,
   ExclamationCircleFilled,
   FileDoneOutlined,
@@ -13,6 +14,7 @@ import {
   ReloadOutlined,
   SafetyCertificateOutlined,
   SendOutlined,
+  SyncOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
 import api from '../api/client'
@@ -25,6 +27,20 @@ import { toast } from '../utils/feedback'
 import { dayjs } from '../utils/format'
 
 const draftKey = (attemptId) => `starclass_exam_draft_${attemptId}`
+
+function hydrateAnswers(rawMap, questions) {
+  const hydrated = {}
+  questions.forEach((question) => {
+    const raw = rawMap?.[question.id]
+    if (raw === undefined || raw === null || raw === '') return
+    if (question.type === 'multiple_choice') {
+      hydrated[question.id] = String(raw).split(',').map((item) => item.trim()).filter(Boolean)
+    } else {
+      hydrated[question.id] = String(raw)
+    }
+  })
+  return hydrated
+}
 
 function formatClock(totalSeconds) {
   const value = Math.max(0, Math.floor(totalSeconds || 0))
@@ -52,6 +68,8 @@ export default function TakeExamPage() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [restoredNotice, setRestoredNotice] = useState(false)
+  const [saveState, setSaveState] = useState('saved')
+  const [savedAt, setSavedAt] = useState(null)
 
   const deadlineRef = useRef(0)
   const submittedRef = useRef(false)
@@ -88,26 +106,30 @@ export default function TakeExamPage() {
         } catch {
           draft = null
         }
+        const serverAnswers = hydrateAnswers(data.saved_answers, data.questions)
         if (draft) {
-          const restoredAnswers = draft.answers || {}
+          const restoredAnswers = { ...serverAnswers, ...(draft.answers || {}) }
           const restoredFlags = draft.flags || []
           const restoredIndex = Math.min(Math.max(0, draft.current || 0), Math.max(0, data.questions.length - 1))
           setAnswers(restoredAnswers)
           answersRef.current = restoredAnswers
           setFlags(restoredFlags)
           setCurrent(restoredIndex)
-          setTabSwitches(draft.tabSwitches || 0)
-          tabSwitchesRef.current = draft.tabSwitches || 0
+          const restoredSwitches = Math.max(draft.tabSwitches || 0, data.attempt.tab_switch_count || 0)
+          setTabSwitches(restoredSwitches)
+          tabSwitchesRef.current = restoredSwitches
           setRestoredNotice(true)
         } else {
-          setAnswers({})
-          answersRef.current = {}
+          setAnswers(serverAnswers)
+          answersRef.current = serverAnswers
           setFlags([])
           setCurrent(0)
           const initialSwitches = data.attempt.tab_switch_count || 0
           setTabSwitches(initialSwitches)
           tabSwitchesRef.current = initialSwitches
         }
+        setSaveState('saved')
+        setSavedAt(null)
         const serverNow = dayjs(data.server_now).valueOf()
         const expires = dayjs(data.attempt.expires_at).valueOf()
         const remainingMs = Math.max(0, expires - serverNow)
@@ -217,6 +239,78 @@ export default function TakeExamPage() {
       // Ignore storage quota / private mode errors.
     }
   }, [answers, flags, current, tabSwitches, payload])
+
+  // Server-side autosave: lets the teacher monitor progress and force-submit if needed.
+  useEffect(() => {
+    if (!payload || submittedRef.current) return undefined
+    const timer = window.setTimeout(() => {
+      if (submittedRef.current || submittingRef.current) return
+      setSaveState('saving')
+      const body = {
+        answers: payload.questions.map((item) => ({
+          question_id: item.id,
+          answer: answers[item.id] ?? null,
+        })),
+        tab_switch_count: tabSwitchesRef.current,
+      }
+      api
+        .put(`/exams/${payload.exam.id}/autosave`, body)
+        .then((res) => {
+          if (submittedRef.current) return
+          setSaveState('saved')
+          setSavedAt(res.data.saved_at)
+        })
+        .catch(() => {
+          if (!submittedRef.current) setSaveState('error')
+        })
+    }, 1100)
+    return () => window.clearTimeout(timer)
+  }, [answers, tabSwitches, payload])
+
+  // Poll teacher controls: deadline extensions and force-submission.
+  useEffect(() => {
+    if (!payload) return undefined
+    let cancelled = false
+    const poll = async () => {
+      if (submittedRef.current) return
+      try {
+        const res = await api.get(`/exams/${payload.exam.id}/attempt-state`)
+        if (cancelled || submittedRef.current) return
+        const state = res.data.attempt
+        if (state.status !== 'in_progress') {
+          submittedRef.current = true
+          try {
+            localStorage.removeItem(draftKey(payload.attempt.id))
+          } catch {
+            // ignore storage errors
+          }
+          toast.info('Your teacher submitted this exam for you. Opening your submission status…', 4)
+          navigate(`/app/results/${payload.attempt.id}`, { replace: true })
+          return
+        }
+        const newDeadline = dayjs(state.expires_at).valueOf()
+        if (newDeadline > deadlineRef.current + 1500) {
+          deadlineRef.current = newDeadline
+          const serverNow = dayjs(res.data.server_now).valueOf()
+          const remaining = Math.max(0, Math.ceil((newDeadline - serverNow) / 1000))
+          setTimeLeft(remaining)
+          setTotalSeconds((prev) => Math.max(prev, remaining))
+          toast.info(`Your teacher extended the exam time. ${formatClock(remaining)} remaining.`, 4)
+        }
+        if ((state.tab_switch_count || 0) > tabSwitchesRef.current) {
+          tabSwitchesRef.current = state.tab_switch_count
+          setTabSwitches(state.tab_switch_count)
+        }
+      } catch {
+        // Ignore transient polling errors; the exam can continue offline with local autosave.
+      }
+    }
+    const timer = window.setInterval(poll, 6000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [payload, navigate])
 
   useEffect(() => {
     if (restoredNotice) {
@@ -369,6 +463,14 @@ export default function TakeExamPage() {
               ) : (
                 <span className="exam-unsaved-hint">Not answered yet</span>
               )}
+              <span className={`exam-autosave-state ${saveState}`}>
+                {saveState === 'saving' ? <SyncOutlined spin /> : saveState === 'error' ? <WarningOutlined /> : <CheckCircleOutlined />}
+                {saveState === 'saving'
+                  ? 'Saving to server…'
+                  : saveState === 'error'
+                    ? 'Server save failed — local copy kept'
+                    : `Teacher monitor synced${savedAt ? ` · ${dayjs(savedAt).format('h:mm:ss A')}` : ''}`}
+              </span>
             </div>
             {safeCurrent < total - 1 ? (
               <Button
@@ -441,8 +543,8 @@ export default function TakeExamPage() {
             <div className="exam-integrity">
               <SafetyCertificateOutlined />
               <div>
-                <strong>Focus mode is on</strong>
-                <span>Tab switches are tracked ({tabSwitches} so far). Keep this tab active until you submit.</span>
+                <strong>Focus mode &amp; teacher controls</strong>
+                <span>Tab switches are tracked ({tabSwitches} so far). Answers auto-save to the server; your teacher can extend time or submit for you.</span>
               </div>
             </div>
 
@@ -467,6 +569,7 @@ export default function TakeExamPage() {
               <li>Unanswered questions score zero.</li>
               <li>Objective questions are auto-graded instantly.</li>
               <li>Short answers are reviewed by your instructor.</li>
+              <li>Your teacher can release results only when ready.</li>
             </ul>
           </section>
         </aside>

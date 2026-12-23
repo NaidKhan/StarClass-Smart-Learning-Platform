@@ -7,6 +7,7 @@ import {
   CheckCircleFilled,
   ClockCircleOutlined,
   FileDoneOutlined,
+  LockOutlined,
   ReloadOutlined,
   SearchOutlined,
   TrophyOutlined,
@@ -189,10 +190,18 @@ export default function ExamCenterPage() {
           {filtered.map((exam) => {
             const attempt = exam.my_attempt
             const completed = attempt && ['submitted', 'graded'].includes(attempt.status)
+            const withheld = completed && exam.results_released === false
             const inProgress = attempt?.status === 'in_progress'
             let action
             let helper = null
-            if (completed) {
+            if (completed && withheld) {
+              action = (
+                <Button size="large" icon={<LockOutlined />} onClick={() => navigate(`/app/results/${attempt.id}`)}>
+                  View submission status
+                </Button>
+              )
+              helper = 'Score hidden until your teacher releases results'
+            } else if (completed) {
               action = (
                 <Button type="primary" size="large" icon={<ArrowRightOutlined />} iconPosition="end" onClick={() => navigate(`/app/results/${attempt.id}`)}>
                   {attempt.status === 'graded' ? 'View result' : 'View submission'}
@@ -243,7 +252,12 @@ export default function ExamCenterPage() {
                 </div>
 
                 <div className="exam-center-side">
-                  {completed && attempt.status === 'graded' ? (
+                  {completed && withheld ? (
+                    <div className="exam-score-circle pending">
+                      <strong><LockOutlined /></strong>
+                      <span>Results withheld by teacher</span>
+                    </div>
+                  ) : completed && attempt.status === 'graded' ? (
                     <div className={`exam-score-circle ${attempt.percentage >= exam.pass_score ? 'pass' : 'fail'}`}>
                       <strong>{formatScore(attempt.percentage)}%</strong>
                       <span>{formatScore(attempt.score)} / {attempt.total_points} pts</span>
@@ -254,7 +268,7 @@ export default function ExamCenterPage() {
                       <span>Objective pts · pending review</span>
                     </div>
                   ) : null}
-                  {completed && attempt.status === 'graded' ? (
+                  {completed && attempt.status === 'graded' && !withheld ? (
                     <Progress
                       percent={attempt.percentage}
                       showInfo={false}

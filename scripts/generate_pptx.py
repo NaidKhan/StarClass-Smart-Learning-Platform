@@ -197,10 +197,10 @@ textbox(s, 1.45, 1.13, 4.0, 0.25, "SMART LEARNING PLATFORM", size=8.5, color=RGB
 pill(s, 0.78, 2.15, 4.0, 0.36, "SOFTWARE PROJECT TRAINING · FINAL DEFENSE", RGBColor(0x24, 0x20, 0x66), RGBColor(0xD9, 0xD2, 0xFF), size=9.5)
 textbox(s, 0.75, 2.72, 11.9, 1.7, "StarClass — Smart Learning Platform", size=44, color=WHITE, bold=True)
 textbox(s, 0.78, 3.85, 11.3, 0.9, "A Chaoxing-inspired, role-based learning platform for courses, question banks,\ntimed exams with teacher controls, synchronised live classrooms and global role-aware search.", size=17, color=RGBColor(0xD4, 0xD0, 0xF5), line_spacing=1.18)
-for i, (label, fill, col) in enumerate([("React 18 + Ant Design", RGBColor(0x2B, 0x26, 0x75), WHITE), ("Flask REST API", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC)), ("SQLite · 17 tables · 3NF", RGBColor(0x4A, 0x33, 0x10), RGBColor(0xFD, 0xE3, 0xB0)), ("JWT + bcrypt", RGBColor(0x2B, 0x26, 0x75), WHITE), ("69 pytest + 21 E2E", RGBColor(0x14, 0x3D, 0x2B), RGBColor(0xB7, 0xF0, 0xCE))]):
+for i, (label, fill, col) in enumerate([("React 18 + Ant Design", RGBColor(0x2B, 0x26, 0x75), WHITE), ("Flask REST API", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC)), ("SQLite · 17 tables · 3NF", RGBColor(0x4A, 0x33, 0x10), RGBColor(0xFD, 0xE3, 0xB0)), ("JWT + bcrypt", RGBColor(0x2B, 0x26, 0x75), WHITE), ("72 pytest + 21 E2E", RGBColor(0x14, 0x3D, 0x2B), RGBColor(0xB7, 0xF0, 0xCE))]):
     pill(s, 0.78 + i * 2.43, 5.0, 2.28, 0.42, label, fill, col, size=10.5)
 rect(s, 0.78, 6.15, 11.8, 0.012, RGBColor(0x36, 0x32, 0x70), None, shape=MSO_SHAPE.RECTANGLE)
-textbox(s, 0.78, 6.35, 6.2, 0.6, "Team: StudentID1 — Member A (Backend & DB)  ·  StudentID2 — Member B (Frontend & UX)\nTopic T-08 extended · Version 1.1 · December 2026", size=10.5, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.3)
+textbox(s, 0.78, 6.35, 6.2, 0.6, "Team: StudentID1 — Member A (Backend & DB)  ·  StudentID2 — Member B (Frontend & UX)\nTopic T-08 extended · Version 1.2 · December 2026", size=10.5, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.3)
 textbox(s, 8.8, 6.35, 3.8, 0.6, "Live demo: localhost:5173\nAPI docs: localhost:5050/api/docs/", size=10.5, color=RGBColor(0xA9, 0xA4, 0xD4), align=PP_ALIGN.RIGHT, line_spacing=1.3)
 notes(s, "Good morning/afternoon. We are Team [StudentID1/StudentID2] and our project is StarClass, a Chaoxing-inspired smart learning platform. It is a full-stack web application with separate student, teacher and administrator workspaces covering courses, a question bank, timed online exams and live virtual classrooms. In the next 10 minutes we will show the problem, the solution, the architecture, a live demo and our testing evidence, and then answer your questions. Both team members can explain every part of the system.")
 
@@ -212,7 +212,7 @@ facts = [
     ("01", "Problem", "Courses, quizzes, live classes and grades are scattered across chat groups, form tools and spreadsheets.", INDIGO, INDIGO_SOFT),
     ("02", "Solution", "One REST-driven platform: 13 courses (5 new) + question bank + teacher-controlled timed exams + live classroom with real A/V state & chat/Q&A.", TEAL, TEAL_SOFT),
     ("03", "Built with", "React 18 + Ant Design + Axios frontend · Flask + SQLAlchemy REST API · 17-table 3NF SQLite schema.", AMBER, AMBER_SOFT),
-    ("04", "Proven by", "69/69 pytest tests · 21/21 Playwright E2E flows · 32/32 functional cases · 79 documented API operations.", GREEN, GREEN_SOFT),
+    ("04", "Proven by", "72/72 pytest tests · 21/21 Playwright E2E flows · 32/32 functional cases · 79 documented API operations.", GREEN, GREEN_SOFT),
 ]
 for i, (num, head, body, col, tint) in enumerate(facts):
     x = 0.55 + i * 3.12
@@ -228,7 +228,7 @@ for i, (label, pages) in enumerate(agenda):
     x = 0.85 + i * 2.38
     textbox(s, x, 5.92, 2.2, 0.3, label, size=11.5, color=WHITE, bold=True)
     textbox(s, x, 6.24, 2.2, 0.25, f"Slides {pages}", size=9.5, color=RGBColor(0xA9, 0xA4, 0xD4))
-notes(s, "This slide summarises the whole talk. The problem is fragmentation; the solution is one platform with three workspaces; the stack follows the course recommendations; and the fourth card previews our evidence: 69 pytest tests, 21 browser E2E flows and 32 functional cases, all passing after our bug fixes. We now also have five new complete courses, teacher-controlled exams, synchronised live controls and role-aware global search. We will now walk through each part.")
+notes(s, "This slide summarises the whole talk. The problem is fragmentation; the solution is one platform with three workspaces; the stack follows the course recommendations; and the fourth card previews our evidence: 72 pytest tests, 21 browser E2E flows and 32 functional cases, all passing after our bug fixes. We now also have five new complete courses, teacher-controlled exams, synchronised live controls and role-aware global search. We will now walk through each part.")
 
 # ============================================================================
 # SLIDE 3 — PROBLEM
@@ -380,7 +380,7 @@ for i, (head, body, col, tint) in enumerate(control_cards):
     textbox(s, x + 0.2, 5.48, 2.62, 0.28, head, size=11.5, color=INK, bold=True)
     textbox(s, x + 0.2, 5.78, 2.64, 0.9, body, size=8.8, color=TEXT, line_spacing=1.13)
 notes(s, "Traditional exams stop caring after submit. Here the teacher stays in control during and after the attempt. The left screenshot shows the monitoring table with the in-progress attempt sorted first: answered progress, last activity and deadline, plus extend and force-submit buttons. Extending deadline by five minutes is immediately visible to the student's six-second state poll. Force submit grades the autosaved answers and moves the row to pending review. On the right, students do not see scores until the teacher releases results: they see a locked page confirming the submission. One click on Release results unlocks scores, answer review and feedback; withholding hides them again. Both actions enforce exam ownership and are written to the audit log.")
-notes(s, "Release 1.1 also expands the catalog with five complete courses: Software Engineering (SWE301), Deep Learning (DL310), Introduction to Computer Science (CS101), Database Systems (DB230) and Cybersecurity Fundamentals (CYB220). Each has five chapters of materials, announcements, discussions, enrolled students, seven questions and both a Midterm and a Final exam. Daniel teaches SWE301 and DB230, Mei teaches DL310, and new teacher Rachel Green teaches CS101 and CYB220. The header search box is available on every workspace. It queries GET /api/search with a debounce and returns grouped clickable results: students only see published courses plus exams and live sessions for courses they are enrolled in; teachers additionally see their own question bank; administrators additionally see the user directory. No draft course, other teacher's question or admin-only user list leaks to the wrong role, as our API and E2E tests verify.")
+notes(s, "Release 1.2 expands the catalog with five complete courses: Software Engineering (SWE301), Deep Learning (DL310), Introduction to Computer Science (CS101), Database Systems (DB230) and Cybersecurity Fundamentals (CYB220). Each has five chapters with downloadable PPTX decks, notes, announcements, discussions, enrolled students, seven questions and both a Midterm and a Final exam. Daniel teaches SWE301; new teacher Alex Morgan teaches CS305 and DB230; Mei teaches DL310; Rachel Green teaches CS101 and CYB220. Across all 13 courses there are 56 chapter PPT decks, 47 accounts and 6 teachers. The header search box is available on every workspace. It queries GET /api/search with a debounce and returns grouped clickable results: students only see published courses plus exams and live sessions for courses they are enrolled in; teachers additionally see their own question bank; administrators additionally see the user directory. No draft course, other teacher's question or admin-only user list leaks to the wrong role, as our API and E2E tests verify.")
 
 # ============================================================================
 # SLIDE 11 — FIVE NEW COURSES + GLOBAL SEARCH
@@ -392,7 +392,7 @@ new_courses = [
     ("SWE301", "Software Engineering", "Daniel"),
     ("DL310", "Deep Learning", "Mei"),
     ("CS101", "Intro to CS", "Rachel"),
-    ("DB230", "Database Systems", "Daniel"),
+    ("DB230", "Database Systems", "Alex"),
     ("CYB220", "Cybersecurity", "Rachel"),
 ]
 for i, (code, name, teacher) in enumerate(new_courses):
@@ -430,29 +430,29 @@ notes(s, "The live classroom is one of the features that makes StarClass closest
 # SLIDE 11 — TEACHER WORKSPACE
 # ============================================================================
 s = content_slide("Teacher workspace", "Courses, question bank, exam builder and live-attempt controls", 13, TEAL)
-add_image(s, SHOTS / "20_teacher_dashboard.png", 0.5, 1.4, 6.1, 3.55, "Teacher dashboard: 5 courses, 40 students, grading queue, live sessions")
+add_image(s, SHOTS / "20_teacher_dashboard.png", 0.5, 1.4, 6.1, 3.55, "Teacher dashboard: 3 courses, 40 students, grading queue, live sessions")
 add_image(s, SHOTS / "27_exam_builder.png", 6.77, 1.4, 6.1, 3.55, "Exam builder: question list, points, reordering, release/withhold results")
-education = [("Courses & chapters", "Daniel now owns 5 courses: CS201, CS305, CS499 draft, new SWE301 & DB230 — 8 cover themes, chapter materials, announcements, progress"), ("Question bank", "Single, multiple, true/false and short answer | 85 seeded questions across 12 published courses; search, filters, usage protection"), ("Exam lifecycle & controls", "Draft → published → closed; locked once attempts exist; monitor autosaved progress, +5 min extend, force-submit, release results"), ("Grading queue", "Pending count badge on dashboard + per-exam analytics and atomic short-answer grading drawer")]
+education = [("Courses & chapters", "Daniel owns 3 courses (CS201, CS499 draft, SWE301); new teacher Alex Morgan owns CS305 + DB230 — chapter materials with downloadable PPTX, announcements, progress"), ("Question bank", "Single, multiple, true/false and short answer | 85 seeded questions across 12 published courses; search, filters, usage protection"), ("Exam lifecycle & controls", "Draft → published → closed; locked once attempts exist; monitor autosaved progress, +5 min extend, force-submit, release results"), ("Grading queue", "Pending count badge on dashboard + per-exam analytics and atomic short-answer grading drawer")]
 for i, (head, body) in enumerate(education):
     x = 0.5 + i * 3.12
     rect(s, x, 5.5, 2.93, 1.25, WHITE, LINE, radius=0.08)
     textbox(s, x + 0.16, 5.64, 2.6, 0.26, head, size=11.5, color=TEAL if i % 2 == 0 else INDIGO, bold=True)
     textbox(s, x + 0.16, 5.92, 2.64, 0.74, body, size=8.7, color=TEXT, line_spacing=1.12)
-notes(s, "Teachers get a dashboard that shows their courses, unique students, question bank size, pending grading and average score, plus a grading queue and live sessions. In release 1.1 Daniel teaches five courses including the new Software Engineering and Database Systems. The question bank supports four question types with dynamic option editing, correct-answer marking, difficulty, explanation, search and filters. Questions used in an exam cannot be deleted or change type. The exam builder lets the teacher add questions from the same course, set points, reorder and remove them, then publish; once the first student starts, questions and settings lock to protect attempt data. The builder and attempts pages also expose the new controls: release or withhold results and monitor in-progress attempts with extend and force-submit.")
+notes(s, "Teachers get a dashboard that shows their courses, unique students, question bank size, pending grading and average score, plus a grading queue and live sessions. In release 1.2 Daniel teaches three courses (CS201, SWE301, CS499 draft) while new teacher Alex Morgan owns CS305 and DB230 with 21 active students, 14 questions, 5 exams and an upcoming live clinic; every chapter carries a downloadable PPTX. The question bank supports four question types with dynamic option editing, correct-answer marking, difficulty, explanation, search and filters. Questions used in an exam cannot be deleted or change type. The exam builder lets the teacher add questions from the same course, set points, reorder and remove them, then publish; once the first student starts, questions and settings lock to protect attempt data. The builder and attempts pages also expose the new controls: release or withhold results and monitor in-progress attempts with extend and force-submit.")
 
 # ============================================================================
 # SLIDE 12 — ADMIN & ANALYTICS
 # ============================================================================
 s = content_slide("Administrator workspace", "Full governance with live analytics, reports and an audit trail", 14, AMBER)
-add_image(s, SHOTS / "40_admin_dashboard.png", 0.5, 1.4, 6.1, 3.55, "Admin dashboard: 46 accounts, 13 courses, 29 exams / 85 questions, 219 enrolments, charts & audit")
+add_image(s, SHOTS / "40_admin_dashboard.png", 0.5, 1.4, 6.1, 3.55, "Admin dashboard: 47 accounts (6 teachers), 13 courses, 29 exams / 85 questions, 219 enrolments, charts & audit")
 add_image(s, SHOTS / "43_admin_reports.png", 6.77, 1.4, 6.1, 3.55, "Reports: 13-course performance table, top students, CSV export & audit log")
-admin_points = [("User management", "Create any role, edit, block/unblock, reset password, delete. Self-demotion/block/delete is prevented; teachers with courses cannot be deleted."), ("Oversight", "Admin can manage every course, question, exam and live session using the same pages as teachers; 5 teacher accounts incl. Rachel Green."), ("Reports", "Course performance table (13 courses), pass rates, top students by normalised average, CSV export (14 rows) and recent audit logs."), ("Auditability", "Registrations, admin changes, release/withhold, extend, force-submit, live moderation and grading are recorded with actor, action and time.")]
+admin_points = [("User management", "Create any role, edit, block/unblock, reset password, delete. Self-demotion/block/delete is prevented; teachers with courses cannot be deleted."), ("Oversight", "Admin can manage every course, question, exam and live session using the same pages as teachers; 6 teacher accounts incl. Rachel Green and new teacher Alex Morgan."), ("Reports", "Course performance table (13 courses), pass rates, top students by normalised average, CSV export (14 rows) and recent audit logs."), ("Auditability", "Registrations, admin changes, release/withhold, extend, force-submit, live moderation and grading are recorded with actor, action and time.")]
 for i, (head, body) in enumerate(admin_points):
     x = 0.5 + i * 3.12
     rect(s, x, 5.5, 2.93, 1.25, WHITE, LINE, radius=0.08)
     textbox(s, x + 0.16, 5.64, 2.6, 0.26, head, size=11.5, color=AMBER, bold=True)
     textbox(s, x + 0.16, 5.92, 2.64, 0.74, body, size=8.7, color=TEXT, line_spacing=1.12)
-notes(s, "The administrator workspace gives complete visibility. The dashboard shows 46 accounts across three roles, 13 courses with 12 published, 29 exams and 85 questions, 219 enrolments and pending grading, plus recent accounts and audit activity. User management supports the full lifecycle with important safeguards: an admin cannot block, demote or delete their own account, there is always at least one active admin, and a teacher who still teaches courses cannot be deleted until those courses are handled. Reports aggregate the 13-course performance and top students and can be exported to CSV (we tested the 14-row download in the browser). Every key mutation — including the new release-results, extend, force-submit and live-moderation actions — is written to the audit log.")
+notes(s, "The administrator workspace gives complete visibility. The dashboard shows 47 accounts across three roles (40 students, 6 teachers, 1 admin), 13 courses with 12 published, 29 exams and 85 questions, 219 enrolments and pending grading, plus recent accounts and audit activity. User management supports the full lifecycle with important safeguards: an admin cannot block, demote or delete their own account, there is always at least one active admin, and a teacher who still teaches courses cannot be deleted until those courses are handled. Reports aggregate the 13-course performance and top students and can be exported to CSV (we tested the 14-row download in the browser). Every key mutation — including the new release-results, extend, force-submit and live-moderation actions — is written to the audit log.")
 
 # ============================================================================
 # SLIDE 13 — SECURITY & QUALITY
@@ -473,7 +473,7 @@ security_cards = [
     ("Input validation", "Email regex, password ≥ 8 chars / 72-byte limit, enums, date ordering, 1–100 points, URL scheme, max lengths, JSON shape validation.", AMBER, AMBER_SOFT),
     ("Exam integrity", "Answer keys stripped from student payloads; autosave drafts never scored; withheld results masked server-side; atomic grading; exam locks.", ROSE, ROSE_SOFT),
     ("Audit logging", "Key actions recorded with actor, action, entity, detail, timestamp — including release/withhold, extend, force-submit and live mute-all.", GREEN, GREEN_SOFT),
-    ("Code quality", "Controller → Service → Repository → ORM layering, pure grading functions, environment config, 69 automated pytest tests, OpenAPI contract.", INDIGO, INDIGO_SOFT),
+    ("Code quality", "Controller → Service → Repository → ORM layering, pure grading functions, environment config, 72 automated pytest tests, OpenAPI contract.", INDIGO, INDIGO_SOFT),
 ]
 for i, (head, body, col, tint) in enumerate(security_cards):
     x = 0.55 + (i % 3) * 4.12
@@ -488,7 +488,7 @@ notes(s, "Security is enforced end to end. Passwords are hashed with bcrypt and 
 # SLIDE 14 — TESTING EVIDENCE
 # ============================================================================
 s = content_slide("Quality assurance", "90 automated checks passing after fixing 12 real defects", 16, GREEN)
-cards = [("69 / 69", "pytest tests", "16 unit + 53 API/integration tests, fresh seeded in-memory DB per test", GREEN, GREEN_SOFT), ("21 / 21", "Playwright E2E flows", "All roles, withheld→released result, monitor controls, live state sync, search, CSV, guards", INDIGO, INDIGO_SOFT), ("32 / 32", "Functional test cases", "Normal + abnormal paths incl. autosave, moderation and new courses; six-field template", TEAL, TEAL_SOFT), ("12 / 12", "Bugs fixed & verified", "0 Critical / Major open at code freeze; regression suite green", AMBER, AMBER_SOFT)]
+cards = [("72 / 72", "pytest tests", "16 unit + 56 API/integration tests, fresh seeded in-memory DB per test", GREEN, GREEN_SOFT), ("21 / 21", "Playwright E2E flows", "All roles, withheld→released result, monitor controls, live state sync, search, CSV, guards", INDIGO, INDIGO_SOFT), ("32 / 32", "Functional test cases", "Normal + abnormal paths incl. autosave, moderation and new courses; six-field template", TEAL, TEAL_SOFT), ("12 / 12", "Bugs fixed & verified", "0 Critical / Major open at code freeze; regression suite green", AMBER, AMBER_SOFT)]
 for i, (big, head, body, col, tint) in enumerate(cards):
     x = 0.55 + i * 3.12
     rect(s, x, 1.45, 2.93, 1.9, WHITE, LINE, radius=0.08)
@@ -509,7 +509,7 @@ for i, (bid, desc) in enumerate(bugs):
     textbox(s, 7.05, 4.26 + i * 0.55, 0.85, 0.3, bid, size=9.5, color=RGBColor(0xFD, 0xBA, 0x74), bold=True)
     textbox(s, 7.95, 4.24 + i * 0.55, 4.65, 0.52, desc, size=9.6, color=RGBColor(0xE5, 0xE7, 0xF3), line_spacing=1.1)
 textbox(s, 7.05, 6.47, 5.55, 0.25, "Full log: docs/test-evidence/pytest_results.txt · e2e_results.json · D-3 Test Report", size=8.5, color=RGBColor(0x9C, 0x96, 0xC8))
-notes(s, "Testing is a major part of our grade and our evidence. We have 69 pytest tests: 16 unit tests for pure logic like grading, hashing, JWT and datetime handling, and 53 API/integration tests against a fresh seeded in-memory database for each test. On top of that, 21 Playwright end-to-end flows exercise the real browser UI for all three roles, including a withheld-then-released result, teacher monitor controls, two-browser live chat and live state sync with host moderation, role-aware search, CSV download and the role guard. We also documented 32 functional test cases with the six-field template. Our bug log records 12 real defects we found and fixed — for example seed scores were all zero, the admin reports aggregate was wrong, Flasgger merged a Swagger 2.0 template into our OpenAPI 3 spec, and in-progress attempts were sorted behind completed attempts on the monitor. All are fixed and verified, with zero critical or major bugs open at code freeze.")
+notes(s, "Testing is a major part of our grade and our evidence. We have 72 pytest tests: 16 unit tests for pure logic like grading, hashing, JWT and datetime handling, and 56 API/integration tests against a fresh seeded in-memory database for each test. On top of that, 21 Playwright end-to-end flows exercise the real browser UI for all three roles, including a withheld-then-released result, teacher monitor controls, two-browser live chat and live state sync with host moderation, role-aware search, CSV download and the role guard. We also documented 32 functional test cases with the six-field template. Our bug log records 12 real defects we found and fixed — for example seed scores were all zero, the admin reports aggregate was wrong, Flasgger merged a Swagger 2.0 template into our OpenAPI 3 spec, and in-progress attempts were sorted behind completed attempts on the monitor. Release 1.2 also verifies 56 chapter PPT material files, new teacher Alex Morgan activity and fresh-student onboarding. All are fixed and verified, with zero critical or major bugs open at code freeze.")
 
 # ============================================================================
 # SLIDE 15 — CHALLENGES & SOLUTIONS
@@ -541,7 +541,7 @@ demo = [
     ("0:00", "Landing page + stats from API (public overview: 12 published courses, 3 live)."),
     ("0:50", "Student: login, dashboard, global search, catalog, enroll, course tabs, discussion."),
     ("2:20", "Student: start timed exam, answer, autosave, submit → locked ‘results withheld’ page."),
-    ("3:40", "Teacher: dashboard, question bank, exam builder, release/withhold results."),
+    ("3:40", "Teacher: new teacher Alex dashboard (CS305 + DB230, PPT materials), builder, release/withhold."),
     ("5:00", "Teacher: attempts monitor — +5 min extend, force-submit; grade short answer; release."),
     ("6:20", "Student: results list now shows released score, feedback & question review."),
     ("7:00", "Live room (two browsers): chat & Q&A; mute/camera/hand sync; host Mute all & unmute."),
@@ -558,11 +558,11 @@ rich_textbox(s, 7.5, 2.0, 5.05, 1.8, [
     {"runs": [("StudentID1 — Member A", 12, INK, True), ("  ·  Backend, database, testing", 10, MUTED, False)], "space_after": 2},
     {"runs": [("Flask REST API & layered architecture; 17-table 3NF schema; JWT/bcrypt/RBAC; seed data incl. 5 new courses; autosave/monitor/release; live state sync; pytest unit/API tests; OpenAPI contract (79 ops).", 10, TEXT, False)], "space_after": 8},
     {"runs": [("StudentID2 — Member B", 12, INK, True), ("  ·  Frontend, UX, documentation", 10, MUTED, False)], "space_after": 2},
-    {"runs": [("React 18 + Ant Design design system; 24 page modules; global search; exam lock/monitor UI; live controls; Playwright E2E (21 flows); 57 screenshots; SRS, design report, test report, PPT.", 10, TEXT, False)], "space_after": 0},
+    {"runs": [("React 18 + Ant Design design system; 24 page modules; global search; exam lock/monitor UI; live controls; 56 chapter PPT downloads; Playwright E2E (21 flows); 62 screenshots; SRS, design report, test report, PPT.", 10, TEXT, False)], "space_after": 0},
 ])
 rect(s, 7.25, 4.12, 5.53, 2.55, NAVY, None, radius=0.08)
 textbox(s, 7.5, 4.3, 5.0, 0.3, "DELIVERABLES IN THE ZIP", size=9.5, color=RGBColor(0xB9, 0xB0, 0xFF), bold=True)
-deliverables = ["D-1 SRS + use case diagram + data dictionary", "D-2 Design report: architecture, 17-table ER, API contract (79 ops), wireframes", "D-3 Test report + pytest/E2E logs, 32 functional cases, 12-bug log", "D-4 Presentation slides (this deck, 19 slides) + demo script", "D-5 README + full source (`frontend/`, `backend/`, `database/schema.sql`)", "Extras: Postman collection (88 requests), OpenAPI, Swagger UI, 57 screenshots, Viva guide"]
+deliverables = ["D-1 SRS + use case diagram + data dictionary", "D-2 Design report: architecture, 17-table ER, API contract (79 ops), wireframes", "D-3 Test report + pytest/E2E logs, 32 functional cases, 12-bug log", "D-4 Presentation slides (this deck, 19 slides) + demo script", "D-5 README + full source (`frontend/`, `backend/`, `database/schema.sql`)", "Extras: Postman collection (88 requests), OpenAPI, Swagger UI, 62 screenshots, 56 chapter PPTs, phase report, 10-min deck & guide"]
 for i, item in enumerate(deliverables):
     textbox(s, 7.5, 4.68 + i * 0.31, 5.0, 0.28, f"✓  {item}", size=9.8, color=RGBColor(0xE5, 0xE7, 0xF3))
 notes(s, "For the live demo we follow a strict ten-minute script: start on the landing page, then student flows including global search and submitting an exam that lands on the withheld result page; then teacher question bank, exam builder, the attempts monitor where we extend and force-submit, grade a short answer and release results; the student's result then unlocks; live room with two browsers to show chat, Q&A and real mic/camera/hand sync with host moderation; admin dashboard, users, reports/CSV and audit; and finish on Swagger UI with 79 operations. The right side shows the contribution split. Replace the placeholder names with your real names and student IDs before submission. The zip contains all five deliverables plus the Postman collection, OpenAPI contract, 57-screenshot gallery and Viva guide.")
@@ -581,7 +581,7 @@ textbox(s, 0.85, 2.6, 11.6, 1.3, "Let's build smarter classrooms.\nQuestions?", 
 pill(s, 0.85, 4.55, 3.2, 0.42, "Live app: http://127.0.0.1:5173", RGBColor(0x25, 0x21, 0x64), RGBColor(0xD9, 0xD2, 0xFF), size=10.5)
 pill(s, 4.2, 4.55, 3.75, 0.42, "Swagger: http://127.0.0.1:5050/api/docs/", RGBColor(0x0E, 0x3D, 0x4A), RGBColor(0xB8, 0xF3, 0xEC), size=10.5)
 rect(s, 0.85, 5.35, 11.6, 0.012, RGBColor(0x36, 0x32, 0x70), None, shape=MSO_SHAPE.RECTANGLE)
-textbox(s, 0.85, 5.55, 11.4, 0.6, "StarClass v1.1 — Smart Learning Platform · Topic T-08 extended · React 18, Ant Design, Flask, SQLAlchemy, SQLite, Playwright.\nFull documentation: README · D-1 SRS · D-2 System Design · D-3 Test Report · D-4 Slides · Viva Q&A guide.  69 pytest tests · 21 E2E flows · 79 API operations.", size=10.2, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.35)
+textbox(s, 0.85, 5.55, 11.4, 0.6, "StarClass v1.2 — Smart Learning Platform · Topic T-08 extended · React 18, Ant Design, Flask, SQLAlchemy, SQLite, Playwright.\nFull documentation: README · D-1 SRS · D-2 System Design · D-3 Test Report · D-4 Slides · Viva Q&A guide + 10-min guide.  72 pytest tests · 21 E2E flows · 79 API operations.", size=10.2, color=RGBColor(0xA9, 0xA4, 0xD4), line_spacing=1.35)
 notes(s, "That is StarClass. Thank you for listening. We are happy to take questions on any part of the system — architecture, database design, API contract, security, testing, or the live demo. Both team members can walk through the database schema, API logic and frontend flow, and we have our SRS, design report, test report and code available in the submission archive.")
 
 prs.save(str(OUT))

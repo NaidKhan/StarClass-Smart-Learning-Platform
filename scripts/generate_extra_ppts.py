@@ -235,9 +235,9 @@ def title_slide(prs, kicker, title, subtitle):
         ("Shah Daud", "Shah Daud", ROSE),
     ]
     for i, (full_name, short, col) in enumerate(team_top):
-        px = 9.04 + i * 0.98
-        photo_circle(s, TEAM_PHOTOS[full_name], px, 0.4, 0.82, ring=col, ring_w=0.045)
-        textbox(s, px - 0.13, 1.27, 1.08, 0.22, short, size=8.2, color=col, bold=True, align=PP_ALIGN.CENTER)
+        px = 8.0 + i * 1.19
+        photo_circle(s, TEAM_PHOTOS[full_name], px, 0.35, 1.12, ring=col, ring_w=0.052)
+        textbox(s, px - 0.14, 1.53, 1.4, 0.24, short, size=8.9, color=col, bold=True, align=PP_ALIGN.CENTER)
     pill(s, 0.72, 1.85, 5.9, 0.38, kicker, INDIGO_T, INDIGO, size=10)
     textbox(s, 0.72, 2.42, 11.8, 1.5, title, size=42, color=INK, bold=True, line_spacing=1.04)
     textbox(s, 0.75, 4.22, 11.0, 0.72, subtitle, size=15.5, color=TEXT, line_spacing=1.18)
@@ -341,17 +341,17 @@ def build_10min_deck():
     prs = new_prs()
     total = 14
 
-    # 1 — Title
+    # 1 — Course instructor & special thanks
+    s = instructor_slide(prs, 1, total)
+
+    # 2 — Title (team portraits at the top)
     s = title_slide(
         prs,
         "FINAL REPRESENTATION · 10 MINUTES · TEAM T-08",
         "StarClass — Smart Learning Platform",
         "A bright, full-stack, role-based platform for courses, lecture PPTs, teacher-controlled timed exams, synchronised live classrooms and global search.",
     )
-    notes(s, "[0:00–0:25] Good morning everyone. We are Team StarClass — Khattak Naid Khan, our team leader, and members Mubashir Ali, Musab Khan and Shah Daud. We built StarClass, a smart learning platform inspired by Chaoxing, available at github.com/NaidKhan.")
-
-    # 2 — Course instructor & special thanks
-    s = instructor_slide(prs, 2, total)
+    notes(s, "[0:00–0:25] Good morning everyone. We are Team StarClass — Khattak Naid Khan, our team leader, and members Mubashir Ali, Musab Khan and Shah Daud. We first thank our course instructor, Prof. Tan Ling, and then present StarClass — a smart learning platform inspired by Chaoxing, available at github.com/NaidKhan.")
 
     # 3 — Problem & solution
     s = content_slide(prs, "Problem & solution", "Learning tools are scattered — StarClass brings them together", 3, total, ROSE)
@@ -418,10 +418,10 @@ def build_10min_deck():
         x = 0.55 + i * 3.12
         rect(s, x, 1.42, 2.93, 2.85, WHITE, LINE, radius=0.08)
         rect(s, x, 1.42, 2.93, 0.1, col, shape=MSO_SHAPE.RECTANGLE)
-        photo_circle(s, TEAM_PHOTOS[name], x + 0.18, 1.64, 0.64, ring=col, ring_w=0.04)
-        textbox(s, x + 0.92, 1.68, 1.94, 0.52, name, size=11.8, color=INK, bold=True, line_spacing=1.0)
-        textbox(s, x + 0.2, 2.37, 2.55, 0.24, sid, size=8.9, color=col, bold=True)
-        bullets(s, x + 0.2, 2.69, 2.55, 1.5, items, size=9.2, marker_color=col, gap=4, line_spacing=1.08)
+        photo_circle(s, TEAM_PHOTOS[name], x + 0.17, 1.6, 0.82, ring=col, ring_w=0.045)
+        textbox(s, x + 1.08, 1.68, 1.72, 0.52, name, size=11.4, color=INK, bold=True, line_spacing=1.0)
+        textbox(s, x + 0.2, 2.48, 2.55, 0.24, sid, size=8.9, color=col, bold=True)
+        bullets(s, x + 0.2, 2.78, 2.55, 1.42, items, size=9.2, marker_color=col, gap=4, line_spacing=1.08)
     phases = [
         ("Days 1–2", "Phase 1 · Requirements", "Leader scope & plan · Mubashir data rules · Musab UX journeys · Shah D-1 SRS", INDIGO),
         ("Days 3–5", "Phase 2 · Design", "Leader architecture/API · Mubashir 17-table ER · Musab design system · Shah D-2/diagrams", TEAL),
@@ -643,7 +643,10 @@ def build_phase_report():
     prs = new_prs()
     total = 16
 
-    # 1 — Title
+    # 1 — Course instructor & special thanks
+    s = instructor_slide(prs, 1, total)
+
+    # 2 — Title (team portraits at the top)
     s = title_slide(
         prs,
         "SOFTWARE PROJECT DEVELOPMENT TRAINING · PHASE 1 → PHASE 5 REPORT",
@@ -651,9 +654,6 @@ def build_phase_report():
         "What we completed in every phase — requirements, design, three implementation sprints, testing, GitHub and deployment — with each member's contribution.",
     )
     notes(s, "This bright 16-slide deck documents the project phase by phase and day by day: Phase 1 requirements, Phase 2 design, Phase 3 implementation sprints, Phase 4 testing and Phase 5 GitHub/deployment, including what each of the four members did.")
-
-    # 2 — Course instructor & special thanks
-    s = instructor_slide(prs, 2, total)
 
     # 3 — Project at a glance
     s = content_slide(prs, "Project at a glance", "A complete learning platform delivered across 5 phases", 3, total)
@@ -715,10 +715,10 @@ def build_phase_report():
         x = 0.55 + i * 3.12
         rect(s, x, 1.38, 2.93, 4.55, WHITE, LINE, radius=0.08)
         rect(s, x, 1.38, 2.93, 0.1, col, shape=MSO_SHAPE.RECTANGLE)
-        photo_circle(s, TEAM_PHOTOS[name], x + 0.19, 1.63, 0.66, ring=col, ring_w=0.04)
-        textbox(s, x + 0.93, 1.64, 1.92, 0.38, name, size=12.0, color=INK, bold=True, line_spacing=1.0)
-        textbox(s, x + 0.93, 2.03, 1.92, 0.22, sid, size=8.6, color=col, bold=True)
-        bullets(s, x + 0.2, 2.42, 2.55, 2.8, items, size=9.5, marker_color=col, gap=7, line_spacing=1.12)
+        photo_circle(s, TEAM_PHOTOS[name], x + 0.17, 1.58, 0.86, ring=col, ring_w=0.045)
+        textbox(s, x + 1.1, 1.66, 1.7, 0.56, name, size=11.8, color=INK, bold=True, line_spacing=1.0)
+        textbox(s, x + 0.2, 2.5, 2.55, 0.24, sid, size=8.6, color=col, bold=True)
+        bullets(s, x + 0.2, 2.82, 2.55, 2.4, items, size=9.5, marker_color=col, gap=7, line_spacing=1.12)
         pill(s, x + 0.2, 5.42, 2.53, 0.3, commits, tint, col, size=8.4)
     rect(s, 0.55, 6.08, 12.23, 0.66, INDIGO_T, RGBColor(0xC7, 0xD2, 0xFE), radius=0.07)
     textbox(s, 0.8, 6.19, 11.8, 0.45,

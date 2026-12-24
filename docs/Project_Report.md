@@ -333,10 +333,10 @@ All 12 issues with reproduction, expected/actual, severity, root cause and linke
 
 | Asset | Description |
 |---|---|
-| `docs/10min_Representation.pptx` | **Bright, high-contrast 13-slide deck** for the 10-minute class presentation, with speaker notes, team names/IDs, phase contributions, GitHub repo and demo accounts |
+| `docs/10min_Representation.pptx` | **Bright, high-contrast 14-slide deck** for the 10-minute class presentation, with speaker notes, team names/IDs, phase contributions, GitHub repo and demo accounts |
 | `docs/pdf/10min_Representation_Slides.pdf` | PDF export of the 10-minute deck |
 | `docs/10min_Speaking_Script_and_QA.md` / `docs/pdf/10min_Speaking_Script_and_QA.pdf` | Exact slide-by-slide speaking script, timings, demo logins, phone/LAN steps and **8 classmate questions with answers** |
-| `docs/Project_Phase_Report.pptx` / `docs/pdf/Project_Phase_Report.pdf` | **Bright 15-slide Phase 1 → Phase 5 report** including team roles, day/phase contribution matrix, GitHub workflow and lessons learned |
+| `docs/Project_Phase_Report.pptx` / `docs/pdf/Project_Phase_Report.pdf` | **Bright 16-slide Phase 1 → Phase 5 report** including team roles, day/phase contribution matrix, GitHub workflow and lessons learned |
 | `docs/D-4_Presentation.pptx` / `docs/D-4_Presentation.md` | Detailed 19-slide defense deck refreshed for v1.3 with four real members and contributions |
 | `docs/D-1_SRS.md` / PDF | Software Requirements Specification (81 FR + 24 NFR, use cases, data dictionary, team/phase contributions) |
 | `docs/D-2_System_Design.md` / PDF | System Design & Development Report (architecture, 17 tables, API contract, diagrams, GitHub workflow) |

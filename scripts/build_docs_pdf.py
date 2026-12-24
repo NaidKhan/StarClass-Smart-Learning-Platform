@@ -29,7 +29,7 @@ DOCS_TO_BUILD = [
     ("VIVA_QA.md", "Viva_QA_Guide.pdf", "Viva & Defense Q&A Guide",
      "46 questions and model answers covering every part of the project, including four-member contributions, GitHub workflow and release 1.2–1.3 additions"),
     ("10min_Speaking_Script_and_QA.md", "10min_Speaking_Script_and_QA.pdf", "10-Minute Representation Guide",
-     "Exact slide-by-slide script for the bright 13-slide deck, demo logins, phone/LAN access, team day/phase contributions and 8 classmate questions with answers"),
+     "Exact slide-by-slide script for the bright 14-slide deck, demo logins, phone/LAN access, team day/phase contributions and 8 classmate questions with answers"),
     ("Project_Report.md", "Project_Report.pdf", "Final Project Report (v1.3)",
      "Expanded final report — team identities, day/phase contributions, architecture, 17-table database, security, GitHub/CI workflow, testing evidence, demo accounts and declarations"),
     ("GitHub_Repository_Guide.md", "GitHub_Repository_Guide.pdf", "GitHub Repository Guide",

@@ -4,7 +4,7 @@
 | Field | Value |
 |---|---|
 | **Deliverable** | D-4 — Presentation Slides (19 slides, 16:9) + 10-minute live demo script |
-| **Extra decks, reports & guide** | `docs/10min_Representation.pptx` (bright 13-slide, 10-min best deck) · `docs/Project_Phase_Report.pptx` (bright 15-slide Phase 1→5 report) · `docs/Project_Report.md` + PDF (expanded final report) · `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
+| **Extra decks, reports & guide** | `docs/10min_Representation.pptx` (bright 14-slide, 10-min best deck) · `docs/Project_Phase_Report.pptx` (bright 16-slide Phase 1→5 report) · `docs/Project_Report.md` + PDF (expanded final report) · `docs/pdf/10min_Speaking_Script_and_QA.pdf` |
 | **Slide deck file** | [`D-4_Presentation.pptx`](D-4_Presentation.pptx) — includes speaker notes on every slide |
 | **Presentation length** | 10 minutes live demo + 5 minutes Q&A per team (Session 16) |
 | **Team** | **Team Leader: Khattak Naid Khan (202353080141)** · Team Members: **Mubashir Ali (202353080133)**, **Musab Khan (202353080123)**, **Shah Daud (202353080169)** |
@@ -43,7 +43,7 @@
 
 ## 2. Ten-minute live demo script (defense day)
 
-> **For a pure 10-minute class presentation** (no live demo required), use the bright **13-slide** `docs/10min_Representation.pptx` with the exact words, timing and 8 classmate questions in `docs/pdf/10min_Speaking_Script_and_QA.pdf`. For a phase-by-phase / day-phase walkthrough with team roles and GitHub workflow use the bright **15-slide** `docs/Project_Phase_Report.pptx` and the expanded `docs/Project_Report.md` + PDF.
+> **For a pure 10-minute class presentation** (no live demo required), use the bright **14-slide** `docs/10min_Representation.pptx` with the exact words, timing and 8 classmate questions in `docs/pdf/10min_Speaking_Script_and_QA.pdf`. For a phase-by-phase / day-phase walkthrough with team roles and GitHub workflow use the bright **16-slide** `docs/Project_Phase_Report.pptx` and the expanded `docs/Project_Report.md` + PDF.
 
 ### Pre-demo checklist (5 minutes before)
 - [ ] Backend running on **5050** (`cd backend && python run.py`) and frontend on **5173** (`cd frontend && npm run preview` or `npm run dev`).

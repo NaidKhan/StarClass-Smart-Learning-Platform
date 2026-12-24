@@ -5,8 +5,8 @@
 |---|---|
 | **Team Leader** | **Khattak Naid Khan — 202353080141** · [github.com/NaidKhan](https://github.com/NaidKhan) |
 | **Team Members** | **Mubashir Ali — 202353080133** · **Musab Khan — 202353080123** · **Shah Daud — 202353080169** |
-| **Used with** | `docs/10min_Representation.pptx` — **bright, high-contrast 13-slide deck** with speaker notes |
-| **Extra decks** | `docs/Project_Phase_Report.pptx` (bright 15-slide Phase 1→5 report) · `docs/D-4_Presentation.pptx` (19-slide detailed deck) |
+| **Used with** | `docs/10min_Representation.pptx` — **bright, high-contrast 14-slide deck** with speaker notes |
+| **Extra decks** | `docs/Project_Phase_Report.pptx` (bright 16-slide Phase 1→5 report) · `docs/D-4_Presentation.pptx` (19-slide detailed deck) |
 | **Report** | `docs/Project_Report.md` + `docs/pdf/Project_Report.pdf` (expanded final report) |
 | **GitHub repository** | [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) |
 | **Version / Date** | v1.3 · December 23, 2026 |
@@ -134,7 +134,7 @@ More detail: `docs/Project_Report.md` §3 and `docs/Project_Phase_Report.pptx`.
 - **Backend not running:** `cd backend && python run.py`; if it fails show code/tests and `docs/test-evidence/`.
 - **Frontend not running:** `cd frontend && npm run preview` (serves `dist/` including 56 PPTX files).
 - **Phone cannot connect:** same Wi-Fi? Run `ipconfig`, allow Python/Node through Windows Firewall or run the `netsh` rule in §1; fall back to local laptop.
-- **Short on time:** skip optional app clicks; the bright 13-slide deck and script finish in 10:00.
+- **Short on time:** skip optional app clicks; the bright 14-slide deck and script finish in 10:00.
 
 ---
 

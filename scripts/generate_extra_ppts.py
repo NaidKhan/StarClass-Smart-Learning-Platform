@@ -1,8 +1,8 @@
 """Generate bright, professional presentation decks for StarClass v1.3.
 
 Outputs:
-  docs/Project_Phase_Report.pptx  — bright 15-slide Phase 1 → Phase 5 / team report
-  docs/10min_Representation.pptx  — bright 13-slide 10-minute class presentation
+  docs/Project_Phase_Report.pptx  — bright 16-slide Phase 1 → Phase 5 / team report
+  docs/10min_Representation.pptx  — bright 14-slide 10-minute class presentation
 
 Both decks use light backgrounds, high-contrast dark text and saturated accent cards so they
 remain readable on classroom projectors and bright rooms. Every slide has speaker notes.
@@ -55,6 +55,14 @@ TEAM = [
 ]
 GITHUB_PROFILE = "github.com/NaidKhan"
 GITHUB_REPO = "github.com/NaidKhan/StarClass-Smart-Learning-Platform"
+ASSETS = DOCS / "assets" / "team"
+TEAM_PHOTOS = {
+    "Khattak Naid Khan": ASSETS / "khattak_naid_khan.png",
+    "Mubashir Ali": ASSETS / "mubashir_ali.png",
+    "Musab Khan": ASSETS / "musab_khan.png",
+    "Shah Daud": ASSETS / "shah_daud.png",
+}
+PROF_PHOTO = ASSETS / "prof_tan_ling.png"
 
 
 def new_prs():
@@ -171,6 +179,12 @@ def icon_circle(slide, x, y, d, fill, label, color, size=12):
     textbox(slide, x, y, d, d, label, size=size, color=color, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
+def photo_circle(slide, path, x, y, d, ring=WHITE, ring_w=0.045):
+    """Circular portrait with a coloured ring border (PNG is pre-masked to a circle)."""
+    rect(slide, x - ring_w, y - ring_w, d + 2 * ring_w, d + 2 * ring_w, ring, None, shape=MSO_SHAPE.OVAL)
+    slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(d), Inches(d))
+
+
 def content_slide(prs, kicker, title, page, total, accent=INDIGO):
     s = blank(prs)
     s.background.fill.solid()
@@ -213,6 +227,17 @@ def title_slide(prs, kicker, title, subtitle):
     textbox(s, 0.7, 0.7, 0.58, 0.4, "✦", size=24, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
     textbox(s, 1.42, 0.66, 4.5, 0.4, "StarClass.", size=23, color=INK, bold=True)
     textbox(s, 1.42, 1.02, 6.0, 0.25, "SMART LEARNING PLATFORM · VERSION 1.3", size=8.8, color=INDIGO, bold=True)
+    # Team portraits across the top-right: Naid (Leader), Mubashir, Musab, Shah Daud
+    team_top = [
+        ("Khattak Naid Khan", "Khattak", INDIGO),
+        ("Mubashir Ali", "Mubashir", TEAL),
+        ("Musab Khan", "Musab", AMBER),
+        ("Shah Daud", "Shah Daud", ROSE),
+    ]
+    for i, (full_name, short, col) in enumerate(team_top):
+        px = 9.04 + i * 0.98
+        photo_circle(s, TEAM_PHOTOS[full_name], px, 0.4, 0.82, ring=col, ring_w=0.045)
+        textbox(s, px - 0.13, 1.27, 1.08, 0.22, short, size=8.2, color=col, bold=True, align=PP_ALIGN.CENTER)
     pill(s, 0.72, 1.85, 5.9, 0.38, kicker, INDIGO_T, INDIGO, size=10)
     textbox(s, 0.72, 2.42, 11.8, 1.5, title, size=42, color=INK, bold=True, line_spacing=1.04)
     textbox(s, 0.75, 4.22, 11.0, 0.72, subtitle, size=15.5, color=TEXT, line_spacing=1.18)
@@ -235,9 +260,9 @@ def title_slide(prs, kicker, title, subtitle):
     textbox(s, 9.7, 5.58, 2.72, 0.62, GITHUB_REPO, size=10.2, color=WHITE, bold=True, line_spacing=1.12)
     textbox(s, 9.7, 6.25, 2.72, 0.4, "github.com/NaidKhan\n53+ commits · tags v1.0–v1.3 · CI", size=8.8,
             color=RGBColor(0xE0, 0xE7, 0xFF), line_spacing=1.15)
-    textbox(s, 0.75, 6.98, 11.8, 0.28,
-            "Live demo: localhost:5173 (LAN: http://<laptop-IP>:5173)   ·   Swagger UI: localhost:5050/api/docs/   ·   December 2026",
-            size=9.4, color=MUTED)
+    textbox(s, 0.75, 6.98, 11.9, 0.28,
+            "Live demo: localhost:5173 (LAN: http://<laptop-IP>:5173) · Swagger UI: localhost:5050/api/docs/ · With sincere thanks to Prof. Tan Ling (谈玲) · December 2026",
+            size=8.7, color=MUTED)
     return s
 
 
@@ -260,20 +285,61 @@ def closing_slide(prs, title, subtitle, notes_text, kicker="THANK YOU · QUESTIO
     pill(s, 0.85, 5.32, 4.35, 0.46, "GitHub: github.com/NaidKhan", INDIGO, WHITE, size=11)
     pill(s, 5.42, 5.32, 6.95, 0.46, "Repository: github.com/NaidKhan/StarClass-Smart-Learning-Platform", TEAL, WHITE, size=10.2)
     rect(s, 0.85, 6.08, 11.65, 0.012, LINE, shape=MSO_SHAPE.RECTANGLE)
-    textbox(s, 0.85, 6.24, 11.6, 0.65,
+    textbox(s, 0.85, 6.16, 11.6, 0.86,
+            "With sincere thanks to our course instructor, Prof. Tan Ling (谈玲), NUIST — for her inspiring teaching, guidance and encouragement.\n"
             "Team Leader: Khattak Naid Khan (202353080141) · Mubashir Ali (202353080133) · Musab Khan (202353080123) · Shah Daud (202353080169)\n"
-            "Deliverables: D-1 SRS · D-2 Design · D-3 Test Report · D-4 Slides · D-5 Source/README · Project Report · Phase Report · 10-min Guide · 56 chapter PPTX decks",
-            size=9.8, color=MUTED, line_spacing=1.35)
+            "Deliverables: D-1 SRS · D-2 Design · D-3 Test Report · D-4 Slides · D-5 README/Code · Project Report · Phase Report · 10-min Guide · 56 PPTX decks",
+            size=8.9, color=MUTED, line_spacing=1.3)
     notes(s, notes_text)
     return s
 
 
+
+def instructor_slide(prs, page, total):
+    """Dedicated course-instructor intro + appreciation slide with her photograph."""
+    s = content_slide(prs, "Our course instructor · with appreciation", "Thank you, Prof. Tan Ling (谈玲)", page, total, VIOLET)
+    # Left profile card
+    rect(s, 0.55, 1.35, 4.75, 5.55, WHITE, LINE, radius=0.08)
+    rect(s, 0.55, 1.35, 4.75, 0.1, VIOLET, shape=MSO_SHAPE.RECTANGLE)
+    photo_circle(s, PROF_PHOTO, 1.7, 1.62, 2.45, ring=VIOLET, ring_w=0.055)
+    pill(s, 1.62, 4.25, 2.6, 0.32, "COURSE INSTRUCTOR", VIOLET_T, VIOLET, size=9)
+    textbox(s, 0.75, 4.68, 4.35, 0.46, "Prof. Tan Ling (谈玲)", size=22.5, color=INK, bold=True, align=PP_ALIGN.CENTER)
+    textbox(s, 0.72, 5.18, 4.42, 0.3, "Professor · Supervisor of Doctorate Candidates", size=10.6, color=VIOLET, bold=True, align=PP_ALIGN.CENTER)
+    textbox(s, 0.72, 5.56, 4.42, 0.56,
+            "School of Computer Science and Software\n(Public Computer Teaching Department) · NUIST",
+            size=9.7, color=TEXT, align=PP_ALIGN.CENTER, line_spacing=1.16)
+    textbox(s, 0.72, 6.34, 4.42, 0.32, "Software Project Development Training", size=9.2, color=MUTED, bold=True, align=PP_ALIGN.CENTER)
+
+    # Right-top: professor profile / intro from her course slide
+    rect(s, 5.55, 1.35, 7.23, 2.14, VIOLET_T, RGBColor(0xCF, 0xC6, 0xFA), radius=0.08)
+    rect(s, 5.55, 1.35, 0.12, 2.14, VIOLET, shape=MSO_SHAPE.RECTANGLE)
+    textbox(s, 5.86, 1.51, 6.6, 0.3, "PROFESSOR PROFILE · INTRODUCTION", size=10.2, color=VIOLET, bold=True)
+    bullets(s, 5.86, 1.88, 6.66, 1.5, [
+        "Professor and Supervisor of Doctorate Candidates",
+        "School of Computer Science and Software (Public Computer Teaching Department) · NUIST",
+        "Research: Artificial Intelligence · Intelligent IoT · Computer Vision · Deep Learning · Meteorological Big Data",
+    ], size=11.4, color=TEXT, marker_color=VIOLET, gap=6, line_spacing=1.14)
+
+    # Right-bottom: appreciation message
+    rect(s, 5.55, 3.68, 7.23, 3.22, INDIGO, None, radius=0.08)
+    rect(s, 5.55, 3.68, 0.13, 3.22, AMBER, shape=MSO_SHAPE.RECTANGLE)
+    textbox(s, 5.9, 3.86, 6.6, 0.3, "OUR SINCERE APPRECIATION", size=10.2, color=RGBColor(0xFD, 0xE6, 0x8A), bold=True)
+    textbox(s, 5.9, 4.2, 6.58, 0.86, "Thank you for your inspiring teaching, patience and guidance.", size=19.5, color=WHITE, bold=True, line_spacing=1.07)
+    textbox(s, 5.9, 5.14, 6.58, 1.06,
+            "Your clear explanations, thoughtful feedback and encouragement throughout this course helped us turn an idea into a complete, working platform — and taught us how to work as a real software team. We are grateful for everything you shared with us.",
+            size=11.2, color=RGBColor(0xE8, 0xEC, 0xFF), line_spacing=1.22)
+    textbox(s, 5.9, 6.26, 6.58, 0.26, "With gratitude — Team StarClass", size=10.6, color=RGBColor(0xFD, 0xE6, 0x8A), bold=True)
+    textbox(s, 5.9, 6.53, 6.58, 0.24, "Khattak Naid Khan · Mubashir Ali · Musab Khan · Shah Daud", size=9.2, color=RGBColor(0xC7, 0xD2, 0xFE))
+    notes(s, "Before we begin, we want to thank our course instructor, Prof. Tan Ling (谈玲) — Professor and Supervisor of Doctorate Candidates at the School of Computer Science and Software (Public Computer Teaching Department), NUIST. Her research covers Artificial Intelligence, Intelligent IoT, Computer Vision, Deep Learning and Meteorological Big Data. Thank you, Professor Tan Ling, for your inspiring teaching, patience, clear guidance and encouragement throughout this course — they shaped both StarClass and our growth as a software team.")
+    return s
+
+
 # ============================================================================
-# BRIGHT 13-SLIDE 10-MINUTE REPRESENTATION DECK
+# BRIGHT 14-SLIDE 10-MINUTE REPRESENTATION DECK
 # ============================================================================
 def build_10min_deck():
     prs = new_prs()
-    total = 13
+    total = 14
 
     # 1 — Title
     s = title_slide(
@@ -284,8 +350,11 @@ def build_10min_deck():
     )
     notes(s, "[0:00–0:25] Good morning everyone. We are Team StarClass — Khattak Naid Khan, our team leader, and members Mubashir Ali, Musab Khan and Shah Daud. We built StarClass, a smart learning platform inspired by Chaoxing, available at github.com/NaidKhan.")
 
-    # 2 — Problem & solution
-    s = content_slide(prs, "Problem & solution", "Learning tools are scattered — StarClass brings them together", 2, total, ROSE)
+    # 2 — Course instructor & special thanks
+    s = instructor_slide(prs, 2, total)
+
+    # 3 — Problem & solution
+    s = content_slide(prs, "Problem & solution", "Learning tools are scattered — StarClass brings them together", 3, total, ROSE)
     pains = [
         ("Student pain", "Materials, quizzes, live classes, deadlines and grades are spread across chat groups, links and separate apps.", INDIGO, INDIGO_T, "S"),
         ("Teacher pain", "Rebuilding assessments by hand, grading short answers in spreadsheets and no live control over exams or results release.", TEAL, TEAL_T, "T"),
@@ -309,7 +378,7 @@ def build_10min_deck():
     notes(s, "[0:25–1:10] The problem is fragmentation: students juggle materials and deadlines, teachers rebuild assessments and cannot supervise live exams, administrators lack one auditable view. Our solution is one role-based platform with three workspaces. It includes 13 courses with materials and PPT decks, question banks, timed exams, live classrooms, and three standout features: teacher-controlled exams, synchronised live classroom state and role-aware global search.")
 
     # 3 — At a glance
-    s = content_slide(prs, "Project at a glance", "What we built — numbers that matter", 3, total, INDIGO)
+    s = content_slide(prs, "Project at a glance", "What we built — numbers that matter", 4, total, INDIGO)
     cards = [
         ("13", "Courses", "12 published + 1 draft · 5 complete new courses", INDIGO),
         ("47", "Seeded accounts", "40 students · 6 teachers · 1 admin", TEAL),
@@ -333,12 +402,12 @@ def build_10min_deck():
     rect(s, 0.55, 5.35, 12.23, 1.36, GREEN_T, RGBColor(0xA7, 0xE3, 0xC3), radius=0.08)
     textbox(s, 0.82, 5.5, 11.7, 0.28, "DELIVERABLES", size=10, color=GREEN, bold=True)
     textbox(s, 0.82, 5.84, 11.75, 0.68,
-            "D-1 SRS · D-2 System Design · D-3 Test Report · D-4 19-slide Deck · D-5 README & Source\nExpanded Project Report · 15-slide Phase Report · 13-slide 10-minute Deck · Speaking Guide + 8 Q&As · Viva Guide · 56 PPTs · 62 screenshots",
+            "D-1 SRS · D-2 System Design · D-3 Test Report · D-4 19-slide Deck · D-5 README & Source\nExpanded Project Report · 16-slide Phase Report · 14-slide 10-minute Deck · Speaking Guide + 8 Q&As · Viva Guide · 56 PPTs · 62 screenshots",
             size=10.9, color=INK, bold=True, line_spacing=1.25)
     notes(s, "[1:10–1:45] By the numbers: 13 courses including five complete new ones, 47 seeded accounts with six teachers, 85 questions and 29 exams, 56 downloadable PPT slide decks, a 17-table database, 79 API operations, 72 automated backend tests and 21 browser E2E flows. All deliverables D-1 to D-5 plus the phase report, final report and speaking guide are complete.")
 
     # 4 — Team roles & day/phase contributions
-    s = content_slide(prs, "Team roles & day/phase contributions", "Four members, five phases, one shared delivery", 4, total, TEAL)
+    s = content_slide(prs, "Team roles & day/phase contributions", "Four members, five phases, one shared delivery", 5, total, TEAL)
     roles = [
         ("Khattak Naid Khan", "202353080141 · Team Leader", ["Architecture & API contract", "Auth/security, exam engine, admin", "Release, GitHub repo/CI, integration"], INDIGO, INDIGO_T),
         ("Mubashir Ali", "202353080133", ["17-table 3NF database + DDL", "Backend services, seed, PPT metadata", "72-test pytest suite & fixes"], TEAL, TEAL_T),
@@ -349,10 +418,10 @@ def build_10min_deck():
         x = 0.55 + i * 3.12
         rect(s, x, 1.42, 2.93, 2.85, WHITE, LINE, radius=0.08)
         rect(s, x, 1.42, 2.93, 0.1, col, shape=MSO_SHAPE.RECTANGLE)
-        icon_circle(s, x + 0.2, 1.7, 0.48, tint, name[0], col, size=15)
-        textbox(s, x + 0.8, 1.7, 2.0, 0.5, name, size=12.2, color=INK, bold=True, line_spacing=1.0)
-        textbox(s, x + 0.2, 2.28, 2.55, 0.24, sid, size=8.9, color=col, bold=True)
-        bullets(s, x + 0.2, 2.62, 2.55, 1.55, items, size=9.2, marker_color=col, gap=4, line_spacing=1.08)
+        photo_circle(s, TEAM_PHOTOS[name], x + 0.18, 1.64, 0.64, ring=col, ring_w=0.04)
+        textbox(s, x + 0.92, 1.68, 1.94, 0.52, name, size=11.8, color=INK, bold=True, line_spacing=1.0)
+        textbox(s, x + 0.2, 2.37, 2.55, 0.24, sid, size=8.9, color=col, bold=True)
+        bullets(s, x + 0.2, 2.69, 2.55, 1.5, items, size=9.2, marker_color=col, gap=4, line_spacing=1.08)
     phases = [
         ("Days 1–2", "Phase 1 · Requirements", "Leader scope & plan · Mubashir data rules · Musab UX journeys · Shah D-1 SRS", INDIGO),
         ("Days 3–5", "Phase 2 · Design", "Leader architecture/API · Mubashir 17-table ER · Musab design system · Shah D-2/diagrams", TEAL),
@@ -377,7 +446,7 @@ def build_10min_deck():
     notes(s, "[1:45–2:35] We worked in five phases over 14 days. As team leader I handled architecture, backend security/auth, exam engine, release engineering, GitHub and CI. Mubashir designed the 17-table database, backend services, seed data and wrote the 72-test pytest suite. Musab built the React frontend, 24 pages, exam/live controls, PPT download UI and responsive phone access. Shah Daud produced all reports, diagrams, E2E evidence, presentation decks and speaking guide. The bottom strip maps each member's work across phases.")
 
     # 5 — Architecture
-    s = content_slide(prs, "Architecture", "Three-tier architecture with clean layers", 5, total, TEAL)
+    s = content_slide(prs, "Architecture", "Three-tier architecture with clean layers", 6, total, TEAL)
     add_image(s, DIAGRAMS / "architecture.png", 0.45, 1.32, 7.45, 5.25)
     points = [
         ("React 18 SPA", "Vite 5, Ant Design 5, Axios JWT interceptor, Recharts; responsive on laptop & phone.", INDIGO),
@@ -395,7 +464,7 @@ def build_10min_deck():
     notes(s, "[2:35–3:20] The architecture has three clean tiers. React 18 + Ant Design + Axios on the frontend; Flask REST API with controllers, services and repositories on the backend; and SQLAlchemy ORM over SQLite with MySQL DDL included. JWT auth and role-based access control protect every protected endpoint. Swagger UI documents 79 operations across 57 paths.")
 
     # 6 — Database
-    s = content_slide(prs, "Database design", "17 normalized tables in Third Normal Form (3NF)", 6, total, AMBER)
+    s = content_slide(prs, "Database design", "17 normalized tables in Third Normal Form (3NF)", 7, total, AMBER)
     add_image(s, DIAGRAMS / "er-diagram.png", 0.4, 1.3, 8.05, 5.25)
     facts = [
         ("17 tables", "users, courses, enrollments, chapters, questions/options, exams, exam_questions, attempts/answers, live sessions/messages/participant_states, announcements, discussions/replies, audit_logs.", AMBER),
@@ -412,7 +481,7 @@ def build_10min_deck():
     notes(s, "[3:20–3:55] The database has 17 related tables in third normal form. Question options are rows; enrollments resolve students and courses; exam questions hold per-exam points. Our later releases added live_participant_states for mic/camera/hand flags, exams.results_released to gate scores, and chapters.material_file / material_title for downloadable PPT decks. Foreign keys are enforced.")
 
     # 7 — Student experience/new courses/PPTs
-    s = content_slide(prs, "Student experience & content", "Five new courses, each with notes and PPT slide decks", 7, total, TEAL)
+    s = content_slide(prs, "Student experience & content", "Five new courses, each with notes and PPT slide decks", 8, total, TEAL)
     add_image(s, SHOTS / "51_course_materials_ppts.png", 0.5, 1.35, 6.35, 3.55, "Every chapter: notes, curated link and a green Download PPTX button")
     add_image(s, SHOTS / "05_course_catalog.png", 7.0, 1.35, 5.78, 3.55, "Course catalog: 12 published courses with search, filters and enrollment")
     courses = [("SWE301", "Software Engineering"), ("DL310", "Deep Learning"), ("CS101", "Intro to Computer Science"), ("DB230", "Database Systems"), ("CYB220", "Cybersecurity Fundamentals")]
@@ -428,7 +497,7 @@ def build_10min_deck():
     notes(s, "[3:55–4:55] Students browse 12 published courses including five new ones: Software Engineering, Deep Learning, Intro to Computer Science, Database Systems and Cybersecurity Fundamentals. Every chapter now has notes, curated links and a real 5-slide PPTX lecture deck — 56 decks in total, downloaded with one click. Seeded students like Elena have 7 active courses; a fresh registration starts with an empty dashboard. Teacher pages also show the material links.")
 
     # 8 — Teacher controls
-    s = content_slide(prs, "Teacher controls", "Teacher-controlled exams: monitor, extend, force-submit, release", 8, total, INDIGO)
+    s = content_slide(prs, "Teacher controls", "Teacher-controlled exams: monitor, extend, force-submit, release", 9, total, INDIGO)
     add_image(s, SHOTS / "28b_exam_attempts_monitor.png", 0.5, 1.35, 6.35, 3.5, "Live monitor: in-progress first, 2/7 answered, deadline, +5 min & Force submit")
     add_image(s, SHOTS / "50_result_withheld.png", 6.98, 1.35, 5.8, 3.5, "Student locked page while results are withheld by teacher")
     cards = [
@@ -446,7 +515,7 @@ def build_10min_deck():
     notes(s, "[4:55–5:55] Our assessment feature is teacher-controlled. While students work, answers autosave to the server; the attempts page refreshes every six seconds and lists in-progress attempts first with progress and deadline. Teachers can extend by 5 minutes, force-submit from saved answers, and release or withhold results. New exams default to withheld: students see a locked status page until the teacher releases scores and feedback. Every action is audit-logged.")
 
     # 9 — Live classroom
-    s = content_slide(prs, "Live classroom", "Real chat, Q&A and synchronised mic / camera / hand state", 9, total, ROSE)
+    s = content_slide(prs, "Live classroom", "Real chat, Q&A and synchronised mic / camera / hand state", 10, total, ROSE)
     add_image(s, SHOTS / "15d_live_room_controls.png", 0.5, 1.35, 6.3, 3.55, "Student mutes mic, turns camera off and raises hand — state chips confirm")
     add_image(s, SHOTS / "31b_live_room_host_people.png", 6.95, 1.35, 5.82, 3.55, "Host People tab: badges, per-student moderation buttons & Mute all")
     chips = [
@@ -464,7 +533,7 @@ def build_10min_deck():
     notes(s, "[5:55–6:50] In the live classroom, chat and Q&A poll every 2.2 seconds. Microphone, camera and raise-hand buttons persist in live_participant_states and sync to every browser within three seconds. The host sees Muted, Camera off and Hand raised badges and can mute or disable a camera, or Mute all students. Students can unmute themselves. Screen sharing is the only simulated control.")
 
     # 10 — Search & admin
-    s = content_slide(prs, "Discovery & governance", "Global role-aware search + full admin control", 10, total, AMBER)
+    s = content_slide(prs, "Discovery & governance", "Global role-aware search + full admin control", 11, total, AMBER)
     add_image(s, SHOTS / "48_global_search_student.png", 0.5, 1.35, 6.0, 3.5, "Student header search: Courses / Exams / Live sessions — scoped to enrollment")
     add_image(s, SHOTS / "49b_global_search_admin.png", 6.78, 1.35, 6.0, 3.5, "Admin search: adds user directory — finding new teacher Rachel Green")
     rect(s, 0.55, 5.3, 6.0, 1.48, INDIGO_T, RGBColor(0xC7, 0xD2, 0xFE), radius=0.07)
@@ -481,7 +550,7 @@ def build_10min_deck():
     notes(s, "[6:50–7:35] Our global header search is role-aware and enforced on the server. Students only see published courses plus exams and live sessions from enrolled courses; teachers also see their own question bank; administrators also see the user directory, for example finding new teacher Rachel Green. The admin dashboard shows 47 accounts, 13 courses, reports, a 14-row CSV export and a full audit trail.")
 
     # 11 — Security, testing & GitHub
-    s = content_slide(prs, "Security, quality & GitHub", "Strong security, proven quality, GitHub-ready delivery", 11, total, GREEN)
+    s = content_slide(prs, "Security, quality & GitHub", "Strong security, proven quality, GitHub-ready delivery", 12, total, GREEN)
     cards = [
         ("JWT + bcrypt + RBAC", "HS256 24 h tokens; salted bcrypt; role + ownership checks on every request.", INDIGO),
         ("Result masking", "Withheld scores/answers never leak from list, detail, card, dashboard or notifications.", ROSE),
@@ -515,7 +584,7 @@ def build_10min_deck():
     notes(s, "[7:35–8:35] Security uses JWT + bcrypt, role/ownership checks on every mutation, withheld-result masking, server-scoped search and audit logging. Quality is proven by 72 passing pytest tests, 21 Playwright browser flows, 32 functional cases and 12 fixed bugs. The project is GitHub-ready at github.com/NaidKhan/StarClass-Smart-Learning-Platform: real member authors, 53+ commits, tags v1.0–v1.3, a CI workflow running pytest + Vite build, and evidence in git_contribution_summary.txt.")
 
     # 12 — Demo accounts & live plan
-    s = content_slide(prs, "Demo accounts & live plan", "One-click accounts for the classroom demo", 12, total, INDIGO)
+    s = content_slide(prs, "Demo accounts & live plan", "One-click accounts for the classroom demo", 13, total, INDIGO)
     add_image(s, SHOTS / "52_new_teacher_dashboard.png", 0.5, 1.32, 6.0, 2.95, "New teacher Alex Morgan: CS305 + DB230, 21 students, upcoming live clinic")
     add_image(s, SHOTS / "53_fresh_student_empty.png", 6.78, 1.32, 6.0, 2.95, "Fresh registered student: 0 courses/exams — clean onboarding")
     accounts = [
@@ -537,11 +606,11 @@ def build_10min_deck():
             size=8.9, color=INK, line_spacing=1.14)
     notes(s, "[8:35–9:35] For the live demo: log in as new teacher Alex Morgan — alex.morgan@starclass.edu — to show two active courses, 14 questions, an upcoming live clinic and PPT downloads. Use Daniel to demonstrate autosave, extend, force-submit and release results. Open Elena (student@starclass.edu) for active student data, or register a fresh student for the clean empty dashboard. Open the header search, admin reports/CSV, and the live room in two windows to show mic/camera/hand sync. Phone access is on the same Wi-Fi at http://<laptop-IP>:5173.")
 
-    # 13 — Closing
+    # 14 — Closing
     closing_slide(
         prs,
         "Let's build smarter classrooms.\nQuestions?",
-        "StarClass v1.3 · Team Leader Khattak Naid Khan · github.com/NaidKhan",
+        "With sincere thanks to Prof. Tan Ling (谈玲) · StarClass v1.3 · Team Leader Khattak Naid Khan · github.com/NaidKhan",
         "[9:35–10:00] To conclude: StarClass combines courses, materials, teacher-controlled assessment, a synchronised live classroom and administration in one bright, responsive platform with strong evidence. Next steps would be WebRTC media, WebSocket push and cloud deployment. Thank you — we are ready for your questions. GitHub: github.com/NaidKhan.",
     )
 
@@ -572,7 +641,7 @@ def contribution_strip(s, y, items, h=0.82):
 
 def build_phase_report():
     prs = new_prs()
-    total = 15
+    total = 16
 
     # 1 — Title
     s = title_slide(
@@ -581,10 +650,13 @@ def build_phase_report():
         "StarClass — Phase-by-Phase\nProject Report",
         "What we completed in every phase — requirements, design, three implementation sprints, testing, GitHub and deployment — with each member's contribution.",
     )
-    notes(s, "This bright 15-slide deck documents the project phase by phase and day by day: Phase 1 requirements, Phase 2 design, Phase 3 implementation sprints, Phase 4 testing and Phase 5 GitHub/deployment, including what each of the four members did.")
+    notes(s, "This bright 16-slide deck documents the project phase by phase and day by day: Phase 1 requirements, Phase 2 design, Phase 3 implementation sprints, Phase 4 testing and Phase 5 GitHub/deployment, including what each of the four members did.")
 
-    # 2 — Project at a glance
-    s = content_slide(prs, "Project at a glance", "A complete learning platform delivered across 5 phases", 2, total)
+    # 2 — Course instructor & special thanks
+    s = instructor_slide(prs, 2, total)
+
+    # 3 — Project at a glance
+    s = content_slide(prs, "Project at a glance", "A complete learning platform delivered across 5 phases", 3, total)
     stats = [
         ("13", "Courses (12 live)", "5 complete new courses: SWE301, DL310, CS101, DB230, CYB220", INDIGO),
         ("47", "Accounts seeded", "40 students · 6 teachers (incl. Alex Morgan & Rachel Green) · 1 admin", TEAL),
@@ -612,7 +684,7 @@ def build_phase_report():
     notes(s, "At a glance: 13 courses, 47 seeded accounts, 85 questions, 29 exams, 56 chapter PPT decks, 72 pytest tests and 21 Playwright browser flows. The bottom strip shows the five phases and working days we will now explain, including each member's contribution.")
 
     # 3 — Team roles
-    s = content_slide(prs, "Team roles & responsibilities", "Four members, clear ownership across every phase", 3, total, TEAL)
+    s = content_slide(prs, "Team roles & responsibilities", "Four members, clear ownership across every phase", 4, total, TEAL)
     details = [
         ("Khattak Naid Khan", "202353080141 · Team Leader", INDIGO, INDIGO_T, [
             "Project leadership, scope & day/phase plan",
@@ -643,9 +715,9 @@ def build_phase_report():
         x = 0.55 + i * 3.12
         rect(s, x, 1.38, 2.93, 4.55, WHITE, LINE, radius=0.08)
         rect(s, x, 1.38, 2.93, 0.1, col, shape=MSO_SHAPE.RECTANGLE)
-        icon_circle(s, x + 0.2, 1.66, 0.5, tint, name[0], col, size=16)
-        textbox(s, x + 0.82, 1.66, 2.0, 0.36, name, size=12.3, color=INK, bold=True)
-        textbox(s, x + 0.82, 2.02, 2.05, 0.22, sid, size=8.7, color=col, bold=True)
+        photo_circle(s, TEAM_PHOTOS[name], x + 0.19, 1.63, 0.66, ring=col, ring_w=0.04)
+        textbox(s, x + 0.93, 1.64, 1.92, 0.38, name, size=12.0, color=INK, bold=True, line_spacing=1.0)
+        textbox(s, x + 0.93, 2.03, 1.92, 0.22, sid, size=8.6, color=col, bold=True)
         bullets(s, x + 0.2, 2.42, 2.55, 2.8, items, size=9.5, marker_color=col, gap=7, line_spacing=1.12)
         pill(s, x + 0.2, 5.42, 2.53, 0.3, commits, tint, col, size=8.4)
     rect(s, 0.55, 6.08, 12.23, 0.66, INDIGO_T, RGBColor(0xC7, 0xD2, 0xFE), radius=0.07)
@@ -655,7 +727,7 @@ def build_phase_report():
     notes(s, "These are our four roles and actual deliverables. Khattak Naid Khan is team leader and handles architecture, backend security/auth/exam/admin, release and GitHub. Mubashir Ali handles database design, backend services, seed data and the pytest suite. Musab Khan handles the React frontend, responsive design, UI features and screenshots. Shah Daud handles documentation, diagrams, E2E evidence, presentations and the speaking guide. The commit counts are shown for the v1.0–v1.2 history, plus later v1.3 commits by each member.")
 
     # 4 — Phase 1
-    s = content_slide(prs, "Phase 1 · Days 1–2 · Requirements & planning", "Phase 1 — What the system must do", 4, total, INDIGO)
+    s = content_slide(prs, "Phase 1 · Days 1–2 · Requirements & planning", "Phase 1 — What the system must do", 5, total, INDIGO)
     cards = [
         ("Topic & scope", "Topic T-08 Online Quiz & Self-Assessment extended to a Chaoxing-style platform — 3 roles, 6 core modules, English UI.", INDIGO),
         ("SRS (D-1)", "81 numbered functional + 24 non-functional requirements, permission matrix, 7 use cases, traceability, glossary and team approval page.", TEAL),
@@ -678,7 +750,7 @@ def build_phase_report():
     notes(s, "Phase 1 on Days 1–2 defined what we would build. We selected Topic T-08 and extended it into a learning platform. The main output was D-1 SRS with 81 functional and 24 non-functional requirements, use cases, traceability matrix and team approval. The bottom boxes show what each member contributed in this phase.")
 
     # 5 — Phase 2
-    s = content_slide(prs, "Phase 2 · Days 3–5 · System & database design", "Phase 2 — Architecture, data, API and UX design", 5, total, TEAL)
+    s = content_slide(prs, "Phase 2 · Days 3–5 · System & database design", "Phase 2 — Architecture, data, API and UX design", 6, total, TEAL)
     add_image(s, DIAGRAMS / "architecture.png", 0.5, 1.34, 6.05, 3.65, "Three-tier architecture: React SPA → Flask REST API → SQLAlchemy → SQLite/MySQL")
     items = [
         ("Architecture", "Presentation (React 18 + Ant Design + Axios) → Business logic (Flask controllers → services → repositories) → Data access (SQLAlchemy ORM, FK enforcement)."),
@@ -702,7 +774,7 @@ def build_phase_report():
     notes(s, "Phase 2 on Days 3–5 turned requirements into design. We produced the three-tier architecture, the 17-table normalized database with SQLite and MySQL DDL, the 79-operation API contract, the design system and wireframes, and the GitHub workflow plan. Each member's specific design contributions are shown in the bottom strip.")
 
     # 6 — Sprint 1
-    s = content_slide(prs, "Phase 3A · Days 6–8 · Implementation Sprint 1", "Sprint 1 — Core platform, accounts & learning content", 6, total, AMBER)
+    s = content_slide(prs, "Phase 3A · Days 6–8 · Implementation Sprint 1", "Sprint 1 — Core platform, accounts & learning content", 7, total, AMBER)
     cols = [
         ("Authentication & RBAC", ["Register / login / logout", "bcrypt password hashing", "JWT HS256 + Axios interceptor", "3 roles + ownership checks", "Profile editing, password change", "Blocked accounts rejected"], INDIGO),
         ("Courses & learning content", ["13 courses, 12 published", "Enrollment / leave + progress", "Chapters + notes + links", "Announcements", "Discussions + replies", "Admin course oversight"], TEAL),
@@ -723,7 +795,7 @@ def build_phase_report():
     notes(s, "Sprint 1 on Days 6–8 delivered the foundation: JWT and bcrypt auth with role-based access control, course/chapter/enrollment/content flows, the 4-type question bank, and the complete exam authoring and grading lifecycle. Bottom boxes show each member's share.")
 
     # 7 — Sprint 2
-    s = content_slide(prs, "Phase 3B · Days 9–11 · Implementation Sprint 2", "Sprint 2 — Assessment controls, live state & global search", 7, total, ROSE)
+    s = content_slide(prs, "Phase 3B · Days 9–11 · Implementation Sprint 2", "Sprint 2 — Assessment controls, live state & global search", 8, total, ROSE)
     add_image(s, SHOTS / "28b_exam_attempts_monitor.png", 0.5, 1.34, 6.0, 3.3, "Teacher monitor: in-progress first, 2/7 answered, +5 min extend, Force submit")
     add_image(s, SHOTS / "15d_live_room_controls.png", 6.8, 1.34, 6.0, 3.3, "Real mic / camera / hand controls sync to host People tab within 3 s")
     cards = [
@@ -746,14 +818,14 @@ def build_phase_report():
     notes(s, "Sprint 2 on Days 9–11 added teacher-controlled assessment, synchronised live-classroom state and global search. The teacher's attempts page auto-refreshes every six seconds and lists live attempts first with extend and force-submit. Results are withheld by default until released. Live mic, camera and hand flags are stored per session and user. Global search is server-scoped by role, enrolment and ownership.")
 
     # 8 — Sprint 3
-    s = content_slide(prs, "Phase 3C · Content & access expansion", "Sprint 3 — Five complete courses, 56 PPT decks & phone/LAN access", 8, total, TEAL)
+    s = content_slide(prs, "Phase 3C · Content & access expansion", "Sprint 3 — Five complete courses, 56 PPT decks & phone/LAN access", 9, total, TEAL)
     add_image(s, SHOTS / "51_course_materials_ppts.png", 0.5, 1.34, 6.0, 3.12, "Every chapter: notes, links and downloadable PPTX slide deck")
     add_image(s, SHOTS / "52_new_teacher_dashboard.png", 6.8, 1.34, 6.0, 3.12, "New teacher Alex Morgan — CS305 + DB230, 21 students, upcoming live clinic")
     facts = [
         ("5 new complete courses", "SWE301, DL310, CS101, DB230, CYB220 — notes, 7 questions, Midterm & Final each; 56 chapter decks generated."),
         ("New teacher & fresh student", "Alex Morgan (alex.morgan@starclass.edu / Teacher@123) owns CS305 + DB230; new registrations start empty."),
         ("Phone & laptop access", "Flask/Vite bind 0.0.0.0; Axios derives API host; phones on same Wi-Fi open http://<laptop-IP>:5173."),
-        ("Presentation pack", "Bright 13-slide 10-min deck, 15-slide phase report, 19-slide D-4, project report PDF, speaking guide + 8 Q&As."),
+        ("Presentation pack", "Bright 14-slide 10-min deck, 16-slide phase report, 19-slide D-4, project report PDF, speaking guide + 8 Q&As."),
     ]
     for i, (head, body) in enumerate(facts):
         x = 0.55 + (i % 2) * 6.16
@@ -770,7 +842,7 @@ def build_phase_report():
     notes(s, "Sprint 3 expanded the product for the final demo: five complete new courses with notes, questions, exams and 56 real PowerPoint chapter decks; new teacher Alex Morgan with two active courses; and phone/LAN access. Seeded accounts have ongoing data, while new registrations intentionally start with an empty dashboard. We also produced bright presentation decks and the speaking guide.")
 
     # 9 — Day/phase contribution matrix
-    s = content_slide(prs, "Day / phase contribution matrix", "Who did what — across all five phases and 14 days", 9, total, INDIGO)
+    s = content_slide(prs, "Day / phase contribution matrix", "Who did what — across all five phases and 14 days", 10, total, INDIGO)
     cols = ["Phase / Days", "Khattak Naid Khan (Leader)", "Mubashir Ali", "Musab Khan", "Shah Daud"]
     rows = [
         ("Phase 1 · Days 1–2\nRequirements & planning",
@@ -823,7 +895,7 @@ def build_phase_report():
     notes(s, "This matrix is the clearest answer to what each member or leader did in the day phases. For each phase and day range, every column lists the exact deliverables of Khattak Naid Khan, Mubashir Ali, Musab Khan and Shah Daud. It is also written in the final report and this deck can be paused here during the viva.")
 
     # 10 — Phase 4 testing
-    s = content_slide(prs, "Phase 4 · Days 12–13 · Testing & QA", "Phase 4 — How we proved it works", 10, total, GREEN)
+    s = content_slide(prs, "Phase 4 · Days 12–13 · Testing & QA", "Phase 4 — How we proved it works", 11, total, GREEN)
     cards = [
         ("72 / 72", "pytest tests", "16 unit + 56 API/integration on fresh seeded in-memory DB per test", GREEN),
         ("21 / 21", "Playwright E2E flows", "All roles, withheld→released results, monitor controls, live state sync, search, CSV, guards", INDIGO),
@@ -859,7 +931,7 @@ def build_phase_report():
     notes(s, "Phase 4 was testing on Days 12–13. 72 pytest tests, 21 Playwright E2E flows on real Chrome, 32 functional cases and Swagger/Postman checks all pass. The bug log records 12 real defects found and fixed, for example seed attempts scoring zero, Swagger merging Swagger 2 defaults, and the live-monitor ordering bug found during E2E. Evidence files are included in docs/test-evidence.")
 
     # 11 — Phase 5 GitHub & docs
-    s = content_slide(prs, "Phase 5 · Day 14 · GitHub, docs & release", "Phase 5 — GitHub repository, CI and final deliverables", 11, total, INDIGO)
+    s = content_slide(prs, "Phase 5 · Day 14 · GitHub, docs & release", "Phase 5 — GitHub repository, CI and final deliverables", 12, total, INDIGO)
     add_image(s, SHOTS / "45_swagger_docs.png", 0.5, 1.34, 5.8, 1.85, "Self-hosted Swagger UI \u2014 79 operations across 57 paths")
     rect(s, 6.58, 1.34, 6.2, 1.85, INDIGO, None, radius=0.07)
     rect(s, 6.58, 1.34, 0.12, 1.85, AMBER, shape=MSO_SHAPE.RECTANGLE)
@@ -893,7 +965,7 @@ def build_phase_report():
     notes(s, "Phase 5 on Day 14 prepared the GitHub repository and final release. The repository is at github.com/NaidKhan/StarClass-Smart-Learning-Platform with real member commit authors, tags v1.0 to v1.3, origin configured, and a GitHub Actions workflow running pytest, Vite build and a 56-PPT/deliverable sanity check. All docs, PDFs, slides, screenshots, PPT materials and evidence are packaged in the submission ZIP; the local app runs and is phone/LAN accessible.")
 
     # 12 — Demo accounts
-    s = content_slide(prs, "Demo accounts & what to show", "Ready-to-use logins and what each person sees", 12, total, AMBER)
+    s = content_slide(prs, "Demo accounts & what to show", "Ready-to-use logins and what each person sees", 13, total, AMBER)
     rows = [
         ("Admin", "admin@starclass.edu", "Admin@12345", "Amelia Carter — 47 users, 13 courses, reports, 14-row CSV, audit log", INDIGO),
         ("New teacher", "alex.morgan@starclass.edu", "Teacher@123", "Alex Morgan — CS305 + DB230, 21 students, 14 questions, 5 exams, PPTs, live clinic", TEAL),
@@ -914,7 +986,7 @@ def build_phase_report():
     notes(s, "These are the demo accounts. Admin sees the whole platform. New teacher Alex Morgan has two ongoing courses with questions, exams, PPT materials and an upcoming live clinic. Daniel teaches CS201, SWE301 and CS499 draft. Elena has 7 enrolled courses and ongoing activity, Liam and Sofia show other histories, and a new registration shows the fresh empty dashboard. Phone access is on the same Wi-Fi at http://<laptop-IP>:5173.")
 
     # 13 — Challenges
-    s = content_slide(prs, "Reflection", "Challenges we faced and how we solved them", 13, total, ROSE)
+    s = content_slide(prs, "Reflection", "Challenges we faced and how we solved them", 14, total, ROSE)
     rows = [
         ("No paid media / hosting infrastructure", "Everything runs locally: React/Vite + Flask + SQLite; chat/state use 3 s polling instead of paid WebSocket/WebRTC; screen share labelled simulated.", ROSE),
         ("Teacher controls & live-attempt ordering", "Built server autosave + attempt-state poll; E2E exposed in-progress attempts sorted behind completed rows (BUG-011). Fixed monitor sort; added +5 min extend and force-submit.", AMBER),
@@ -932,7 +1004,7 @@ def build_phase_report():
     notes(s, "These are the main challenges: building a rich live classroom without external media servers, teacher controls and finding the monitor ordering bug during E2E, enforcing authorization across roles and finding the non-participant admin state bug, keeping the UI responsive and the slides bright, and solving port/Swagger/GitHub tooling issues. Each was fixed and verified.")
 
     # 14 — Outcome & roadmap
-    s = content_slide(prs, "Outcome & roadmap", "Delivered, verified — and what comes next", 14, total, GREEN)
+    s = content_slide(prs, "Outcome & roadmap", "Delivered, verified — and what comes next", 15, total, GREEN)
     rect(s, 0.55, 1.34, 6.0, 3.55, WHITE, LINE, radius=0.07)
     textbox(s, 0.82, 1.52, 5.4, 0.3, "WHAT WE DELIVERED", size=10.4, color=GREEN, bold=True)
     bullets(s, 0.82, 1.96, 5.4, 2.75, [
@@ -961,15 +1033,15 @@ def build_phase_report():
     rect(s, 0.55, 5.1, 12.23, 1.62, TEAL_T, RGBColor(0xA7, 0xE3, 0xD9), radius=0.07)
     textbox(s, 0.82, 5.24, 11.7, 0.28, "PRESENTATION & SUBMISSION PACKAGE", size=10.2, color=TEAL, bold=True)
     textbox(s, 0.82, 5.58, 11.8, 1.0,
-            "Bright 13-slide 10-minute deck with speaker notes · Bright 15-slide phase report · 19-slide D-4 deck · Expanded final project report PDF · Speaking script PDF + 8 classmate Q&As · Viva guide (46 Qs) · 62 screenshots · 56 chapter PPTX decks · Swagger UI + Postman · GitHub repository & CI workflow.",
+            "Bright 14-slide 10-minute deck with speaker notes · Bright 16-slide phase report · 19-slide D-4 deck · Expanded final project report PDF · Speaking script PDF + 8 classmate Q&As · Viva guide (46 Qs) · 62 screenshots · 56 chapter PPTX decks · Swagger UI + Postman · GitHub repository & CI workflow.",
             size=10.5, color=INK, bold=True, line_spacing=1.25)
     notes(s, "To summarise the outcome: a complete, verified full-stack platform with rich demo data, downloadable PPTs, teacher controls, live state sync, search and a GitHub-ready repository. Lessons: design data model and API smartly, secure the server, automate E2E. Future work: WebRTC, WebSockets, cloud deployment and full-text search. All presentation and submission assets are included.")
 
-    # 15 — Closing
+    # 16 — Closing
     closing_slide(
         prs,
         "Let's build smarter classrooms.\nQuestions?",
-        "StarClass v1.3 · github.com/NaidKhan · Team Leader Khattak Naid Khan (202353080141)",
+        "With sincere thanks to Prof. Tan Ling (谈玲) · StarClass v1.3 · github.com/NaidKhan",
         "Thank you for listening. We are ready for questions on any part of StarClass — architecture, 17-table database, API security, 56 PPT materials, teacher controls, live state sync, testing evidence or GitHub workflow.",
     )
 

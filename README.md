@@ -14,7 +14,7 @@
 | **Team Leader** | **Khattak Naid Khan** | **202353080141** | Architecture, backend core auth/security/exam/admin, release engineering, GitHub repo/CI and integration | [github.com/NaidKhan](https://github.com/NaidKhan) |
 | Team Member | **Mubashir Ali** | **202353080133** | 17-table 3NF database & DDL, backend services, seed data, 56 PPT material metadata, 72-test pytest suite | [github.com/MuBasHarAkBar](https://github.com/MuBasHarAkBar)|
 | Team Member | **Musab Khan** | **202353080123** | React/Ant Design frontend, 24 pages, dashboards, exam/live/search UI, PPT downloads, phone/LAN access, screenshots | [github.com/Git76Hub](https://github.com/Git76Hub) |
-| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, presentation decks, speaking script & classmate Q&A | [github.com/daudshah2424](https://github.com/daudshah2424) |
+| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, presentation decks, speaking script & classmate Q&A | [github.com/daudshah2424-commits](https://github.com/daudshah2424-commits) |
 
 **GitHub repository:** [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) · **Profile:** [github.com/NaidKhan](https://github.com/NaidKhan) · **Default branch:** `main` · **Tags:** `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test`
 

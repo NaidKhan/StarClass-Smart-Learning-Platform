@@ -51,14 +51,11 @@ jobs:
       - name: Verify required deliverables exist
         run: |
           test -f README.md
-          test -f docs/D-1_SRS.md
-          test -f docs/D-2_System_Design.md
-          test -f docs/D-3_Test_Report.md
-          test -f docs/D-4_Presentation.pptx
-          test -f docs/10min_Representation.pptx
-          test -f docs/Project_Phase_Report.pptx
-          test -f docs/Project_Report.md
-          test -f docs/10min_Speaking_Script_and_QA.md
+          test -f docs/Day1_Report_Software_Requirements.pdf
+          test -f docs/Day2_Report_System_Design.pdf
+          test -f docs/Day3_Report_Testing.pdf
+          test -f docs/Presentation_Day_4.pptx
+          test -f docs/Group_16_Final_Report.pdf
           test -f docs/VIVA_QA.md
           test -f backend/starclass/openapi.yaml
           test -f database/schema.sql

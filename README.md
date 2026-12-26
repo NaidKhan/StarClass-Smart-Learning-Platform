@@ -12,9 +12,9 @@
 | Role | Name | Student ID | Main contribution | GitHub |
 |---|---|---|---|---|
 | **Team Leader** | **Khattak Naid Khan** | **202353080141** | Architecture, backend core auth/security/exam/admin, release engineering, GitHub repo/CI and integration | [github.com/NaidKhan](https://github.com/NaidKhan) |
-| Team Member | **Mubashir Ali** | **202353080133** | 17-table 3NF database & DDL, backend services, seed data, 56 PPT material metadata, 72-test pytest suite | — |
-| Team Member | **Musab Khan** | **202353080123** | React/Ant Design frontend, 24 pages, dashboards, exam/live/search UI, PPT downloads, phone/LAN access, screenshots | — |
-| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, presentation decks, speaking script & classmate Q&A | — |
+| Team Member | **Mubashir Ali** | **202353080133** | 17-table 3NF database & DDL, backend services, seed data, 56 PPT material metadata, 72-test pytest suite | [github.com/MuBasHarAkBar](https://github.com/MuBasHarAkBar)|
+| Team Member | **Musab Khan** | **202353080123** | React/Ant Design frontend, 24 pages, dashboards, exam/live/search UI, PPT downloads, phone/LAN access, screenshots | [github.com/Git76Hub](https://github.com/Git76Hub) |
+| Team Member | **Shah Daud** | **202353080169** | SRS/Design/Test/Viva/Project reports, diagrams, 21 E2E flows, presentation decks, speaking script & classmate Q&A | [github.com/daudshah2424-commits](https://github.com/daudshah2424-commits) |
 
 **GitHub repository:** [github.com/NaidKhan/StarClass-Smart-Learning-Platform](https://github.com/NaidKhan/StarClass-Smart-Learning-Platform) · **Profile:** [github.com/NaidKhan](https://github.com/NaidKhan) · **Default branch:** `main` · **Tags:** `v1.0-test`, `v1.1-test`, `v1.2-test`, `v1.3-test`
 
@@ -188,11 +188,9 @@ starclass/
 │   ├── Project_Phase_Report.pptx   # Bright 16-slide Phase 1 → Phase 5 report (v1.3)
 │   ├── 10min_Speaking_Script_and_QA.md # Speaker script + team split + 8 classmate Q&As
 │   ├── Project_Report.md           # Expanded final report (team, phases, GitHub, evidence)
-│   ├── Final_Project_Report_No_Code.md # Print-ready final report (clean, no code; 45 pages PDF)
-│   ├── Final_Project_Report_With_Code_Appendix.md # Same report + Appendix B core source code (103 pages PDF)
 │   ├── GitHub_Repository_Guide.md  # GitHub repo link, push commands & teacher checklist
 │   ├── VIVA_QA.md                  # 46 defense questions & answers (incl. GitHub)
-│   ├── pdf/                        # PDFs: D-1, D-2, D-3, Viva, 10-min guide/slides, phase report, Project Reports, GitHub guide
+│   ├── pdf/                        # PDFs: D-1, D-2, D-3, Viva, 10-min guide/slides, phase report, Project Report, GitHub guide
 │   ├── diagrams/                   # architecture, use-case, 17-table ER, user-flow, wireframes (SVG + PNG)
 │   ├── screenshots/                # 62 PNG screenshots from the running app
 │   ├── api/                        # Postman collection + environment
@@ -202,7 +200,7 @@ starclass/
 │   ├── reset_demo_data.bat / verify.bat
 │   ├── generate_openapi.py / insert_api_table.py / generate_diagrams.py
 │   ├── generate_postman.py / generate_pptx.py / generate_course_materials.py
-│   ├── generate_extra_ppts.py / build_docs_pdf.py / build_final_reports.py / export_git_evidence.py
+│   ├── generate_extra_ppts.py / build_docs_pdf.py / export_git_evidence.py
 │   ├── capture_screenshots.py / e2e_evidence.py
 ├── .github/workflows/ci.yml       # CI: pytest + Vite build + deliverables/56-PPT check
 └── .gitignore
@@ -404,8 +402,6 @@ Expected: **21/21 passed**. Evidence: `docs/test-evidence/e2e_results.json` and 
 | **10-minute class representation (bright, v1.3)** | [`docs/10min_Representation.pptx`](docs/10min_Representation.pptx) · [`docs/pdf/10min_Representation_Slides.pdf`](docs/pdf/10min_Representation_Slides.pdf) · [`docs/pdf/10min_Speaking_Script_and_QA.pdf`](docs/pdf/10min_Speaking_Script_and_QA.pdf) · [`docs/10min_Speaking_Script_and_QA.md`](docs/10min_Speaking_Script_and_QA.md) | **Bright, high-contrast 14-slide deck** for projector visibility, timed 0:00–10:00 with speaker notes, team names/IDs and GitHub; PDF guide gives exact words, suggested speaking split, demo logins, LAN steps and **8 classmate questions with answers** |
 | **Phase-by-phase / day-phase report (bright, v1.3)** | [`docs/Project_Phase_Report.pptx`](docs/Project_Phase_Report.pptx) · [`docs/pdf/Project_Phase_Report.pdf`](docs/pdf/Project_Phase_Report.pdf) | **Bright 16-slide deck**: team roles, Phase 1 requirements → Phase 2 design → Phase 3 implementation sprints → Phase 4 testing → Phase 5 GitHub/deployment, day/phase contribution matrix, demo accounts and lessons learned |
 | **NEW v1.3 — Final expanded report** | [`docs/Project_Report.md`](docs/Project_Report.md) · [`docs/pdf/Project_Report.pdf`](docs/pdf/Project_Report.pdf) | Long-form report: team identities, day/phase contributions of all four members, product & architecture, database/API/security, GitHub/CI workflow, test evidence, materials/presentations, demo accounts and roadmap |
-| **Final print report — Presentation Edition (no code)** | [`docs/Final_Project_Report_No_Code.md`](docs/Final_Project_Report_No_Code.md) · [`docs/pdf/Final_Project_Report_No_Code.pdf`](docs/pdf/Final_Project_Report_No_Code.pdf) | **45-page print-ready report** in simple, human English: cover with team photos, abstract, professor acknowledgement, team roles & day/phase matrix, requirements, design, implementation, testing, GitHub compliance checklist, screenshots, rubric mapping, references, declaration and demo appendix |
-| **Final print report — Complete Edition (with code appendix)** | [`docs/Final_Project_Report_With_Code_Appendix.md`](docs/Final_Project_Report_With_Code_Appendix.md) · [`docs/pdf/Final_Project_Report_With_Code_Appendix.pdf`](docs/pdf/Final_Project_Report_With_Code_Appendix.pdf) | **Same report + Appendix B: 13 core source files** (SQL schema, security, grading, auth/exam/live/search services, exam controller, API client, auth context, App routes, GlobalSearch and TakeExamPage) — 103 pages |
 | **NEW v1.3 — GitHub repo & CI** | [`docs/GitHub_Repository_Guide.md`](docs/GitHub_Repository_Guide.md) · [`.github/workflows/ci.yml`](.github/workflows/ci.yml) · [`scripts/push_to_github.bat`](scripts/push_to_github.bat) · [`docs/test-evidence/git_contribution_summary.txt`](docs/test-evidence/git_contribution_summary.txt) | Repository `github.com/NaidKhan/StarClass-Smart-Learning-Platform`, real authors, 53+ history commits + v1.3, tags v1.0–v1.3, GitHub Actions (pytest + Vite build + 56 PPT sanity check), push script and evidence |
 | **D-5 Source & README** | this `README.md`, `backend/`, `frontend/`, `database/schema.sql` | Setup, LAN/phone access, accounts, features, API, tests, evidence |
 | **Extras** | [`docs/VIVA_QA.md`](docs/VIVA_QA.md) · [`docs/api/`](docs/api) · [`docs/diagrams/`](docs/diagrams) · [`docs/screenshots/`](docs/screenshots) · [`docs/test-evidence/`](docs/test-evidence) · `frontend/public/course_materials/` | **46 viva Q&As** (incl. GitHub), Postman (88 requests), diagrams (SVG+PNG), 62 screenshots, 56 chapter PPT decks, Git contribution log, CSV export |
